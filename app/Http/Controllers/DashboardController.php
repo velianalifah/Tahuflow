@@ -7,18 +7,23 @@ use App\Models\Product;
 use App\Models\Production;
 use App\Models\RawMaterial;
 use App\Models\Sale;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        if (Auth::user()->role === 'pelanggan' || Auth::user()->role === 'user') {
+            return redirect()->route('pelanggan.dashboard');
+        }
+
         $today = Carbon::today();
 
         // 1. KPI Stats
         $salesToday = Sale::whereDate('date', $today)->sum('total');
-        $productionToday = Production::whereDate('date', $today)->sum('qty_produced');
-        $failedProductionToday = Production::whereDate('date', $today)->sum('qty_failed');
+        $transactionsToday = Sale::whereDate('date', $today)->count();
+        $pendingOnlineCount = Sale::where('type', 'online')->where('status', 'pending')->count();
         $totalProductStock = Product::sum('stock');
         
         // Critical raw materials
@@ -78,11 +83,9 @@ class DashboardController extends Controller
 
         return view('dashboard', compact(
             'salesToday',
-            'productionToday',
-            'failedProductionToday',
+            'transactionsToday',
+            'pendingOnlineCount',
             'totalProductStock',
-            'criticalMaterials',
-            'criticalCount',
             'recentSales',
             'recentProductions',
             'products',

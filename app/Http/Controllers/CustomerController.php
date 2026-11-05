@@ -3,63 +3,59 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class CustomerController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of customer accounts.
      */
     public function index()
     {
-        //
+        $customers = Customer::with('user')->orderBy('id', 'desc')->get();
+        $totalCustomers = $customers->count();
+        $registeredAccounts = $customers->whereNotNull('user_id')->count();
+
+        return view('customers.index', compact('customers', 'totalCustomers', 'registeredAccounts'));
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
+     * Admin creates a new customer account (pelanggan).
      */
     public function store(Request $request)
     {
-        //
-    }
+        $validated = $request->validate([
+            'name' => 'required|string|max:150',
+            'email' => 'required|email|max:150|unique:users,email',
+            'password' => 'required|string|min:6',
+            'phone' => 'nullable|string|max:25',
+            'address' => 'nullable|string',
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Customer $customer)
-    {
-        //
-    }
+        DB::transaction(function () use ($validated) {
+            // 1. Create User account with role 'pelanggan'
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? null,
+                'address' => $validated['address'] ?? null,
+                'password' => Hash::make($validated['password']),
+                'role' => 'pelanggan',
+            ]);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Customer $customer)
-    {
-        //
-    }
+            // 2. Create or link Customer record
+            Customer::create([
+                'user_id' => $user->id,
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? null,
+                'address' => $validated['address'] ?? null,
+            ]);
+        });
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Customer $customer)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Customer $customer)
-    {
-        //
+        return redirect()->route('customers.index')->with('success', "Akun pelanggan {$validated['name']} ({$validated['email']}) berhasil dibuat! Pelanggan kini dapat login.");
     }
 }

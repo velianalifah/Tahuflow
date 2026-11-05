@@ -25,10 +25,6 @@ class ReportController extends Controller
             ->whereDate('date', '<=', $endDate)
             ->sum('total');
 
-        $totalPaid = Sale::whereDate('date', '>=', $startDate)
-            ->whereDate('date', '<=', $endDate)
-            ->sum('paid_amount');
-
         $totalTransactions = Sale::whereDate('date', '>=', $startDate)
             ->whereDate('date', '<=', $endDate)
             ->count();
@@ -38,7 +34,6 @@ class ReportController extends Controller
             'startDate',
             'endDate',
             'totalOmzet',
-            'totalPaid',
             'totalTransactions'
         ));
     }
@@ -58,16 +53,12 @@ class ReportController extends Controller
         $filename = 'Laporan_Penjualan_TahuFlow_' . Carbon::parse($startDate)->format('Ymd') . '_sd_' . Carbon::parse($endDate)->format('Ymd') . '.pdf';
 
         $totalOmzet = $sales->sum('total');
-        $totalPaid = $sales->sum('paid_amount');
-        $totalSisa = $totalOmzet - $totalPaid;
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.export_pdf', compact(
             'sales',
             'startDate',
             'endDate',
-            'totalOmzet',
-            'totalPaid',
-            'totalSisa'
+            'totalOmzet'
         ))->setPaper('a4', 'landscape');
 
         return $pdf->download($filename);

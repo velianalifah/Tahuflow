@@ -6,342 +6,266 @@
     <title>Laporan Penjualan TahuFlow</title>
     <style>
         @page {
-            margin: 40px 35px 50px 35px;
+            margin: 36px 40px 44px 40px;
             size: A4 landscape;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
             font-size: 10px;
-            color: #1a1a1a;
-            line-height: 1.4;
+            color: #111827;
+            line-height: 1.5;
+            background: #ffffff;
         }
 
-        /* ========== HEADER ========== */
-        .report-header {
-            border-bottom: 3px solid #d97706;
-            padding-bottom: 12px;
-            margin-bottom: 16px;
-        }
-
-        .header-top {
+        /* ══════ HEADER ══════ */
+        .header {
             display: table;
             width: 100%;
-            margin-bottom: 6px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #c9a84c;
+            margin-bottom: 18px;
         }
 
-        .header-left {
-            display: table-cell;
-            vertical-align: middle;
-        }
+        .header-left  { display: table-cell; vertical-align: middle; }
+        .header-right { display: table-cell; text-align: right; vertical-align: middle; }
 
-        .header-right {
-            display: table-cell;
-            text-align: right;
-            vertical-align: middle;
-        }
-
-        .company-name {
-            font-size: 22px;
+        .brand {
+            font-size: 24px;
             font-weight: bold;
-            color: #78350f;
+            color: #1a2232;
             letter-spacing: -0.5px;
         }
 
-        .company-name span {
-            color: #d97706;
-        }
+        .brand span { color: #c9a84c; }
 
-        .company-subtitle {
-            font-size: 9px;
-            color: #78716c;
+        .brand-sub {
+            font-size: 8.5px;
+            color: #9ca3af;
             margin-top: 2px;
+            letter-spacing: 0.03em;
         }
 
         .report-title {
-            font-size: 14px;
+            font-size: 15px;
             font-weight: bold;
-            color: #0f172a;
+            color: #111827;
+            letter-spacing: -0.2px;
         }
 
         .report-period {
-            font-size: 9.5px;
-            color: #64748b;
-            margin-top: 2px;
+            font-size: 9px;
+            color: #6b7280;
+            margin-top: 3px;
         }
 
-        /* ========== SUMMARY STATS ========== */
-        .summary-row {
+        /* ══════ SUMMARY ROW ══════ */
+        .summary {
             display: table;
             width: 100%;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
+            border-radius: 6px;
+            overflow: hidden;
         }
 
-        .summary-box {
+        .sum-box {
             display: table-cell;
-            width: 33.33%;
-            padding: 10px 14px;
+            width: 50%;
+            padding: 12px 16px;
+            background: #f9fafb;
             border: 1px solid #e5e7eb;
-            background: #fefce8;
         }
 
-        .summary-box:first-child {
-            border-radius: 6px 0 0 6px;
+        .sum-box:first-child {
+            border-right: none;
+            border-radius: 7px 0 0 7px;
         }
 
-        .summary-box:last-child {
-            border-radius: 0 6px 6px 0;
+        .sum-box:last-child {
+            border-radius: 0 7px 7px 0;
         }
 
-        .summary-box.green {
-            background: #f0fdf4;
-        }
-
-        .summary-box.red {
-            background: #fef2f2;
-        }
-
-        .summary-label {
-            font-size: 8.5px;
+        .sum-label {
+            font-size: 8px;
             font-weight: bold;
-            color: #64748b;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 3px;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+            margin-bottom: 4px;
         }
 
-        .summary-value {
-            font-size: 16px;
+        .sum-val {
+            font-size: 18px;
             font-weight: bold;
-            color: #0f172a;
+            color: #111827;
+            letter-spacing: -0.4px;
         }
 
-        .summary-value.green { color: #15803d; }
-        .summary-value.red { color: #b91c1c; }
+        .sum-val.gold  { color: #a8862e; }
+        .sum-val.blue  { color: #1d4ed8; }
 
-        /* ========== DATA TABLE ========== */
+        /* ══════ TABLE ══════ */
         .data-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
+        }
+
+        .data-table thead tr {
+            background: #1a2232;
         }
 
         .data-table thead th {
-            background: #78350f;
-            color: #ffffff;
-            padding: 8px 10px;
+            padding: 9px 11px;
             text-align: left;
             font-size: 8.5px;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 0.4px;
-            border: 1px solid #451a03;
+            letter-spacing: 0.06em;
+            color: #ffffff;
+            border: none;
         }
 
-        .data-table thead th:first-child {
-            border-top-left-radius: 4px;
-        }
-
-        .data-table thead th:last-child {
-            border-top-right-radius: 4px;
-        }
+        .data-table thead th.r { text-align: right; }
+        .data-table thead th.c { text-align: center; }
 
         .data-table tbody td {
-            padding: 6px 10px;
-            border: 1px solid #e5e7eb;
+            padding: 7px 11px;
+            border-bottom: 1px solid #f3f4f6;
             font-size: 9.5px;
-            color: #1e293b;
+            color: #374151;
         }
 
+        .data-table tbody td.r { text-align: right; }
+        .data-table tbody td.c { text-align: center; }
+
         .data-table tbody tr:nth-child(even) td {
-            background: #fafaf9;
+            background: #f9fafb;
         }
 
         .data-table tbody tr:nth-child(odd) td {
             background: #ffffff;
         }
 
-        .text-right {
-            text-align: right;
-        }
+        .text-bold { font-weight: bold; color: #111827; }
 
-        .text-center {
-            text-align: center;
-        }
-
-        .text-bold {
-            font-weight: bold;
-        }
-
-        .text-green {
-            color: #15803d;
-        }
-
-        .text-red {
-            color: #b91c1c;
-        }
-
-        .text-muted {
-            color: #78716c;
-        }
-
-        /* Status badges */
-        .status {
+        /* ══════ STATUS BADGES ══════ */
+        .badge {
             display: inline-block;
             padding: 2px 8px;
-            border-radius: 3px;
-            font-size: 8.5px;
+            border-radius: 4px;
+            font-size: 8px;
             font-weight: bold;
+            letter-spacing: 0.03em;
         }
 
-        .status-paid {
-            background: #dcfce7;
-            color: #15803d;
-            border: 1px solid #86efac;
-        }
+        .badge-paid    { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .badge-partial { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-unpaid  { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
-        .status-partial {
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #fde68a;
-        }
-
-        .status-unpaid {
-            background: #fee2e2;
-            color: #b91c1c;
-            border: 1px solid #fca5a5;
-        }
-
-        /* ========== FOOTER ROW ========== */
+        /* ══════ TOTAL ROW ══════ */
         .total-row td {
-            background: #fef3c7 !important;
+            background: #1a2232 !important;
+            color: #ffffff !important;
             font-weight: bold;
-            font-size: 10px;
-            color: #78350f;
-            padding: 8px 10px;
-            border: 1px solid #fde68a;
+            font-size: 9.5px;
+            padding: 9px 11px;
+            border: none;
         }
 
-        /* ========== PAGE FOOTER ========== */
+        .total-row td.gold { color: #c9a84c !important; }
+
+        /* ══════ FOOTER ══════ */
         .page-footer {
-            margin-top: 20px;
+            margin-top: 16px;
             padding-top: 10px;
             border-top: 1px solid #e5e7eb;
             display: table;
             width: 100%;
         }
 
-        .footer-left {
-            display: table-cell;
-            font-size: 8px;
-            color: #94a3b8;
-        }
-
-        .footer-right {
-            display: table-cell;
-            text-align: right;
-            font-size: 8px;
-            color: #94a3b8;
-        }
+        .foot-left  { display: table-cell; font-size: 8px; color: #9ca3af; }
+        .foot-right { display: table-cell; text-align: right; font-size: 8px; color: #9ca3af; }
     </style>
 </head>
 <body>
 
-    <!-- ========== HEADER ========== -->
-    <div class="report-header">
-        <div class="header-top">
-            <div class="header-left">
-                <div class="company-name">Tahu<span>Flow</span></div>
-                <div class="company-subtitle">Sistem Manajemen Operasional Pabrik Tahu</div>
-            </div>
-            <div class="header-right">
-                <div class="report-title">Laporan Penjualan</div>
-                <div class="report-period">
-                    Periode: {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d F Y') }}
-                    s/d {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d F Y') }}
-                </div>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <div class="brand">Tahu<span>Flow</span></div>
+            <div class="brand-sub">Sistem Manajemen Operasional Pabrik Tahu</div>
+        </div>
+        <div class="header-right">
+            <div class="report-title">Laporan Penjualan</div>
+            <div class="report-period">
+                Periode: {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d F Y') }}
+                &mdash; {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d F Y') }}
             </div>
         </div>
     </div>
 
-    <!-- ========== SUMMARY ========== -->
-    <div class="summary-row">
-        <div class="summary-box">
-            <div class="summary-label">Total Omzet Penjualan</div>
-            <div class="summary-value">Rp {{ number_format($totalOmzet, 0, ',', '.') }}</div>
+    <!-- SUMMARY -->
+    <div class="summary">
+        <div class="sum-box">
+            <div class="sum-label">Total Omzet Penjualan</div>
+            <div class="sum-val gold">Rp {{ number_format($totalOmzet, 0, ',', '.') }}</div>
         </div>
-        <div class="summary-box green">
-            <div class="summary-label">Pembayaran Diterima</div>
-            <div class="summary-value green">Rp {{ number_format($totalPaid, 0, ',', '.') }}</div>
-        </div>
-        <div class="summary-box red">
-            <div class="summary-label">Sisa Piutang</div>
-            <div class="summary-value red">Rp {{ number_format($totalSisa, 0, ',', '.') }}</div>
+        <div class="sum-box">
+            <div class="sum-label">Jumlah Transaksi</div>
+            <div class="sum-val blue">{{ $sales->count() }} transaksi</div>
         </div>
     </div>
 
-    <!-- ========== DATA TABLE ========== -->
+    <!-- TABLE -->
     <table class="data-table">
         <thead>
             <tr>
-                <th style="width: 30px;" class="text-center">No</th>
-                <th style="width: 130px;">No. Invoice</th>
-                <th style="width: 85px;">Tanggal</th>
+                <th style="width:28px;" class="c">No</th>
+                <th style="width:120px;">No. Invoice</th>
+                <th style="width:80px;">Tanggal</th>
                 <th>Nama Pelanggan</th>
-                <th style="width: 110px;" class="text-right">Total Penjualan</th>
-                <th style="width: 110px;" class="text-right">Sudah Dibayar</th>
-                <th style="width: 100px;" class="text-right">Sisa Piutang</th>
-                <th style="width: 75px;" class="text-center">Status</th>
+                <th style="width:120px;" class="r">Total Penjualan</th>
+                <th style="width:70px;" class="c">Status</th>
             </tr>
         </thead>
         <tbody>
             @foreach($sales as $index => $sale)
             <tr>
-                <td class="text-center">{{ $index + 1 }}</td>
+                <td class="c">{{ $index + 1 }}</td>
                 <td class="text-bold">{{ $sale->invoice_no }}</td>
                 <td>{{ \Carbon\Carbon::parse($sale->date)->format('d/m/Y') }}</td>
                 <td>{{ $sale->customer ? $sale->customer->name : 'Umum (Walk-in)' }}</td>
-                <td class="text-right text-bold">Rp {{ number_format($sale->total, 0, ',', '.') }}</td>
-                <td class="text-right text-green">Rp {{ number_format($sale->paid_amount, 0, ',', '.') }}</td>
-                <td class="text-right {{ ($sale->total - $sale->paid_amount) > 0 ? 'text-red' : 'text-muted' }}">
-                    Rp {{ number_format($sale->total - $sale->paid_amount, 0, ',', '.') }}
-                </td>
-                <td class="text-center">
+                <td class="r text-bold">Rp {{ number_format($sale->total, 0, ',', '.') }}</td>
+                <td class="c">
                     @if($sale->status == 'paid')
-                        <span class="status status-paid">Lunas</span>
+                        <span class="badge badge-paid">Lunas</span>
                     @elseif($sale->status == 'partial')
-                        <span class="status status-partial">Sebagian</span>
+                        <span class="badge badge-partial">Sebagian</span>
                     @else
-                        <span class="status status-unpaid">Belum Lunas</span>
+                        <span class="badge badge-unpaid">Belum Lunas</span>
                     @endif
                 </td>
             </tr>
             @endforeach
 
-            <!-- Total Row -->
             <tr class="total-row">
-                <td colspan="4" class="text-right">TOTAL KESELURUHAN :</td>
-                <td class="text-right">Rp {{ number_format($totalOmzet, 0, ',', '.') }}</td>
-                <td class="text-right">Rp {{ number_format($totalPaid, 0, ',', '.') }}</td>
-                <td class="text-right">Rp {{ number_format($totalSisa, 0, ',', '.') }}</td>
-                <td class="text-center">{{ $sales->count() }} trx</td>
+                <td colspan="4" style="text-align:right;">TOTAL KESELURUHAN</td>
+                <td class="r gold">Rp {{ number_format($totalOmzet, 0, ',', '.') }}</td>
+                <td class="c">{{ $sales->count() }} trx</td>
             </tr>
         </tbody>
     </table>
 
-    <!-- ========== FOOTER ========== -->
+    <!-- FOOTER -->
     <div class="page-footer">
-        <div class="footer-left">
+        <div class="foot-left">
             Dicetak pada: {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y — H:i') }} WIB
         </div>
-        <div class="footer-right">
-            TahuFlow &copy; {{ date('Y') }} — Laporan ini digenerate secara otomatis oleh sistem.
+        <div class="foot-right">
+            TahuFlow &copy; {{ date('Y') }} &mdash; Laporan digenerate otomatis oleh sistem.
         </div>
     </div>
 

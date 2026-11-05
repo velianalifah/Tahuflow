@@ -1,411 +1,411 @@
 @extends('layouts.app')
 
-@section('title', 'Login — TahuFlow')
+@section('title', 'Masuk — TahuFlow')
 
 @push('styles')
 <style>
-    .login-page {
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Inter', system-ui, sans-serif;
         min-height: 100vh;
         display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 30px 20px;
-        background: #fbf8f1;
-        position: relative;
         overflow: hidden;
     }
 
-    /* Ambient background gradient pattern */
-    .login-page::before {
-        content: '';
-        position: absolute;
-        width: 600px;
-        height: 600px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(253, 224, 71, 0.35) 0%, rgba(245, 158, 11, 0.1) 60%, transparent 80%);
-        top: -150px;
-        left: -100px;
-        filter: blur(50px);
-        pointer-events: none;
+    /* ─────────────── KEYFRAMES ─────────────── */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(22px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+    }
+    @keyframes floatLogo {
+        0%, 100% { transform: translateY(0px) rotate(-2deg); }
+        50%       { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0); }
+        50%       { box-shadow: 0 0 32px 8px rgba(201,168,76,0.18); }
+    }
+    @keyframes shimmer {
+        0%   { background-position: -200% center; }
+        100% { background-position: 200% center; }
+    }
+    @keyframes slideRight {
+        from { opacity: 0; transform: translateX(-18px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.93); }
+        to   { opacity: 1; transform: scale(1); }
     }
 
-    .login-page::after {
-        content: '';
-        position: absolute;
-        width: 500px;
-        height: 500px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.08) 60%, transparent 80%);
-        bottom: -150px;
-        right: -100px;
-        filter: blur(50px);
-        pointer-events: none;
-    }
-
-    .login-container {
-        width: 100%;
-        max-width: 960px;
-        background: #ffffff;
-        border-radius: 20px;
-        box-shadow: 0 20px 45px rgba(120, 53, 15, 0.1), 0 4px 15px rgba(0, 0, 0, 0.04);
-        border: 1px solid rgba(245, 158, 11, 0.2);
+    /* ─────────────── PAGE ─────────────── */
+    .page {
         display: flex;
-        overflow: hidden;
-        position: relative;
-        z-index: 10;
+        width: 100%;
+        min-height: 100vh;
     }
 
-    /* ================= LEFT BRAND SHOWCASE ================= */
-    .brand-side {
-        flex: 1.05;
-        background: linear-gradient(145deg, #fef08a 0%, #fde047 30%, #f59e0b 80%, #d97706 100%);
-        padding: 44px 38px;
+    /* ─────────────── LEFT PANEL ─────────────── */
+    .left {
+        width: 44%;
+        background: #111113;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        padding: 48px 44px;
         position: relative;
         overflow: hidden;
-        color: #451a03;
+        animation: fadeIn 0.6s ease forwards;
     }
 
-    .brand-side::before {
+    /* ambient warm orb */
+    .left::before {
         content: '';
         position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.45) 0%, transparent 60%);
+        width: 380px; height: 380px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201,168,76,0.14) 0%, transparent 70%);
+        bottom: -80px; right: -80px;
+        pointer-events: none;
+        animation: pulseGlow 5s ease-in-out infinite;
+    }
+    .left::after {
+        content: '';
+        position: absolute;
+        width: 220px; height: 220px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+        top: 60px; left: -60px;
         pointer-events: none;
     }
 
-    .brand-header {
-        position: relative;
-        z-index: 2;
-    }
-
-    .brand-logo-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        background: rgba(255, 255, 255, 0.88);
-        backdrop-filter: blur(8px);
-        padding: 8px 16px 8px 10px;
-        border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.95);
-        box-shadow: 0 4px 12px rgba(180, 83, 9, 0.12);
-        margin-bottom: 22px;
-    }
-
-    .brand-logo-badge h1 {
-        font-size: 20px;
-        font-weight: 800;
-        color: #78350f;
-        letter-spacing: -0.3px;
-        margin: 0;
-    }
-
-    .brand-logo-badge h1 span {
-        color: #d97706;
-    }
-
-    .brand-headline {
-        font-size: 22px;
-        font-weight: 800;
-        line-height: 1.35;
-        color: #593005;
-        margin-bottom: 10px;
-        letter-spacing: -0.3px;
-    }
-
-    .brand-desc {
-        font-size: 13px;
-        line-height: 1.6;
-        color: #713f12;
-        margin-bottom: 24px;
-    }
-
-    .features-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin-bottom: 24px;
-    }
-
-    .feature-item {
+    /* Brand row */
+    .l-brand {
         display: flex;
         align-items: center;
-        gap: 10px;
-        background: rgba(255, 255, 255, 0.65);
-        padding: 9px 13px;
+        gap: 11px;
+        position: relative; z-index: 2;
+        animation: slideRight 0.7s cubic-bezier(.22,1,.36,1) 0.1s both;
+    }
+
+    .l-logo-img {
+        width: 40px; height: 40px;
         border-radius: 10px;
-        font-size: 12.5px;
-        font-weight: 600;
-        color: #451a03;
-        border: 1px solid rgba(255, 255, 255, 0.75);
+        object-fit: cover;
+        border: 2px solid rgba(201,168,76,0.4);
+        animation: floatLogo 4s ease-in-out 1s infinite;
     }
 
-    .feature-bullet {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #b45309;
-        flex-shrink: 0;
-    }
-
-    .brand-footer {
-        position: relative;
-        z-index: 2;
-        font-size: 11.5px;
-        color: #78350f;
-        opacity: 0.9;
-    }
-
-    /* ================= RIGHT FORM ================= */
-    .form-side {
-        flex: 1.15;
-        padding: 44px 40px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        background: #ffffff;
-    }
-
-    .form-greeting {
-        margin-bottom: 22px;
-    }
-
-    .form-greeting h2 {
-        font-size: 22px;
+    .l-brand-name {
+        font-size: 19px;
         font-weight: 800;
-        color: #0f172a;
-        letter-spacing: -0.4px;
+        color: #fff;
+        letter-spacing: -0.3px;
+    }
+    .l-brand-name span { color: #c9a84c; }
+
+    /* Body text */
+    .l-body {
+        position: relative; z-index: 2;
     }
 
-    .form-greeting p {
+    .l-tagline {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #c9a84c;
+        margin-bottom: 16px;
+        animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) 0.3s both;
+    }
+
+    .l-title {
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.28;
+        letter-spacing: -0.6px;
+        margin-bottom: 16px;
+        /* shimmer text effect */
+        background: linear-gradient(
+            90deg,
+            #ffffff 0%,
+            #c9a84c 40%,
+            #ffffff 60%,
+            #e8d8a0 80%,
+            #ffffff 100%
+        );
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation:
+            fadeUp 0.7s cubic-bezier(.22,1,.36,1) 0.45s both,
+            shimmer 4s linear 1.5s infinite;
+    }
+
+    .l-desc {
         font-size: 13px;
-        color: #64748b;
-        margin-top: 4px;
+        color: rgba(255,255,255,0.45);
+        line-height: 1.7;
+        animation: fadeUp 0.7s cubic-bezier(.22,1,.36,1) 0.6s both;
     }
 
-    .login-alert {
-        padding: 10px 14px;
-        background: #fef2f2;
+    .l-footer {
+        font-size: 11.5px;
+        color: rgba(255,255,255,0.22);
+        position: relative; z-index: 2;
+        animation: fadeIn 1s ease 0.9s both;
+    }
+
+    /* ─────────────── RIGHT PANEL ─────────────── */
+    .right {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 40px;
+        background: #fafaf8;
+        animation: fadeIn 0.5s ease 0.2s both;
+    }
+
+    .form-box {
+        width: 100%;
+        max-width: 370px;
+        animation: scaleIn 0.55s cubic-bezier(.22,1,.36,1) 0.35s both;
+    }
+
+    .form-heading {
+        margin-bottom: 28px;
+    }
+
+    .form-heading h2 {
+        font-size: 23px;
+        font-weight: 800;
+        color: #111827;
+        letter-spacing: -0.5px;
+        margin-bottom: 5px;
+        animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) 0.5s both;
+    }
+
+    .form-heading p {
+        font-size: 13px;
+        color: #9ca3af;
+        animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) 0.6s both;
+    }
+
+    /* Error */
+    .err-box {
+        background: #fff5f5;
         border: 1px solid #fecaca;
         border-radius: 8px;
+        padding: 10px 14px;
         margin-bottom: 18px;
-    }
-
-    .login-alert p {
-        font-size: 12.5px;
+        font-size: 13px;
         color: #dc2626;
         font-weight: 500;
-        margin: 0;
+        animation: fadeUp 0.4s ease both;
     }
 
-    .form-group {
-        margin-bottom: 16px;
+    /* Fields */
+    .field {
+        margin-bottom: 15px;
+        animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) both;
     }
+    .field:nth-child(1) { animation-delay: 0.65s; }
+    .field:nth-child(2) { animation-delay: 0.75s; }
 
-    .form-group label {
+    .field label {
         display: block;
         font-size: 12.5px;
         font-weight: 600;
-        color: #334155;
+        color: #374151;
         margin-bottom: 6px;
     }
 
-    .form-group input {
+    .field input {
         width: 100%;
-        padding: 10.5px 13px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        color: #0f172a;
-        font-size: 13px;
+        padding: 10.5px 14px;
+        font-size: 13.5px;
         font-family: inherit;
-        transition: all 0.2s ease;
+        color: #111827;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
         outline: none;
-        box-sizing: border-box;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
 
-    .form-group input:focus {
-        background: #ffffff;
-        border-color: #f59e0b;
-        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    .field input::placeholder { color: #c4c9d4; }
+
+    .field input:focus {
+        border-color: #c9a84c;
+        box-shadow: 0 0 0 3px rgba(201,168,76,0.13);
+        background: #fffdf6;
     }
 
-    .form-options {
+    /* Remember */
+    .row-opts {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        margin-bottom: 20px;
+        margin-bottom: 22px;
+        margin-top: 2px;
+        animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) 0.82s both;
     }
 
-    .remember-me {
+    .check-label {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
         cursor: pointer;
         user-select: none;
+        font-size: 13px;
+        color: #6b7280;
     }
 
-    .remember-me input[type="checkbox"] {
-        width: 15px;
-        height: 15px;
-        accent-color: #d97706;
+    .check-label input[type="checkbox"] {
+        width: 15px; height: 15px;
+        accent-color: #c9a84c;
         cursor: pointer;
     }
 
-    .remember-me span {
-        font-size: 12.5px;
-        color: #64748b;
-    }
-
-    .btn-login {
+    /* Button */
+    .btn-submit {
         width: 100%;
         padding: 11.5px;
-        background: #d97706;
+        background: #c9a84c;
         border: none;
         border-radius: 8px;
-        color: #ffffff;
         font-size: 14px;
         font-weight: 700;
         font-family: inherit;
+        color: #fff;
         cursor: pointer;
-        transition: all 0.2s ease;
-        box-shadow: 0 3px 10px rgba(217, 119, 6, 0.24);
+        letter-spacing: 0.01em;
+        position: relative;
+        overflow: hidden;
+        transition: background 0.18s, transform 0.12s, box-shadow 0.18s;
+        animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) 0.9s both;
     }
 
-    .btn-login:hover {
-        background: #b45309;
+    /* shimmer on button */
+    .btn-submit::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.22) 50%, transparent 60%);
+        background-size: 200% 100%;
+        background-position: -200% 0;
+        transition: background-position 0s;
+    }
+    .btn-submit:hover::after {
+        background-position: 200% 0;
+        transition: background-position 0.5s ease;
+    }
+    .btn-submit:hover {
+        background: #b8973e;
         transform: translateY(-1px);
-        box-shadow: 0 5px 14px rgba(217, 119, 6, 0.32);
+        box-shadow: 0 6px 18px rgba(201,168,76,0.28);
     }
+    .btn-submit:active { transform: translateY(0); box-shadow: none; }
 
-
-    .login-footer-text {
+    .form-foot {
         text-align: center;
-        font-size: 11.5px;
-        color: #94a3b8;
         margin-top: 20px;
+        font-size: 11.5px;
+        color: #d1d5db;
+        animation: fadeIn 1s ease 1.1s both;
     }
 
-    @media (max-width: 860px) {
-        .login-container {
-            flex-direction: column;
-            max-width: 440px;
-        }
-        .brand-side {
-            padding: 30px 24px;
-        }
-        .form-side {
-            padding: 32px 24px;
-        }
+    /* ─────────────── RESPONSIVE ─────────────── */
+    @media (max-width: 720px) {
+        .left { display: none; }
+        .right { padding: 32px 24px; }
+        .form-box { max-width: 100%; }
     }
 </style>
 @endpush
 
 @section('content')
-<div class="login-page">
-    <div class="login-container">
-        <!-- ================= BRAND SHOWCASE ================= -->
-        <div class="brand-side">
-            <div class="brand-header">
-                <div class="brand-logo-badge">
-                    <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M20 4L34 12L20 20L6 12L20 4Z" fill="#FFF9C4" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
-                        <path d="M6 12L20 20V34L6 26V12Z" fill="#F59E0B" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
-                        <path d="M20 20L34 12V26L20 34V20Z" fill="#D97706" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round"/>
-                        <path d="M4 17C12 11 26 25 36 19" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M9 25C15 20 25 30 31 26" stroke="#FEF08A" stroke-width="2" stroke-linecap="round"/>
-                        <circle cx="20" cy="20" r="2.5" fill="#FFFFFF"/>
-                    </svg>
-                    <h1>Tahu<span>Flow</span></h1>
-                </div>
+<div class="page">
 
-                <div class="brand-headline">
-                    Sistem Manajemen Terpadu Operasional Pabrik Tahu
-                </div>
+    {{-- LEFT --}}
+    <div class="left">
+        <div class="l-brand">
+            <img src="{{ asset('images/tahu-logo.jpg') }}" alt="TahuFlow Logo" class="l-logo-img">
+            <div class="l-brand-name">Tahu<span>Flow</span></div>
+        </div>
 
-                <div class="brand-desc">
-                    Kelola pencatatan produksi harian, stok bahan baku, transaksi penjualan pelanggan, dan laporan keuangan dalam satu dasbor terintegrasi.
-                </div>
-
-                <div class="features-list">
-                    <div class="feature-item">
-                        <div class="feature-bullet"></div>
-                        <span>Pemantauan Hasil Produksi & Stok Siap Jual</span>
-                    </div>
-                    <div class="feature-item">
-                        <div class="feature-bullet"></div>
-                        <span>Pencatatan Penjualan & Piutang Real-time</span>
-                    </div>
-                    <div class="feature-item">
-                        <div class="feature-bullet"></div>
-                        <span>Ekspor Laporan Rinci ke Dokumen Resmi PDF</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="brand-footer">
-                TahuFlow &copy; {{ date('Y') }} — Solusi digital operasional pabrik tahu.
+        <div class="l-body">
+            <div class="l-tagline">Platform Manajemen Pabrik</div>
+            <div class="l-title">Operasional Pabrik<br>Lebih Teratur</div>
+            <div class="l-desc">
+                Kelola produksi harian, stok bahan baku, transaksi
+                penjualan, dan laporan keuangan — semuanya dalam
+                satu dasbor terintegrasi.
             </div>
         </div>
 
-        <!-- ================= FORM SIDE ================= -->
-        <div class="form-side">
-            <div class="form-greeting">
+        <div class="l-footer">
+            &copy; {{ date('Y') }} TahuFlow — Solusi digital pabrik tahu.
+        </div>
+    </div>
+
+    {{-- RIGHT --}}
+    <div class="right">
+        <div class="form-box">
+            <div class="form-heading">
                 <h2>Selamat Datang</h2>
-                <p>Silakan masuk dengan akun Anda untuk mengakses sistem.</p>
+                <p>Masukkan akun Anda untuk mengakses dasbor.</p>
             </div>
 
             @if ($errors->any())
-                <div class="login-alert">
-                    <p>{{ $errors->first() }}</p>
-                </div>
+                <div class="err-box">{{ $errors->first() }}</div>
             @endif
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
 
-                <div class="form-group">
-                    <label for="email">Alamat Email</label>
+                <div class="field">
+                    <label for="email">Email</label>
                     <input
                         type="email"
                         id="email"
                         name="email"
-                        placeholder="Masukkan email"
+                        placeholder="nama@email.com"
                         value="{{ old('email') }}"
-                        required
-                        autofocus
+                        required autofocus
                     >
                 </div>
 
-                <div class="form-group">
-                    <label for="password">Kata Sandi (Password)</label>
+                <div class="field">
+                    <label for="password">Kata Sandi</label>
                     <input
                         type="password"
                         id="password"
                         name="password"
-                        placeholder="Masukkan password"
+                        placeholder="••••••••"
                         required
                     >
                 </div>
 
-                <div class="form-options">
-                    <label class="remember-me">
+                <div class="row-opts">
+                    <label class="check-label">
                         <input type="checkbox" name="remember" checked>
-                        <span>Ingat saya</span>
+                        Ingat saya
                     </label>
                 </div>
 
-                <button type="submit" class="btn-login" id="btn-login">
-                    Masuk ke Sistem
-                </button>
+                <button type="submit" class="btn-submit">Masuk ke Sistem</button>
             </form>
 
-            <div class="login-footer-text">
-                &copy; {{ date('Y') }} TahuFlow. All rights reserved.
-            </div>
+            <div class="form-foot">&copy; {{ date('Y') }} TahuFlow. All rights reserved.</div>
         </div>
     </div>
+
 </div>
 @endsection
