@@ -167,14 +167,14 @@
 
             <div class="section-title">Katalog Produk Tahu ADR (Stok Real-Time)</div>
             <div class="product-grid">
-                @foreach($products as $p)
+                @forelse($products as $p)
                 <div class="product-card">
                     <div>
                         <div class="p-head">
                             <div class="p-tofu-icon">🧈</div>
                             <div>
                                 <div class="p-name">{{ $p->name }}</div>
-                                <span style="font-size: 11px; color: #6b7280;">Kode: {{ $p->code }}</span>
+                                <span style="font-size: 11px; color: #6b7280;">Satuan Jual: {{ $p->unit }}</span>
                             </div>
                         </div>
                         <div class="p-price">Rp {{ number_format($p->price, 0, ',', '.') }} <span style="font-size: 12px; font-weight: 500; color: #6b7280;">/ {{ $p->unit }}</span></div>
@@ -192,7 +192,11 @@
                         <span class="btn-order-now" style="background: #e5e7eb; color: #6b7280; cursor: not-allowed;">Stok Habis</span>
                     @endif
                 </div>
-                @endforeach
+                @empty
+                <div style="grid-column: 1 / -1; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 28px; text-align: center; color: var(--muted);">
+                    Belum ada produk tahu yang tersedia di katalog saat ini.
+                </div>
+                @endforelse
             </div>
 
             <div class="card">

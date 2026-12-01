@@ -40,17 +40,20 @@ Route::middleware('auth')->group(function () {
         Route::post('/stok-tahu', [ProductController::class, 'store'])->name('products.store');
         Route::post('/stok-tahu/{product}/update-stok', [ProductController::class, 'updateStock'])->name('products.updateStock');
         Route::post('/stok-tahu/{product}/update', [ProductController::class, 'update'])->name('products.update');
+        Route::delete('/stok-tahu/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 
         // 2. Transaksi Terbaru (Pesanan Daring, Konfirmasi/Penolakan, Status Pengiriman, Invoice PDF)
         Route::get('/transaksi', [SaleController::class, 'index'])->name('sales.index');
         Route::post('/transaksi/{sale}/status', [SaleController::class, 'updateStatus'])->name('sales.updateStatus');
         Route::get('/transaksi/{sale}/invoice', [SaleController::class, 'invoice'])->name('sales.invoice');
         Route::get('/transaksi/{sale}/invoice-pdf', [SaleController::class, 'invoicePdf'])->name('sales.invoicePdf');
+        Route::delete('/transaksi/{sale}', [SaleController::class, 'destroy'])->name('sales.destroy');
 
         // 3. Riwayat Akun Pelanggan (Buat Akun, Edit/Nonaktifkan/Reset Sandi, Riwayat Transaksi)
         Route::get('/pelanggan', [CustomerController::class, 'index'])->name('customers.index');
         Route::post('/pelanggan/store', [CustomerController::class, 'store'])->name('customers.store');
         Route::post('/pelanggan/{customer}/update', [CustomerController::class, 'update'])->name('customers.update');
+        Route::delete('/pelanggan/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
 
         // 4. Laporan Penjualan
         Route::get('/laporan-penjualan', [ReportController::class, 'sales'])->name('reports.sales');

@@ -120,6 +120,8 @@
     .btn-sm:hover { background: var(--yellow-bg); border-color: var(--yellow); }
     .btn-sm.primary { background: var(--yellow); color: #2a1c00; border: none; font-weight: 700; }
     .btn-sm.primary:hover { background: var(--yellow-dark); color: #fff; }
+    .btn-sm.danger { color: #b91c1c; border-color: #fca5a5; }
+    .btn-sm.danger:hover { background: #fef2f2; border-color: #ef4444; }
 
     /* MODAL */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
@@ -130,8 +132,17 @@
     .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
     .f-group { margin-bottom: 14px; }
     .f-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; color: #374151; }
-    .f-input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: inherit; outline: none; }
+    .f-input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: inherit; outline: none; background: #fff; }
     .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(201,168,76,0.14); }
+
+    .stock-info-box {
+        background: var(--yellow-bg);
+        border: 1px solid rgba(201,168,76,0.4);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12.5px;
+        color: #4b5563;
+    }
 
     @media (max-width: 860px) {
         .sidebar { display: none; }
@@ -182,16 +193,16 @@
                 <div class="card-head">
                     <div>
                         <h3>Daftar Produk Tahu & Harga Jual</h3>
-                        <p>Kelola produk tahu jadi, harga satuan, serta penambahan atau penyesuaian stok.</p>
+                        <p>Kelola varian Tahu Putih dan Tahu Kuning beserta satuan jual (pcs, papan, pack) serta stok siap jual.</p>
                     </div>
                 </div>
                 <div class="tbl-wrap">
                     <table class="tbl">
                         <thead>
                             <tr>
-                                <th>Kode</th>
+                                <th>No</th>
                                 <th>Nama Produk Tahu</th>
-                                <th>Satuan</th>
+                                <th>Satuan Jual</th>
                                 <th>Harga Satuan</th>
                                 <th>Stok Siap Jual</th>
                                 <th>Status</th>
@@ -199,12 +210,12 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($products as $product)
+                            @forelse($products as $idx => $product)
                             <tr>
-                                <td><strong style="color: #6b7280;">{{ $product->code }}</strong></td>
+                                <td>{{ $idx + 1 }}</td>
                                 <td><strong style="font-size: 13.5px; color: var(--text);">{{ $product->name }}</strong></td>
-                                <td><span style="background: #f1f5f9; padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 11.5px;">{{ $product->unit }}</span></td>
-                                <td><strong>Rp {{ number_format($product->price, 0, ',', '.') }}</strong></td>
+                                <td><span style="background: #f1f5f9; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 12px;">{{ $product->unit }}</span></td>
+                                <td><strong>Rp {{ number_format($product->price, 0, ',', '.') }}</strong> <span style="color: var(--muted); font-size: 12px;">/ {{ $product->unit }}</span></td>
                                 <td>
                                     <span class="stock-badge {{ $product->stock > 0 ? 'ready' : 'low' }}">
                                         {{ number_format($product->stock, 0, ',', '.') }} {{ $product->unit }}
@@ -216,19 +227,26 @@
                                     </span>
                                 </td>
                                 <td style="text-align: right;">
-                                    <button type="button" class="btn-sm"
-                                        onclick='openEditModal(@json($product))'>
-                                        Edit Harga
-                                    </button>
                                     <button type="button" class="btn-sm primary"
                                         onclick="openStockModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->stock }}, '{{ $product->unit }}')">
                                         + Update Stok
                                     </button>
+                                    <button type="button" class="btn-sm"
+                                        onclick='openEditModal(@json($product))'>
+                                        Edit
+                                    </button>
+                                    <form method="POST" action="{{ route('products.destroy', $product->id) }}" style="display: inline;" onsubmit="return confirm('Hapus produk {{ $product->name }} ({{ $product->unit }})?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-sm danger">Hapus</button>
+                                    </form>
                                 </td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="7" style="text-align: center; padding: 36px; color: var(--muted);">Belum ada produk tahu terdaftar.</td>
+                                <td colspan="7" style="text-align: center; padding: 36px; color: var(--muted);">
+                                    Belum ada produk tahu. Klik <strong>"+ Tambah Produk Tahu"</strong> di kanan atas untuk membuat data produk Anda.
+                                </td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -260,7 +278,7 @@
                             @forelse($movements as $mv)
                             <tr>
                                 <td>{{ \Carbon\Carbon::parse($mv->date)->format('d M Y') }}</td>
-                                <td><strong>{{ $mv->product ? $mv->product->name : 'Produk #' . $mv->item_id }}</strong></td>
+                                <td><strong>{{ $mv->product ? $mv->product->name . ' (' . $mv->product->unit . ')' : 'Produk #' . $mv->item_id }}</strong></td>
                                 <td>
                                     <span class="move-badge {{ $mv->type }}">
                                         {{ $mv->type === 'in' ? '+ Stok Masuk' : '- Stok Keluar' }}
@@ -326,15 +344,23 @@
         <form id="editForm" method="POST" action="">
             @csrf
             <div class="f-group">
-                <label>Nama Produk Tahu</label>
-                <input type="text" name="name" id="editName" class="f-input" required>
+                <label for="editName">Nama Produk Tahu</label>
+                <select name="name" id="editName" class="f-input" required>
+                    @foreach($allowedNames as $n)
+                        <option value="{{ $n }}">{{ $n }}</option>
+                    @endforeach
+                </select>
             </div>
             <div class="f-group">
-                <label>Satuan Jual</label>
-                <input type="text" name="unit" id="editUnit" class="f-input" required>
+                <label for="editUnit">Satuan Jual</label>
+                <select name="unit" id="editUnit" class="f-input" required onchange="syncPriceLabel('editUnit', 'editPriceLabel', 'editPrice')">
+                    @foreach($allowedUnits as $u)
+                        <option value="{{ $u }}">{{ $u }}</option>
+                    @endforeach
+                </select>
             </div>
             <div class="f-group">
-                <label>Harga Jual Satuan (Rp)</label>
+                <label for="editPrice" id="editPriceLabel">Harga Jual per pcs (Rp)</label>
                 <input type="number" step="any" min="0" name="price" id="editPrice" class="f-input" required>
             </div>
             <div class="f-group">
@@ -361,24 +387,32 @@
         <form method="POST" action="{{ route('products.store') }}">
             @csrf
             <div class="f-group">
-                <label>Kode Produk</label>
-                <input type="text" name="code" class="f-input" placeholder="Contoh: TH-PTH-01" required>
+                <label for="addName">Nama Produk Tahu</label>
+                <select name="name" id="addName" class="f-input" required>
+                    <option value="">-- Pilih Produk Tahu --</option>
+                    @foreach($allowedNames as $n)
+                        <option value="{{ $n }}" {{ old('name') === $n ? 'selected' : '' }}>{{ $n }}</option>
+                    @endforeach
+                </select>
             </div>
             <div class="f-group">
-                <label>Nama Produk Tahu</label>
-                <input type="text" name="name" class="f-input" placeholder="Contoh: Tahu Putih ADR (10 pcs/pack)" required>
+                <label for="addUnit">Satuan Jual</label>
+                <select name="unit" id="addUnit" class="f-input" required onchange="syncPriceLabel('addUnit', 'addPriceLabel', 'addPrice')">
+                    @foreach($allowedUnits as $u)
+                        <option value="{{ $u }}" {{ old('unit') === $u ? 'selected' : '' }}>{{ $u }}</option>
+                    @endforeach
+                </select>
             </div>
             <div class="f-group">
-                <label>Satuan Jual</label>
-                <input type="text" name="unit" class="f-input" placeholder="Contoh: pcs, pack, papan" required>
+                <label for="addPrice" id="addPriceLabel">Harga Jual per pcs (Rp)</label>
+                <input type="number" step="any" min="0" name="price" id="addPrice" class="f-input" placeholder="Masukkan harga per pcs" value="{{ old('price') }}" required>
             </div>
             <div class="f-group">
-                <label>Harga Jual Satuan (Rp)</label>
-                <input type="number" step="any" min="0" name="price" class="f-input" placeholder="Contoh: 15000" required>
-            </div>
-            <div class="f-group">
-                <label>Stok Awal Siap Jual</label>
-                <input type="number" step="any" min="0" name="stock" class="f-input" value="0" required>
+                <label>Stok Siap Jual Tersedia di Sistem</label>
+                <div class="stock-info-box">
+                    Total stok siap jual saat ini: <strong>{{ number_format($totalStock, 0, ',', '.') }} unit</strong>.<br>
+                    <span style="font-size: 11.5px; color: #6b7280;">Varian baru otomatis dimulai dari 0. Gunakan tombol <strong>+ Update Stok</strong> setelah menyimpan untuk mengisi stok siap jual.</span>
+                </div>
             </div>
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
                 <button type="button" class="btn-sm" onclick="closeModal('productModal')">Batal</button>
@@ -396,10 +430,24 @@ document.addEventListener("DOMContentLoaded", function () {
     const btn  = document.getElementById('profileBtn');
     btn.addEventListener('click', e => { e.stopPropagation(); wrap.classList.toggle('open'); });
     document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
+    syncPriceLabel('addUnit', 'addPriceLabel', 'addPrice');
 });
 
+function syncPriceLabel(unitSelectId, labelId, inputId) {
+    const unit = document.getElementById(unitSelectId).value || 'pcs';
+    document.getElementById(labelId).innerText = 'Harga Jual per ' + unit + ' (Rp)';
+    if (inputId) {
+        const placeholders = {
+            pcs: 'Contoh: 1000 per pcs',
+            papan: 'Contoh: 38000 per papan',
+            pack: 'Contoh: 15000 per pack'
+        };
+        document.getElementById(inputId).placeholder = placeholders[unit] || ('Masukkan harga per ' + unit);
+    }
+}
+
 function openStockModal(productId, productName, currentStock, unit) {
-    document.getElementById('modalProductName').innerText = 'Update Stok: ' + productName;
+    document.getElementById('modalProductName').innerText = 'Update Stok: ' + productName + ' (' + unit + ')';
     document.getElementById('modalAmountLabel').innerText = 'Jumlah (' + unit + ') — Stok saat ini: ' + currentStock + ' ' + unit;
     document.getElementById('stockForm').action = '/stok-tahu/' + productId + '/update-stok';
     document.getElementById('stockModal').classList.add('active');
@@ -411,10 +459,12 @@ function openEditModal(product) {
     document.getElementById('editPrice').value = product.price;
     document.getElementById('editActive').checked = !!product.is_active;
     document.getElementById('editForm').action = '/stok-tahu/' + product.id + '/update';
+    syncPriceLabel('editUnit', 'editPriceLabel', 'editPrice');
     document.getElementById('editModal').classList.add('active');
 }
 
 function openProductModal() {
+    syncPriceLabel('addUnit', 'addPriceLabel', 'addPrice');
     document.getElementById('productModal').classList.add('active');
 }
 

@@ -247,6 +247,11 @@
                                 <td style="text-align: right;">
                                     <a href="{{ route('sales.invoicePdf', $sale->id) }}" class="btn-action-sm">PDF</a>
                                     <a href="{{ route('sales.invoice', $sale->id) }}" target="_blank" class="btn-action-sm">Lihat</a>
+                                    <form method="POST" action="{{ route('sales.destroy', $sale->id) }}" style="display:inline;" onsubmit="return confirm('Hapus transaksi {{ $sale->invoice_no }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-action-sm danger">Hapus</button>
+                                    </form>
                                 </td>
                             </tr>
                             @empty

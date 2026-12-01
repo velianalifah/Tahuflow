@@ -7,9 +7,13 @@ use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
+    public const ALLOWED_NAMES = ['Tahu Putih', 'Tahu Kuning'];
+    public const ALLOWED_UNITS = ['pcs', 'papan', 'pack'];
+
     /**
      * Display ready-to-sell tofu products and stock movement history.
      */
@@ -25,46 +29,56 @@ class ProductController extends Controller
             ->limit(30)
             ->get();
 
-        return view('products.index', compact('products', 'totalStock', 'totalVariants', 'movements'));
+        $allowedNames = self::ALLOWED_NAMES;
+        $allowedUnits = self::ALLOWED_UNITS;
+
+        return view('products.index', compact(
+            'products',
+            'totalStock',
+            'totalVariants',
+            'movements',
+            'allowedNames',
+            'allowedUnits'
+        ));
     }
 
     /**
-     * Store a newly created tofu product in storage.
+     * Store a newly created tofu product (without manual code or initial stock input).
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'code'  => 'required|string|max:30|unique:products,code',
-            'name'  => 'required|string|max:150',
-            'unit'  => 'required|string|max:20',
+            'name'  => 'required|in:Tahu Putih,Tahu Kuning',
+            'unit'  => 'required|in:pcs,papan,pack',
             'price' => 'required|numeric|min:0',
-            'stock' => 'required|numeric|min:0',
+        ], [
+            'name.in' => 'Pilihan produk tahu hanya Tahu Putih atau Tahu Kuning.',
+            'unit.in' => 'Satuan jual hanya boleh pcs, papan, atau pack.',
         ]);
 
-        DB::transaction(function () use ($validated) {
-            $product = Product::create([
-                'code'      => strtoupper($validated['code']),
-                'name'      => $validated['name'],
-                'unit'      => $validated['unit'],
-                'price'     => $validated['price'],
-                'stock'     => $validated['stock'],
-                'is_active' => true,
-            ]);
+        $exists = Product::where('name', $validated['name'])
+            ->where('unit', $validated['unit'])
+            ->exists();
 
-            if ((float) $validated['stock'] > 0) {
-                StockMovement::create([
-                    'item_type' => 'product',
-                    'item_id'   => $product->id,
-                    'type'      => 'in',
-                    'qty'       => $validated['stock'],
-                    'reference' => 'INIT-' . $product->code,
-                    'date'      => Carbon::today()->toDateString(),
-                    'notes'     => 'Stok awal produk baru ditambahkan Admin',
-                ]);
-            }
-        });
+        if ($exists) {
+            return back()->withErrors([
+                'name' => "{$validated['name']} dengan satuan {$validated['unit']} sudah terdaftar. Gunakan Edit atau + Update Stok.",
+            ])->withInput();
+        }
 
-        return redirect()->route('products.index')->with('success', 'Produk tahu berhasil ditambahkan!');
+        $generatedCode = 'TF-' . strtoupper(Str::random(6));
+
+        Product::create([
+            'code'      => $generatedCode,
+            'name'      => $validated['name'],
+            'unit'      => $validated['unit'],
+            'price'     => $validated['price'],
+            'stock'     => 0,
+            'is_active' => true,
+        ]);
+
+        return redirect()->route('products.index')
+            ->with('success', "{$validated['name']} ({$validated['unit']}) berhasil ditambahkan! Silakan gunakan + Update Stok untuk mengisi stok siap jual.");
     }
 
     /**
@@ -87,7 +101,7 @@ class ProductController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($validated, $product, $amount, $oldStock) {
+        DB::transaction(function () use ($validated, $product, $amount) {
             $locked = Product::lockForUpdate()->findOrFail($product->id);
             $current = (float) $locked->stock;
 
@@ -124,7 +138,7 @@ class ProductController extends Controller
             }
         });
 
-        return redirect()->route('products.index')->with('success', "Stok {$product->name} berhasil diperbarui dan tercatat di mutasi stok!");
+        return redirect()->route('products.index')->with('success', "Stok {$product->name} ({$product->unit}) berhasil diperbarui dan tercatat di mutasi stok!");
     }
 
     /**
@@ -133,11 +147,22 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
-            'name'      => 'required|string|max:150',
-            'unit'      => 'required|string|max:20',
+            'name'      => 'required|in:Tahu Putih,Tahu Kuning',
+            'unit'      => 'required|in:pcs,papan,pack',
             'price'     => 'required|numeric|min:0',
             'is_active' => 'nullable|boolean',
         ]);
+
+        $duplicate = Product::where('name', $validated['name'])
+            ->where('unit', $validated['unit'])
+            ->where('id', '!=', $product->id)
+            ->exists();
+
+        if ($duplicate) {
+            return back()->withErrors([
+                'name' => "{$validated['name']} dengan satuan {$validated['unit']} sudah ada.",
+            ]);
+        }
 
         $product->update([
             'name'      => $validated['name'],
@@ -146,6 +171,28 @@ class ProductController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('products.index')->with('success', "Data produk {$product->name} berhasil diperbarui!");
+        return redirect()->route('products.index')->with('success', "Data produk {$product->name} ({$product->unit}) berhasil diperbarui!");
+    }
+
+    /**
+     * Delete a product if it has no associated sales transactions.
+     */
+    public function destroy(Product $product)
+    {
+        if ($product->saleItems()->exists()) {
+            return back()->withErrors([
+                'product' => "Produk {$product->name} ({$product->unit}) memiliki riwayat transaksi sehingga tidak bisa dihapus. Nonaktifkan saja lewat tombol Edit.",
+            ]);
+        }
+
+        DB::transaction(function () use ($product) {
+            StockMovement::where('item_type', 'product')
+                ->where('item_id', $product->id)
+                ->delete();
+
+            $product->delete();
+        });
+
+        return redirect()->route('products.index')->with('success', "Produk {$product->name} ({$product->unit}) berhasil dihapus.");
     }
 }

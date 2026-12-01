@@ -144,4 +144,32 @@ class SaleController extends Controller
 
         return $pdf->download('Invoice_' . $sale->invoice_no . '.pdf');
     }
+
+    /**
+     * Delete a transaction record and restore product stock if active.
+     */
+    public function destroy(Sale $sale)
+    {
+        DB::transaction(function () use ($sale) {
+            $locked = Sale::with('items')->lockForUpdate()->findOrFail($sale->id);
+
+            if (!in_array($locked->shipping_status, ['rejected', 'cancelled'], true) && $locked->status !== 'cancelled') {
+                foreach ($locked->items as $item) {
+                    $product = Product::lockForUpdate()->find($item->product_id);
+                    if ($product) {
+                        $product->increment('stock', $item->qty);
+                    }
+                }
+            }
+
+            StockMovement::where('reference', $locked->invoice_no)
+                ->orWhere('reference', 'RET-' . $locked->invoice_no)
+                ->orWhere('reference', 'CANCEL-' . $locked->invoice_no)
+                ->delete();
+
+            $locked->delete();
+        });
+
+        return redirect()->route('sales.index')->with('success', "Transaksi {$sale->invoice_no} berhasil dihapus.");
+    }
 }

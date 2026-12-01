@@ -246,6 +246,11 @@
                                         onclick='openEditCustomerModal(@json($c), {{ $c->user ? ($c->user->is_active ? "true" : "false") : "true" }})'>
                                         Edit Akun
                                     </button>
+                                    <form method="POST" action="{{ route('customers.destroy', $c->id) }}" style="display:inline;" onsubmit="return confirm('Hapus akun pelanggan {{ $c->name }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-sm" style="color:#b91c1c; border-color:#fca5a5;">Hapus</button>
+                                    </form>
                                 </td>
                             </tr>
                             @empty

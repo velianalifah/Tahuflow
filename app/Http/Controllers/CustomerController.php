@@ -105,4 +105,26 @@ class CustomerController extends Controller
 
         return redirect()->route('customers.index')->with('success', "Data akun pelanggan {$customer->name} berhasil diperbarui.");
     }
+
+    /**
+     * Delete customer account if no sales transactions exist.
+     */
+    public function destroy(Customer $customer)
+    {
+        if ($customer->sales()->exists()) {
+            return back()->withErrors([
+                'customer' => "Pelanggan {$customer->name} memiliki riwayat transaksi sehingga tidak dapat dihapus. Nonaktifkan akun lewat tombol Edit Akun.",
+            ]);
+        }
+
+        DB::transaction(function () use ($customer) {
+            $user = $customer->user;
+            $customer->delete();
+            if ($user && $user->role !== 'admin') {
+                $user->delete();
+            }
+        });
+
+        return redirect()->route('customers.index')->with('success', "Akun pelanggan {$customer->name} berhasil dihapus.");
+    }
 }
