@@ -2,41 +2,41 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Sale;
-use App\Models\SaleItem;
+use App\Models\StockMovement;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class SaleController extends Controller
 {
     /**
-     * Display a listing of sales transactions (online & offline).
+     * Display recent transactions / incoming online orders for Admin.
      */
     public function index(Request $request)
     {
-        $type = $request->query('type');
-        $status = $request->query('status');
+        $shippingStatus = $request->query('shipping_status');
+        $paymentStatus = $request->query('payment_status');
         $search = $request->query('search');
 
         $query = Sale::with(['customer', 'items.product', 'user'])
             ->orderBy('date', 'desc')
             ->orderBy('id', 'desc');
 
-        if ($type && in_array($type, ['online', 'offline'])) {
-            $query->where('type', $type);
+        if ($shippingStatus) {
+            $query->where('shipping_status', $shippingStatus);
         }
 
-        if ($status) {
-            $query->where('status', $status);
+        if ($paymentStatus) {
+            $query->where('payment_status', $paymentStatus);
         }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('invoice_no', 'like', "%{$search}%")
+                  ->orWhere('payment_gateway_ref', 'like', "%{$search}%")
                   ->orWhereHas('customer', function ($cq) use ($search) {
                       $cq->where('name', 'like', "%{$search}%");
                   });
@@ -45,142 +45,103 @@ class SaleController extends Controller
 
         $sales = $query->paginate(15)->withQueryString();
 
-        // Summary counts
         $totalSalesCount = Sale::count();
-        $onlineOrdersCount = Sale::where('type', 'online')->count();
-        $pendingOrdersCount = Sale::where('status', 'pending')->count();
-        $offlineSalesCount = Sale::where('type', 'offline')->count();
+        $paidCount = Sale::where('payment_status', 'paid')->count();
+        $waitingConfirmCount = Sale::where('shipping_status', 'waiting')->count();
+        $shippingCount = Sale::whereIn('shipping_status', ['confirmed', 'packing', 'shipping'])->count();
 
         return view('sales.index', compact(
             'sales',
-            'type',
-            'status',
+            'shippingStatus',
+            'paymentStatus',
             'search',
             'totalSalesCount',
-            'onlineOrdersCount',
-            'pendingOrdersCount',
-            'offlineSalesCount'
+            'paidCount',
+            'waitingConfirmCount',
+            'shippingCount'
         ));
     }
 
     /**
-     * Show form for creating a new sales transaction (Kasir / Pembeli Langsung).
-     */
-    public function create()
-    {
-        $products = Product::where('is_active', true)->where('stock', '>', 0)->get();
-        $customers = Customer::orderBy('name', 'asc')->get();
-
-        return view('sales.create', compact('products', 'customers'));
-    }
-
-    /**
-     * Store newly created sale by Admin.
-     */
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'date' => 'required|date',
-            'customer_id' => 'nullable|exists:customers,id',
-            'customer_name' => 'nullable|string|max:150',
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
-            'items.*.qty' => 'required|numeric|min:1',
-            'notes' => 'nullable|string|max:255',
-        ]);
-
-        return DB::transaction(function () use ($validated, $request) {
-            $customerId = $validated['customer_id'] ?? null;
-
-            // If new customer name given directly
-            if (!$customerId && !empty($validated['customer_name'])) {
-                $customer = Customer::create([
-                    'name' => $validated['customer_name'],
-                ]);
-                $customerId = $customer->id;
-            }
-
-            // Generate Invoice No
-            $dateStr = Carbon::parse($validated['date'])->format('Ymd');
-            $countToday = Sale::whereDate('date', $validated['date'])->count() + 1;
-            $invoiceNo = 'INV-' . $dateStr . '-' . str_pad($countToday, 3, '0', STR_PAD_LEFT);
-
-            // Calculate total and prepare items
-            $total = 0;
-            $itemsData = [];
-
-            foreach ($validated['items'] as $item) {
-                $product = Product::findOrFail($item['product_id']);
-                $subtotal = $product->price * $item['qty'];
-                $total += $subtotal;
-
-                // Reduce stock
-                if ($product->stock < $item['qty']) {
-                    return back()->withErrors(["Stok {$product->name} tidak mencukupi (Tersisa: {$product->stock})!"]);
-                }
-
-                $product->decrement('stock', $item['qty']);
-
-                $itemsData[] = [
-                    'product_id' => $product->id,
-                    'qty' => $item['qty'],
-                    'price' => $product->price,
-                    'subtotal' => $subtotal,
-                ];
-            }
-
-            $sale = Sale::create([
-                'invoice_no' => $invoiceNo,
-                'date' => $validated['date'],
-                'customer_id' => $customerId,
-                'user_id' => Auth::id(),
-                'type' => 'offline',
-                'total' => $total,
-                'paid_amount' => $total,
-                'status' => 'completed',
-                'notes' => $validated['notes'] ?? 'Transaksi Kasir / Offline',
-            ]);
-
-            foreach ($itemsData as $data) {
-                $data['sale_id'] = $sale->id;
-                SaleItem::create($data);
-            }
-
-            return redirect()->route('sales.index')->with('success', "Transaksi {$invoiceNo} berhasil diproses!");
-        });
-    }
-
-    /**
-     * Update order status (pending, processing, completed, cancelled).
+     * Update confirmation / rejection / delivery status for an order.
      */
     public function updateStatus(Request $request, Sale $sale)
     {
         $validated = $request->validate([
-            'status' => 'required|in:pending,processing,completed,cancelled',
+            'shipping_status'  => 'required|in:waiting,confirmed,packing,shipping,delivered,rejected,cancelled',
+            'rejection_reason' => 'nullable|string|max:255',
         ]);
 
-        $oldStatus = $sale->status;
-        $newStatus = $validated['status'];
+        $oldShipping = $sale->shipping_status;
+        $newShipping = $validated['shipping_status'];
 
-        // If cancelling order, restore stock
-        if ($newStatus === 'cancelled' && $oldStatus !== 'cancelled') {
-            foreach ($sale->items as $item) {
-                $item->product->increment('stock', $item->qty);
+        // Prevent re-restoring stock if already cancelled/rejected
+        $alreadyRestored = in_array($oldShipping, ['rejected', 'cancelled'], true) || $sale->status === 'cancelled';
+
+        DB::transaction(function () use ($sale, $newShipping, $validated, $alreadyRestored) {
+            $lockedSale = Sale::with('items')->lockForUpdate()->findOrFail($sale->id);
+
+            // Restore stock automatically when order is rejected or cancelled
+            if (in_array($newShipping, ['rejected', 'cancelled'], true) && !$alreadyRestored) {
+                foreach ($lockedSale->items as $item) {
+                    $product = Product::lockForUpdate()->find($item->product_id);
+                    if ($product) {
+                        $product->increment('stock', $item->qty);
+
+                        StockMovement::create([
+                            'item_type' => 'product',
+                            'item_id'   => $product->id,
+                            'type'      => 'in',
+                            'qty'       => $item->qty,
+                            'reference' => 'RET-' . $lockedSale->invoice_no,
+                            'date'      => Carbon::today()->toDateString(),
+                            'notes'     => $newShipping === 'rejected'
+                                ? 'Pengembalian stok otomatis (pesanan ditolak Admin)'
+                                : 'Pengembalian stok otomatis (pesanan dibatalkan)',
+                        ]);
+                    }
+                }
             }
-        }
 
-        $sale->status = $newStatus;
-        $sale->save();
+            $mappedStatus = match ($newShipping) {
+                'waiting'              => 'pending',
+                'confirmed', 'packing', 'shipping' => 'processing',
+                'delivered'            => 'completed',
+                'rejected', 'cancelled' => 'cancelled',
+                default                => $lockedSale->status,
+            };
 
-        return back()->with('success', "Status pesanan {$sale->invoice_no} diubah menjadi: " . strtoupper($newStatus));
+            $lockedSale->update([
+                'shipping_status'  => $newShipping,
+                'status'           => $mappedStatus,
+                'rejection_reason' => $newShipping === 'rejected'
+                    ? ($validated['rejection_reason'] ?: 'Pesanan ditolak oleh Admin')
+                    : $lockedSale->rejection_reason,
+            ]);
+        });
+
+        return back()->with('success', "Status pesanan {$sale->invoice_no} diperbarui menjadi: {$sale->fresh()->shipping_label}.");
     }
 
     /**
-     * Display printable invoice for a sale.
+     * Display printable HTML invoice for Admin.
      */
     public function invoice(Sale $sale)
     {
-        $sale->load(['customer', 'items.product', 'user']);
+        $sale->load(['customer', 'items.product', 'user', 'payments']);
         return view('sales.invoice', compact('sale'));
+    }
+
+    /**
+     * Download official PDF invoice using DomPDF.
+     */
+    public function invoicePdf(Sale $sale)
+    {
+        $sale->load(['customer', 'items.product', 'user', 'payments']);
+
+        $pdf = Pdf::loadView('sales.invoice_pdf', compact('sale'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->download('Invoice_' . $sale->invoice_no . '.pdf');
     }
 }

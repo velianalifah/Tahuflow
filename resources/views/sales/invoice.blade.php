@@ -96,8 +96,9 @@
 <body>
 
     <div class="no-print">
-        <button type="button" class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
-        <a href="javascript:history.back()" class="btn-back">← Kembali</a>
+        <a href="{{ route('sales.invoicePdf', $sale->id) }}" class="btn-print" style="text-decoration:none;">⬇ Unduh Invoice PDF</a>
+        <button type="button" class="btn-print" onclick="window.print()">🖨️ Cetak Browser</button>
+        <a href="{{ route('sales.index') }}" class="btn-back">← Kembali</a>
     </div>
 
     <div class="invoice-card">
@@ -128,13 +129,13 @@
                 @endif
             </div>
             <div class="meta-col" style="text-align: right;">
-                <h4>Status & Metode:</h4>
-                <p>Jenis: <strong>{{ $sale->type == 'online' ? 'Pesanan Online' : 'Pembelian Langsung / Offline' }}</strong></p>
-                <p>Status:
-                    <strong style="color: #15803d;">
-                        {{ in_array($sale->status, ['completed', 'paid']) ? 'Selesai / Lunas' : strtoupper($sale->status) }}
-                    </strong>
-                </p>
+                <h4>Pembayaran & Pengiriman:</h4>
+                <p>Metode: <strong>Transfer Bank {{ $sale->bank_code ? "({$sale->bank_code} VA)" : '' }}</strong></p>
+                <p>Status Bayar: <strong style="color: {{ $sale->payment_status === 'paid' ? '#15803d' : '#92400e' }};">{{ $sale->payment_label }}</strong></p>
+                <p>Pengiriman: <strong>{{ $sale->shipping_label }}</strong></p>
+                @if($sale->payment_gateway_ref)
+                    <p style="font-size: 11px; color: #6b7280;">Ref Gateway: {{ $sale->payment_gateway_ref }}</p>
+                @endif
                 @if($sale->notes)
                     <p style="font-size: 11.5px; color: #6b7280; margin-top: 4px;">Catatan: {{ $sale->notes }}</p>
                 @endif

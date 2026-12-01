@@ -321,31 +321,7 @@
 
 @section('content')
 <div class="wrap">
-
-    {{-- SIDEBAR --}}
-    <aside class="sidebar">
-        <div class="s-brand">
-            <img src="{{ asset('images/tahu-logo.jpg') }}" alt="TahuFlow" class="s-logo">
-            <h1>Tahu<span>Flow</span></h1>
-        </div>
-        <nav class="s-nav">
-            <div class="s-label">Menu Utama</div>
-            <a href="{{ route('dashboard') }}" class="s-link">Dashboard</a>
-
-            <div class="s-label">Kelola Produk</div>
-            <a href="{{ route('products.index') }}" class="s-link">Stok Tahu Siap Jual</a>
-
-            <div class="s-label">Transaksi</div>
-            <a href="{{ route('sales.create') }}" class="s-link">Transaksi Baru (Kasir)</a>
-            <a href="{{ route('sales.index') }}" class="s-link">Riwayat Transaksi</a>
-
-            <div class="s-label">Pelanggan</div>
-            <a href="{{ route('customers.index') }}" class="s-link">Kelola Akun Pelanggan</a>
-
-            <div class="s-label">Laporan</div>
-            <a href="{{ route('reports.sales') }}" class="s-link active">Laporan Penjualan</a>
-        </nav>
-    </aside>
+    @include('partials.admin_sidebar')
 
     {{-- MAIN --}}
     <main class="main">
@@ -358,24 +334,7 @@
                    class="btn-export">
                     Export PDF
                 </a>
-                <div class="profile-wrap" id="profileWrap">
-                    <button class="profile-btn" id="profileBtn" type="button">
-                        <div class="p-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</div>
-                        <span class="p-name">{{ Auth::user()->name }}</span>
-                        <span class="p-chevron">▾</span>
-                    </button>
-                    <div class="p-dropdown">
-                        <div class="p-info">
-                            <div class="p-info-name">{{ Auth::user()->name }}</div>
-                            <div class="p-info-email">{{ Auth::user()->email }}</div>
-                            <span class="p-role">{{ Auth::user()->role }}</span>
-                        </div>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="p-item logout">Keluar</button>
-                        </form>
-                    </div>
-                </div>
+                @include('partials.profile_dropdown')
             </div>
         </header>
 
@@ -421,7 +380,8 @@
                                 <th>Tanggal</th>
                                 <th>Pelanggan</th>
                                 <th>Total (Rp)</th>
-                                <th>Status</th>
+                                <th>Pembayaran</th>
+                                <th>Pengiriman</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -429,17 +389,22 @@
                             <tr>
                                 <td><span class="inv">{{ $sale->invoice_no }}</span></td>
                                 <td>{{ \Carbon\Carbon::parse($sale->date)->format('d M Y') }}</td>
-                                <td>{{ $sale->customer ? $sale->customer->name : 'Umum' }}</td>
+                                <td>{{ $sale->customer ? $sale->customer->name : 'Pelanggan' }}</td>
                                 <td><span class="amount">Rp {{ number_format($sale->total, 0, ',', '.') }}</span></td>
                                 <td>
-                                    <span class="badge {{ $sale->status }}">
-                                        {{ $sale->status == 'paid' ? 'Lunas' : ($sale->status == 'partial' ? 'Sebagian' : 'Belum Lunas') }}
+                                    <span class="badge {{ $sale->payment_status === 'paid' ? 'paid' : 'partial' }}">
+                                        {{ $sale->payment_label }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {{ $sale->shipping_status === 'delivered' ? 'paid' : ($sale->shipping_status === 'rejected' || $sale->shipping_status === 'cancelled' ? 'unpaid' : 'partial') }}">
+                                        {{ $sale->shipping_label }}
                                     </span>
                                 </td>
                             </tr>
                             @empty
                             <tr class="empty-row">
-                                <td colspan="5">Tidak ada transaksi dalam rentang tanggal ini.</td>
+                                <td colspan="6">Tidak ada transaksi dalam rentang tanggal ini.</td>
                             </tr>
                             @endforelse
                         </tbody>

@@ -11,15 +11,24 @@ use Illuminate\Support\Facades\Hash;
 class CustomerController extends Controller
 {
     /**
-     * Display a listing of customer accounts.
+     * Display customer accounts and their order history summary.
      */
     public function index()
     {
-        $customers = Customer::with('user')->orderBy('id', 'desc')->get();
+        $customers = Customer::with(['user', 'sales' => function ($q) {
+            $q->orderBy('id', 'desc');
+        }])->orderBy('id', 'desc')->get();
+
         $totalCustomers = $customers->count();
         $registeredAccounts = $customers->whereNotNull('user_id')->count();
+        $activeAccounts = $customers->filter(fn ($c) => $c->user && $c->user->is_active)->count();
 
-        return view('customers.index', compact('customers', 'totalCustomers', 'registeredAccounts'));
+        return view('customers.index', compact(
+            'customers',
+            'totalCustomers',
+            'registeredAccounts',
+            'activeAccounts'
+        ));
     }
 
     /**
@@ -28,34 +37,72 @@ class CustomerController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:150',
-            'email' => 'required|email|max:150|unique:users,email',
+            'name'     => 'required|string|max:150',
+            'email'    => 'required|email|max:150|unique:users,email',
             'password' => 'required|string|min:6',
-            'phone' => 'nullable|string|max:25',
-            'address' => 'nullable|string',
+            'phone'    => 'nullable|string|max:25',
+            'address'  => 'nullable|string',
         ]);
 
         DB::transaction(function () use ($validated) {
-            // 1. Create User account with role 'pelanggan'
             $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'] ?? null,
-                'address' => $validated['address'] ?? null,
-                'password' => Hash::make($validated['password']),
-                'role' => 'pelanggan',
+                'name'      => $validated['name'],
+                'email'     => $validated['email'],
+                'phone'     => $validated['phone'] ?? null,
+                'address'   => $validated['address'] ?? null,
+                'password'  => Hash::make($validated['password']),
+                'role'      => 'pelanggan',
+                'is_active' => true,
             ]);
 
-            // 2. Create or link Customer record
             Customer::create([
                 'user_id' => $user->id,
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'] ?? null,
+                'name'    => $validated['name'],
+                'email'   => $validated['email'],
+                'phone'   => $validated['phone'] ?? null,
                 'address' => $validated['address'] ?? null,
             ]);
         });
 
-        return redirect()->route('customers.index')->with('success', "Akun pelanggan {$validated['name']} ({$validated['email']}) berhasil dibuat! Pelanggan kini dapat login.");
+        return redirect()->route('customers.index')->with('success', "Akun pelanggan {$validated['name']} ({$validated['email']}) berhasil dibuat!");
+    }
+
+    /**
+     * Update customer profile info and optionally reset password or toggle account status.
+     */
+    public function update(Request $request, Customer $customer)
+    {
+        $validated = $request->validate([
+            'name'         => 'required|string|max:150',
+            'phone'        => 'nullable|string|max:25',
+            'address'      => 'nullable|string',
+            'new_password' => 'nullable|string|min:6',
+            'is_active'    => 'nullable|boolean',
+        ]);
+
+        DB::transaction(function () use ($customer, $validated, $request) {
+            $customer->update([
+                'name'    => $validated['name'],
+                'phone'   => $validated['phone'] ?? null,
+                'address' => $validated['address'] ?? null,
+            ]);
+
+            if ($customer->user) {
+                $userData = [
+                    'name'      => $validated['name'],
+                    'phone'     => $validated['phone'] ?? null,
+                    'address'   => $validated['address'] ?? null,
+                    'is_active' => $request->boolean('is_active', true),
+                ];
+
+                if (!empty($validated['new_password'])) {
+                    $userData['password'] = Hash::make($validated['new_password']);
+                }
+
+                $customer->user->update($userData);
+            }
+        });
+
+        return redirect()->route('customers.index')->with('success', "Data akun pelanggan {$customer->name} berhasil diperbarui.");
     }
 }

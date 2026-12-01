@@ -240,13 +240,9 @@
                 <td>{{ $sale->customer ? $sale->customer->name : 'Umum (Walk-in)' }}</td>
                 <td class="r text-bold">Rp {{ number_format($sale->total, 0, ',', '.') }}</td>
                 <td class="c">
-                    @if($sale->status == 'paid')
-                        <span class="badge badge-paid">Lunas</span>
-                    @elseif($sale->status == 'partial')
-                        <span class="badge badge-partial">Sebagian</span>
-                    @else
-                        <span class="badge badge-unpaid">Belum Lunas</span>
-                    @endif
+                    <span class="badge {{ $sale->payment_status === 'paid' ? 'badge-paid' : 'badge-partial' }}">
+                        {{ $sale->payment_label }} ({{ $sale->shipping_label }})
+                    </span>
                 </td>
             </tr>
             @endforeach

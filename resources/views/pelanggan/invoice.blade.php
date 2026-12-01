@@ -88,7 +88,8 @@
 <body>
 
     <div class="no-print">
-        <button type="button" class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan Invoice (PDF)</button>
+        <a href="{{ route('pelanggan.invoicePdf', $sale->id) }}" class="btn-print" style="text-decoration:none;">⬇ Unduh Invoice PDF</a>
+        <button type="button" class="btn-print" onclick="window.print()">🖨️ Cetak Browser</button>
         <a href="{{ route('pelanggan.orders') }}" class="btn-back">← Kembali ke Pesanan Saya</a>
     </div>
 
@@ -120,22 +121,13 @@
                 @endif
             </div>
             <div class="meta-col" style="text-align: right;">
-                <h4>Status Pembelian:</h4>
-                <p>Metode: <strong>Pemesanan Online</strong></p>
-                <p style="margin-top: 2px;">Status:
-                    <strong style="color: #15803d;">
-                        @php
-                            $s = $sale->status;
-                            echo match($s) {
-                                'pending' => 'Menunggu Konfirmasi',
-                                'processing' => 'Sedang Diproses & Disiapkan',
-                                'completed', 'paid' => 'Selesai / Terkirim',
-                                'cancelled' => 'Dibatalkan',
-                                default => ucfirst($s)
-                            };
-                        @endphp
-                    </strong>
-                </p>
+                <h4>Pembayaran & Pengiriman:</h4>
+                <p>Metode: <strong>Transfer Bank {{ $sale->bank_code ? "({$sale->bank_code} VA)" : '' }}</strong></p>
+                <p style="margin-top: 2px;">Pembayaran: <strong style="color: {{ $sale->payment_status === 'paid' ? '#15803d' : '#92400e' }};">{{ $sale->payment_label }}</strong></p>
+                <p style="margin-top: 2px;">Pengiriman: <strong>{{ $sale->shipping_label }}</strong></p>
+                @if($sale->payment_gateway_ref)
+                    <p style="font-size: 11px; color: #6b7280; margin-top: 2px;">Ref Gateway: {{ $sale->payment_gateway_ref }}</p>
+                @endif
                 @if($sale->notes)
                     <p style="font-size: 11.5px; color: #6b7280; margin-top: 4px;">Catatan: {{ $sale->notes }}</p>
                 @endif

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Akun Pelanggan — TahuFlow')
+@section('title', 'Riwayat Akun Pelanggan — TahuFlow')
 
 @push('styles')
 <style>
@@ -17,6 +17,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
     body {
         background: var(--bg); color: var(--text);
         font-family: 'Inter', system-ui, sans-serif;
@@ -39,196 +40,124 @@
         animation: slideInLeft 0.45s cubic-bezier(.22,1,.36,1) both;
     }
     .sidebar::-webkit-scrollbar { width: 0; }
-    .s-brand {
-        display: flex; align-items: center; gap: 11px; padding: 22px 20px 18px;
-        border-bottom: 1px solid rgba(255,255,255,0.07); flex-shrink: 0;
-    }
-    .s-logo {
-        width: 36px; height: 36px; border-radius: 9px; object-fit: cover;
-        border: 2px solid rgba(201,168,76,0.4); flex-shrink: 0;
-        animation: floatLogo 3.2s ease-in-out infinite; box-shadow: 0 4px 10px rgba(0,0,0,0.18);
-    }
+    .s-brand { display: flex; align-items: center; gap: 11px; padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); flex-shrink: 0; }
+    .s-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; border: 2px solid rgba(201,168,76,0.4); flex-shrink: 0; animation: floatLogo 3.2s ease-in-out infinite; box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
     .s-brand h1 { font-size: 15.5px; font-weight: 800; color: #fff; letter-spacing: -0.3px; white-space: nowrap; }
     .s-brand h1 span { color: var(--yellow); }
-
     .s-nav { padding: 10px 12px 24px; flex: 1; }
-    .s-label {
-        font-size: 10px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: 0.09em; color: rgba(255,255,255,0.28);
-        padding: 16px 10px 6px; white-space: nowrap;
-    }
-    .s-link {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 8.5px 12px; border-radius: 8px; color: rgba(255,255,255,0.68);
-        text-decoration: none; font-size: 13px; font-weight: 500; margin-bottom: 2px;
-        transition: background .15s, color .15s; white-space: nowrap; overflow: hidden;
-    }
+    .s-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(255,255,255,0.28); padding: 16px 10px 6px; white-space: nowrap; }
+    .s-link { display: flex; align-items: center; justify-content: space-between; padding: 8.5px 12px; border-radius: 8px; color: rgba(255,255,255,0.68); text-decoration: none; font-size: 13px; font-weight: 500; margin-bottom: 2px; transition: background .15s, color .15s; white-space: nowrap; overflow: hidden; }
     .s-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
     .s-link.active { background: var(--yellow); color: #2a1c00; font-weight: 700; }
+    .s-badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 20px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.65); flex-shrink: 0; }
+    .s-link.active .s-badge { background: rgba(0,0,0,0.12); color: #3d2500; }
+    .s-badge.red { background: #fee2e2; color: #b91c1c; }
 
     /* MAIN */
     .main { margin-left: var(--sw); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
     .topbar {
-        background: var(--white); border-bottom: 1px solid var(--border);
-        padding: 0 24px; height: 56px; display: flex; align-items: center;
-        justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 40;
-        animation: slideInDown 0.4s cubic-bezier(.22,1,.36,1) both;
+        background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        position: sticky; top: 0; z-index: 40; animation: slideInDown 0.4s cubic-bezier(.22,1,.36,1) both;
     }
     .tb-left h2 { font-size: 15px; font-weight: 700; color: var(--text); }
     .tb-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
     .btn-primary {
-        display: inline-flex; align-items: center; gap: 4px;
-        background: var(--yellow); color: #3d2500; font-size: 12.5px;
-        font-weight: 700; padding: 7px 13px; border-radius: 7px;
-        border: none; cursor: pointer; text-decoration: none; white-space: nowrap;
+        display: inline-flex; align-items: center; gap: 4px; background: var(--yellow); color: #3d2500;
+        font-size: 12.5px; font-weight: 700; padding: 7px 13px; border-radius: 7px; border: none;
+        cursor: pointer; text-decoration: none; white-space: nowrap;
     }
     .btn-primary:hover { background: var(--yellow-dark); color: #fff; }
 
+    /* PROFILE DROPDOWN */
+    .profile-wrap { position: relative; flex-shrink: 0; }
+    .profile-btn { display: flex; align-items: center; gap: 7px; background: none; border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px 5px 5px; cursor: pointer; }
+    .p-avatar { width: 28px; height: 28px; background: var(--yellow); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #3d2500; }
+    .p-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .p-chevron { font-size: 10px; color: var(--muted); }
+    .p-dropdown { position: absolute; top: calc(100% + 6px); right: 0; width: 210px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.09); padding: 6px; opacity: 0; visibility: hidden; transform: translateY(-5px); transition: all .18s ease; z-index: 100; }
+    .profile-wrap.open .p-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+    .p-info { padding: 10px; border-bottom: 1px solid #f1f5f9; margin-bottom: 4px; }
+    .p-info-name { font-size: 13px; font-weight: 700; }
+    .p-info-email { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .p-role { display: inline-block; margin-top: 5px; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #f7f0dc; color: #7a5c1e; text-transform: uppercase; }
+    .p-item { display: flex; align-items: center; width: 100%; padding: 7px 10px; font-size: 12.5px; font-weight: 500; color: #374151; border-radius: 6px; background: none; border: none; cursor: pointer; text-align: left; text-decoration: none; }
+    .p-item:hover { background: #f9fafb; }
+    .p-item.logout { color: #dc2626; }
+    .p-item.logout:hover { background: #fff5f5; }
+
     /* CONTENT */
     .content { padding: 20px 24px 32px; flex: 1; min-width: 0; }
-
-    .stat-row {
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px; margin-bottom: 18px;
-    }
-    .stat {
-        background: var(--white); border: 1px solid var(--border);
-        border-radius: 11px; padding: 18px 20px; position: relative;
-        overflow: hidden; animation: fadeUp 0.5s ease both;
-    }
-    .stat-accent {
-        position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-        border-radius: 11px 0 0 11px;
-    }
+    .stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat { background: var(--white); border: 1px solid var(--border); border-radius: 11px; padding: 18px 20px; position: relative; overflow: hidden; animation: fadeUp 0.5s ease both; }
+    .stat-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 11px 0 0 11px; }
     .stat-accent.yellow { background: var(--yellow); }
-    .stat-accent.blue { background: #2563eb; }
+    .stat-accent.blue   { background: #2563eb; }
+    .stat-accent.green  { background: #16a34a; }
     .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
-    .stat-val { font-size: 26px; font-weight: 800; color: var(--text); }
-    .stat-val .unit { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--text); }
+    .stat-val .unit { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 3px; }
 
-    /* CARD & TABLE */
-    .card {
-        background: var(--white); border: 1px solid var(--border); border-radius: 11px;
-        overflow: hidden; animation: fadeUp 0.6s ease both;
-    }
-    .card-head {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 16px 20px; border-bottom: 1px solid var(--border);
-    }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; animation: fadeUp 0.6s ease both; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
     .card-head h3 { font-size: 14.5px; font-weight: 700; color: var(--text); }
     .card-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .tbl-wrap { overflow-x: auto; }
     table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .tbl thead th {
-        text-align: left; padding: 10px 14px; font-size: 10.5px;
-        font-weight: 700; text-transform: uppercase; color: var(--muted);
-        background: #f9fafb; border-bottom: 1px solid var(--border); white-space: nowrap;
-    }
-    .tbl tbody td {
-        padding: 12px 14px; border-bottom: 1px solid #f3f4f6;
-        color: #374151; vertical-align: middle; white-space: nowrap;
-    }
+    .tbl thead th { text-align: left; padding: 10px 14px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); background: #f9fafb; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .tbl tbody td { padding: 12px 14px; border-bottom: 1px solid #f3f4f6; color: #374151; vertical-align: middle; white-space: nowrap; }
     .tbl tbody tr:hover td { background: #fffbf2; }
 
-    .badge-account {
-        display: inline-block; padding: 3px 8px; border-radius: 5px;
-        font-size: 11.5px; font-weight: 700;
-    }
-    .badge-account.active { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    .badge-account.offline { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; }
+    .badge-account { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; }
+    .badge-account.active   { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .badge-account.inactive { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .badge-account.offline  { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; }
 
-    /* MODAL */
-    .modal-overlay {
-        position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-        display: none; align-items: center; justify-content: center;
-        z-index: 1000; padding: 20px;
-    }
-    .modal-overlay.active { display: flex; animation: fadeUp .25s ease both; }
-    .modal-box {
-        background: var(--white); border-radius: 12px; width: 100%; max-width: 460px;
-        padding: 22px; box-shadow: 0 16px 36px rgba(0,0,0,0.2);
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .modal-head h3 { font-size: 16px; font-weight: 700; color: var(--text); }
-    .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
-
-    .f-group { margin-bottom: 14px; }
-    .f-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; color: #374151; }
-    .f-input {
-        width: 100%; padding: 8.5px 12px; border: 1px solid var(--border);
-        border-radius: 7px; font-size: 13px; font-family: inherit; outline: none;
-    }
-    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(201,168,76,0.14); }
-
-    .btn-sm {
-        padding: 7px 14px; font-size: 12.5px; font-weight: 600; border-radius: 6px;
-        border: 1px solid var(--border); background: var(--white); cursor: pointer;
-    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border); background: var(--white); cursor: pointer; }
+    .btn-sm:hover { background: var(--yellow-bg); border-color: var(--yellow); }
     .btn-sm.primary { background: var(--yellow); color: #2a1c00; border: none; font-weight: 700; }
     .btn-sm.primary:hover { background: var(--yellow-dark); color: #fff; }
 
-    @media (max-width: 860px) {
-        .sidebar { display: none; }
-        .main { margin-left: 0; }
-        .stat-row { grid-template-columns: 1fr; }
-    }
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+    .modal-overlay.active { display: flex; animation: fadeUp .25s ease both; }
+    .modal-box { background: var(--white); border-radius: 12px; width: 100%; max-width: 520px; padding: 22px; box-shadow: 0 16px 36px rgba(0,0,0,0.2); max-height: 85vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-head h3 { font-size: 16px; font-weight: 700; color: var(--text); }
+    .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+    .f-group { margin-bottom: 14px; }
+    .f-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    .f-input { width: 100%; padding: 8.5px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: inherit; outline: none; }
+    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(201,168,76,0.14); }
+
+    @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } .stat-row { grid-template-columns: 1fr; } }
 </style>
 @endpush
 
 @section('content')
 <div class="wrap">
-    {{-- SIDEBAR --}}
-    <aside class="sidebar">
-        <div class="s-brand">
-            <img src="{{ asset('images/tahu-logo.jpg') }}" alt="TahuFlow" class="s-logo">
-            <h1>Tahu<span>Flow</span></h1>
-        </div>
-        <nav class="s-nav">
-            <div class="s-label">Menu Utama</div>
-            <a href="{{ route('dashboard') }}" class="s-link">Dashboard</a>
+    @include('partials.admin_sidebar')
 
-            <div class="s-label">Kelola Produk</div>
-            <a href="{{ route('products.index') }}" class="s-link">Stok Tahu Siap Jual</a>
-
-            <div class="s-label">Transaksi</div>
-            <a href="{{ route('sales.create') }}" class="s-link">Transaksi Baru (Kasir)</a>
-            <a href="{{ route('sales.index') }}" class="s-link">Riwayat Transaksi</a>
-
-            <div class="s-label">Pelanggan</div>
-            <a href="{{ route('customers.index') }}" class="s-link active">Kelola Akun Pelanggan</a>
-
-            <div class="s-label">Laporan</div>
-            <a href="{{ route('reports.sales') }}" class="s-link">Laporan Penjualan</a>
-        </nav>
-    </aside>
-
-    {{-- MAIN --}}
     <main class="main">
         <header class="topbar">
             <div class="tb-left">
-                <h2>Kelola Akun Pelanggan</h2>
+                <h2>Riwayat & Kelola Akun Pelanggan</h2>
             </div>
             <div class="tb-right">
-                <button type="button" class="btn-primary" onclick="openCustomerModal()">+ Buat Akun Pelanggan</button>
+                <button type="button" class="btn-primary" onclick="openModal('customerModal')">+ Buat Akun Pelanggan</button>
+                @include('partials.profile_dropdown')
             </div>
         </header>
 
         <div class="content">
             @if(session('success'))
-                <div style="padding: 12px 16px; background: #dcfce7; border: 1px solid #bbf7d0; color: #15803d; border-radius: 8px; margin-bottom: 16px; font-weight: 600; font-size: 13px;">
-                    {{ session('success') }}
-                </div>
+                <div class="alert alert-success">{{ session('success') }}</div>
             @endif
-
             @if($errors->any())
-                <div style="padding: 12px 16px; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; border-radius: 8px; margin-bottom: 16px; font-weight: 600; font-size: 13px;">
-                    {{ $errors->first() }}
-                </div>
+                <div class="alert alert-danger">{{ $errors->first() }}</div>
             @endif
 
-            {{-- STATS --}}
             <div class="stat-row">
                 <div class="stat">
                     <div class="stat-accent yellow"></div>
@@ -237,17 +166,21 @@
                 </div>
                 <div class="stat">
                     <div class="stat-accent blue"></div>
-                    <div class="stat-label">Akun Pelanggan Aktif (Bisa Login)</div>
+                    <div class="stat-label">Akun Login Terdaftar</div>
                     <div class="stat-val">{{ $registeredAccounts }} <span class="unit">akun</span></div>
+                </div>
+                <div class="stat">
+                    <div class="stat-accent green"></div>
+                    <div class="stat-label">Akun Aktif</div>
+                    <div class="stat-val">{{ $activeAccounts }} <span class="unit">aktif</span></div>
                 </div>
             </div>
 
-            {{-- TABLE --}}
             <div class="card">
                 <div class="card-head">
                     <div>
-                        <h3>Daftar Pelanggan & Akun Akses</h3>
-                        <p>Kelola data pelanggan dan buatkan akun agar pelanggan dapat memesan tahu secara online.</p>
+                        <h3>Daftar Akun Pelanggan & Riwayat Pesanan</h3>
+                        <p>Kelola akses login pelanggan, perbarui profil atau kata sandi, dan pantau riwayat transaksi tiap akun.</p>
                     </div>
                 </div>
                 <div class="tbl-wrap">
@@ -255,31 +188,64 @@
                         <thead>
                             <tr>
                                 <th>No</th>
-                                <th>Nama Pelanggan</th>
+                                <th>Nama & Kontak</th>
                                 <th>Email Login</th>
-                                <th>No. Telepon / WA</th>
-                                <th>Alamat Pengiriman</th>
-                                <th>Akses Akun</th>
+                                <th>Riwayat Belanja</th>
+                                <th>Status Akun</th>
+                                <th style="text-align: right;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($customers as $idx => $c)
+                            @php
+                                $ordersCount = $c->sales->count();
+                                $totalSpent = $c->sales->whereNotIn('shipping_status', ['rejected', 'cancelled'])->sum('total');
+                                $lastOrder = $c->sales->first();
+                                $ordersSummary = $c->sales->map(fn ($s) => [
+                                    'invoice_no' => $s->invoice_no,
+                                    'date'       => \Carbon\Carbon::parse($s->date)->format('d M Y'),
+                                    'total'      => number_format($s->total, 0, ',', '.'),
+                                    'payment'    => $s->payment_label,
+                                    'shipping'   => $s->shipping_label,
+                                ]);
+                            @endphp
                             <tr>
                                 <td>{{ $idx + 1 }}</td>
-                                <td><strong style="color: var(--text);">{{ $c->name }}</strong></td>
-                                <td>{{ $c->user ? $c->user->email : ($c->email ?? '-') }}</td>
-                                <td>{{ $c->phone ?? '-' }}</td>
                                 <td>
-                                    <div style="max-width: 240px; white-space: normal; color: var(--muted); font-size: 12px;">
-                                        {{ $c->address ?? '-' }}
-                                    </div>
+                                    <strong style="color: var(--text);">{{ $c->name }}</strong>
+                                    <div style="font-size: 11.5px; color: var(--muted);">{{ $c->phone ?? 'Tanpa No. HP' }}</div>
+                                    @if($c->address)
+                                        <div style="font-size: 11px; color: var(--muted); max-width: 210px; white-space: normal;">{{ $c->address }}</div>
+                                    @endif
+                                </td>
+                                <td>{{ $c->user ? $c->user->email : ($c->email ?? '-') }}</td>
+                                <td>
+                                    <strong>{{ $ordersCount }} pesanan</strong>
+                                    <div style="font-size: 11.5px; color: #15803d; font-weight: 600;">Total: Rp {{ number_format($totalSpent, 0, ',', '.') }}</div>
+                                    @if($lastOrder)
+                                        <div style="font-size: 11px; color: var(--muted);">Terakhir: {{ \Carbon\Carbon::parse($lastOrder->date)->format('d M Y') }}</div>
+                                    @endif
                                 </td>
                                 <td>
-                                    @if($c->user_id)
-                                        <span class="badge-account active">✓ Akun Login Aktif</span>
+                                    @if($c->user)
+                                        @if($c->user->is_active)
+                                            <span class="badge-account active">Aktif</span>
+                                        @else
+                                            <span class="badge-account inactive">Nonaktif</span>
+                                        @endif
                                     @else
-                                        <span class="badge-account offline">Pelanggan Offline</span>
+                                        <span class="badge-account offline">Belum Ada Akun</span>
                                     @endif
+                                </td>
+                                <td style="text-align: right;">
+                                    <button type="button" class="btn-sm"
+                                        onclick='openHistoryModal("{{ addslashes($c->name) }}", @json($ordersSummary))'>
+                                        Riwayat ({{ $ordersCount }})
+                                    </button>
+                                    <button type="button" class="btn-sm primary"
+                                        onclick='openEditCustomerModal(@json($c), {{ $c->user ? ($c->user->is_active ? "true" : "false") : "true" }})'>
+                                        Edit Akun
+                                    </button>
                                 </td>
                             </tr>
                             @empty
@@ -300,21 +266,21 @@
     <div class="modal-box">
         <div class="modal-head">
             <h3>Buat Akun Pelanggan Baru</h3>
-            <button class="close-btn" onclick="closeCustomerModal()">&times;</button>
+            <button class="close-btn" onclick="closeModal('customerModal')">&times;</button>
         </div>
         <form method="POST" action="{{ route('customers.store') }}">
             @csrf
             <div class="f-group">
                 <label>Nama Lengkap Pelanggan / Usaha</label>
-                <input type="text" name="name" class="f-input" placeholder="Contoh: Toko Tahu Pak Rudi / Ibu Ani" required>
+                <input type="text" name="name" class="f-input" placeholder="Contoh: Toko Tahu Pak Rudi / MBG" required>
             </div>
             <div class="f-group">
                 <label>Alamat Email (Digunakan untuk Login)</label>
                 <input type="email" name="email" class="f-input" placeholder="contoh: pakrudi@email.com" required>
             </div>
             <div class="f-group">
-                <label>Kata Sandi / Password Awal (Min. 6 Karakter)</label>
-                <input type="password" name="password" class="f-input" placeholder="Buatkan password awal untuk pelanggan" required>
+                <label>Kata Sandi Awal (Min. 6 Karakter)</label>
+                <input type="password" name="password" class="f-input" placeholder="Password awal akun pelanggan" required>
             </div>
             <div class="f-group">
                 <label>Nomor Telepon / WhatsApp (Opsional)</label>
@@ -325,22 +291,109 @@
                 <textarea name="address" class="f-input" rows="2" placeholder="Contoh: Jl. Merdeka No. 10, Pasar Baru"></textarea>
             </div>
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
-                <button type="button" class="btn-sm" onclick="closeCustomerModal()">Batal</button>
+                <button type="button" class="btn-sm" onclick="closeModal('customerModal')">Batal</button>
                 <button type="submit" class="btn-sm primary">Buat Akun Pelanggan</button>
             </div>
         </form>
+    </div>
+</div>
+
+{{-- MODAL EDIT AKUN PELANGGAN --}}
+<div class="modal-overlay" id="editCustomerModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>Edit & Kelola Akun Pelanggan</h3>
+            <button class="close-btn" onclick="closeModal('editCustomerModal')">&times;</button>
+        </div>
+        <form id="editCustomerForm" method="POST" action="">
+            @csrf
+            <div class="f-group">
+                <label>Nama Lengkap Pelanggan</label>
+                <input type="text" name="name" id="ecName" class="f-input" required>
+            </div>
+            <div class="f-group">
+                <label>Nomor Telepon / WhatsApp</label>
+                <input type="text" name="phone" id="ecPhone" class="f-input">
+            </div>
+            <div class="f-group">
+                <label>Alamat Pengiriman</label>
+                <textarea name="address" id="ecAddress" class="f-input" rows="2"></textarea>
+            </div>
+            <div class="f-group">
+                <label>Reset Kata Sandi Baru (Kosongkan jika tidak ingin mengubah)</label>
+                <input type="password" name="new_password" class="f-input" placeholder="Isi kata sandi baru (min. 6 karakter)">
+            </div>
+            <div class="f-group">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" name="is_active" id="ecActive" value="1">
+                    <span>Akun Aktif (Pelanggan diizinkan login & memesan)</span>
+                </label>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
+                <button type="button" class="btn-sm" onclick="closeModal('editCustomerModal')">Batal</button>
+                <button type="submit" class="btn-sm primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- MODAL RIWAYAT PESANAN PELANGGAN --}}
+<div class="modal-overlay" id="historyModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="historyTitle">Riwayat Pesanan</h3>
+            <button class="close-btn" onclick="closeModal('historyModal')">&times;</button>
+        </div>
+        <div id="historyBody"></div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+            <button type="button" class="btn-sm" onclick="closeModal('historyModal')">Tutup</button>
+        </div>
     </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-function openCustomerModal() {
-    document.getElementById('customerModal').classList.add('active');
+document.addEventListener("DOMContentLoaded", function () {
+    const wrap = document.getElementById('profileWrap');
+    const btn  = document.getElementById('profileBtn');
+    btn.addEventListener('click', e => { e.stopPropagation(); wrap.classList.toggle('open'); });
+    document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
+});
+
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function openEditCustomerModal(c, isActive) {
+    document.getElementById('ecName').value = c.name || '';
+    document.getElementById('ecPhone').value = c.phone || '';
+    document.getElementById('ecAddress').value = c.address || '';
+    document.getElementById('ecActive').checked = !!isActive;
+    document.getElementById('editCustomerForm').action = '/pelanggan/' + c.id + '/update';
+    openModal('editCustomerModal');
 }
-function closeCustomerModal() {
-    document.getElementById('customerModal').classList.remove('active');
+
+function openHistoryModal(name, orders) {
+    document.getElementById('historyTitle').innerText = 'Riwayat Transaksi: ' + name;
+    const body = document.getElementById('historyBody');
+
+    if (!orders || orders.length === 0) {
+        body.innerHTML = '<p style="color:#6b7280; padding:16px 0; text-align:center;">Pelanggan ini belum memiliki riwayat transaksi.</p>';
+    } else {
+        let html = '<table class="tbl" style="width:100%; font-size:12px;"><thead><tr><th>Invoice</th><th>Tanggal</th><th>Total</th><th>Status</th></tr></thead><tbody>';
+        orders.forEach(o => {
+            html += `<tr>
+                <td><strong>${o.invoice_no}</strong></td>
+                <td>${o.date}</td>
+                <td><strong>Rp ${o.total}</strong></td>
+                <td>${o.payment}<br><span style="color:#6b7280;">${o.shipping}</span></td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        body.innerHTML = html;
+    }
+
+    openModal('historyModal');
 }
 </script>
 @endpush
-

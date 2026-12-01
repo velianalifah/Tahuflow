@@ -11,6 +11,13 @@ class Payment extends Model
 
     protected $guarded = [];
 
+    protected function casts(): array
+    {
+        return [
+            'paid_at' => 'datetime',
+        ];
+    }
+
     public function sale()
     {
         return $this->belongsTo(Sale::class);

@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PaymentGatewayController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
@@ -14,46 +15,58 @@ Route::get('/', function () {
     return redirect('/login');
 });
 
-// Guest routes (belum login)
+// Sandbox Payment Gateway Webhook (verified via HMAC signature)
+Route::post('/payment-gateway/webhook', [PaymentGatewayController::class, 'webhook'])
+    ->name('payment.webhook');
+
+// Guest routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-// Authenticated routes
+// Authenticated routes (Admin & Pelanggan)
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/ubah-sandi', [AuthController::class, 'showChangePassword'])->name('password.change');
+    Route::post('/ubah-sandi', [AuthController::class, 'updatePassword'])->name('password.update');
 
     // ─── ADMIN ROUTES ───
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // 1. Kelola Stok Tahu Siap Jual
-    Route::get('/stok-tahu', [ProductController::class, 'index'])->name('products.index');
-    Route::post('/stok-tahu', [ProductController::class, 'store'])->name('products.store');
-    Route::post('/stok-tahu/{product}/update-stok', [ProductController::class, 'updateStock'])->name('products.updateStock');
-    Route::post('/stok-tahu/{product}/update', [ProductController::class, 'update'])->name('products.update');
+        // 1. Kelola Stok (Produk, Harga, Stok Jadi, Riwayat Mutasi Stok)
+        Route::get('/stok-tahu', [ProductController::class, 'index'])->name('products.index');
+        Route::post('/stok-tahu', [ProductController::class, 'store'])->name('products.store');
+        Route::post('/stok-tahu/{product}/update-stok', [ProductController::class, 'updateStock'])->name('products.updateStock');
+        Route::post('/stok-tahu/{product}/update', [ProductController::class, 'update'])->name('products.update');
 
-    // 2. Transaksi Penjualan (Online & Offline)
-    Route::get('/transaksi', [SaleController::class, 'index'])->name('sales.index');
-    Route::get('/transaksi/baru', [SaleController::class, 'create'])->name('sales.create');
-    Route::post('/transaksi/baru', [SaleController::class, 'store'])->name('sales.store');
-    Route::post('/transaksi/{sale}/status', [SaleController::class, 'updateStatus'])->name('sales.updateStatus');
-    Route::get('/transaksi/{sale}/invoice', [SaleController::class, 'invoice'])->name('sales.invoice');
+        // 2. Transaksi Terbaru (Pesanan Daring, Konfirmasi/Penolakan, Status Pengiriman, Invoice PDF)
+        Route::get('/transaksi', [SaleController::class, 'index'])->name('sales.index');
+        Route::post('/transaksi/{sale}/status', [SaleController::class, 'updateStatus'])->name('sales.updateStatus');
+        Route::get('/transaksi/{sale}/invoice', [SaleController::class, 'invoice'])->name('sales.invoice');
+        Route::get('/transaksi/{sale}/invoice-pdf', [SaleController::class, 'invoicePdf'])->name('sales.invoicePdf');
 
-    // 3. Kelola Akun Pelanggan (Fitur Admin membuat akun pelanggan)
-    Route::get('/pelanggan', [CustomerController::class, 'index'])->name('customers.index');
-    Route::post('/pelanggan/store', [CustomerController::class, 'store'])->name('customers.store');
+        // 3. Riwayat Akun Pelanggan (Buat Akun, Edit/Nonaktifkan/Reset Sandi, Riwayat Transaksi)
+        Route::get('/pelanggan', [CustomerController::class, 'index'])->name('customers.index');
+        Route::post('/pelanggan/store', [CustomerController::class, 'store'])->name('customers.store');
+        Route::post('/pelanggan/{customer}/update', [CustomerController::class, 'update'])->name('customers.update');
 
-    // 4. Laporan Penjualan
-    Route::get('/laporan-penjualan', [ReportController::class, 'sales'])->name('reports.sales');
-    Route::get('/laporan-penjualan/export', [ReportController::class, 'exportSales'])->name('reports.sales.export');
+        // 4. Laporan Penjualan
+        Route::get('/laporan-penjualan', [ReportController::class, 'sales'])->name('reports.sales');
+        Route::get('/laporan-penjualan/export', [ReportController::class, 'exportSales'])->name('reports.sales.export');
+    });
 
     // ─── PELANGGAN (CUSTOMER) ROUTES ───
-    Route::prefix('pelanggan')->name('pelanggan.')->group(function () {
+    Route::middleware('role:pelanggan')->prefix('pelanggan')->name('pelanggan.')->group(function () {
         Route::get('/dashboard', [CustomerPortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/pesan', [CustomerPortalController::class, 'orderForm'])->name('orderForm');
         Route::post('/pesan', [CustomerPortalController::class, 'placeOrder'])->name('placeOrder');
+        Route::get('/pembayaran/{sale}', [CustomerPortalController::class, 'paymentPage'])->name('payment');
+        Route::post('/pembayaran/{sale}/simulasi', [CustomerPortalController::class, 'simulatePayment'])->name('simulatePayment');
         Route::get('/pesanan', [CustomerPortalController::class, 'myOrders'])->name('orders');
+        Route::post('/pesanan/{sale}/batal', [CustomerPortalController::class, 'cancelOrder'])->name('cancelOrder');
         Route::get('/pesanan/{sale}/invoice', [CustomerPortalController::class, 'invoice'])->name('invoice');
+        Route::get('/pesanan/{sale}/invoice-pdf', [CustomerPortalController::class, 'invoicePdf'])->name('invoicePdf');
     });
 });

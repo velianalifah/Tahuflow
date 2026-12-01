@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\Product;
-use App\Models\Production;
-use App\Models\RawMaterial;
 use App\Models\Sale;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
@@ -21,14 +19,17 @@ class DashboardController extends Controller
         $today = Carbon::today();
 
         // 1. KPI Stats
-        $salesToday = Sale::whereDate('date', $today)->sum('total');
+        $salesToday = Sale::whereDate('date', $today)
+            ->whereNotIn('shipping_status', ['rejected', 'cancelled'])
+            ->sum('total');
+
         $transactionsToday = Sale::whereDate('date', $today)->count();
-        $pendingOnlineCount = Sale::where('type', 'online')->where('status', 'pending')->count();
-        $totalProductStock = Product::sum('stock');
-        
-        // Critical raw materials
-        $criticalMaterials = RawMaterial::whereColumn('stock', '<=', 'min_stock')->get();
-        $criticalCount = $criticalMaterials->count();
+
+        $pendingOnlineCount = Sale::where('type', 'online')
+            ->where('shipping_status', 'waiting')
+            ->count();
+
+        $totalProductStock = Product::where('is_active', true)->sum('stock');
 
         // 2. Recent Sales (ordered by date desc, id desc)
         $recentSales = Sale::with('customer')
@@ -37,48 +38,27 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        // 3. Recent Productions
-        $recentProductions = Production::with('product')
-            ->latest('id')
-            ->take(5)
-            ->get();
+        // 3. Products Summary (Tahu Putih & Tahu Kuning, dll)
+        $products = Product::where('is_active', true)->orderBy('id', 'asc')->get();
 
-        // 4. Products Summary
-        $products = Product::where('is_active', true)->take(4)->get();
-
-        // 5. Daily 7-Day Chart Data
+        // 4. Daily 7-Day Chart Data
         $dailyLabels = [];
         $dailySales = [];
-        $dailyProduction = [];
+        $dailyOrdersCount = [];
 
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i);
             $dailyLabels[] = $date->translatedFormat('D, d M');
-            $dailySales[] = (float) Sale::whereDate('date', $date)->sum('total');
-            $dailyProduction[] = (float) Production::whereDate('date', $date)->sum('qty_produced');
-        }
-
-        // 6. Monthly 6-Month Chart Data
-        $monthlyLabels = [];
-        $monthlySales = [];
-        $monthlyProduction = [];
-
-        for ($i = 5; $i >= 0; $i--) {
-            $mDate = Carbon::today()->startOfMonth()->subMonths($i);
-            $monthlyLabels[] = $mDate->translatedFormat('F Y');
-            $monthlySales[] = (float) Sale::whereYear('date', $mDate->year)
-                ->whereMonth('date', $mDate->month)
+            $dailySales[] = (float) Sale::whereDate('date', $date)
+                ->whereNotIn('shipping_status', ['rejected', 'cancelled'])
                 ->sum('total');
-            $monthlyProduction[] = (float) Production::whereYear('date', $mDate->year)
-                ->whereMonth('date', $mDate->month)
-                ->sum('qty_produced');
+            $dailyOrdersCount[] = (int) Sale::whereDate('date', $date)->count();
         }
 
-        // Summary counts for badges
         $counts = [
             'customers' => Customer::count(),
-            'products' => Product::count(),
-            'raw_materials' => RawMaterial::count(),
+            'products'  => Product::count(),
+            'pending'   => $pendingOnlineCount,
         ];
 
         return view('dashboard', compact(
@@ -87,14 +67,10 @@ class DashboardController extends Controller
             'pendingOnlineCount',
             'totalProductStock',
             'recentSales',
-            'recentProductions',
             'products',
             'dailyLabels',
             'dailySales',
-            'dailyProduction',
-            'monthlyLabels',
-            'monthlySales',
-            'monthlyProduction',
+            'dailyOrdersCount',
             'counts'
         ));
     }

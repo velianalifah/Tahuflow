@@ -20,4 +20,11 @@ class Product extends Model
     {
         return $this->hasMany(SaleItem::class);
     }
+
+    public function stockMovements()
+    {
+        return $this->hasMany(StockMovement::class, 'item_id')
+            ->where('item_type', 'product')
+            ->orderBy('id', 'desc');
+    }
 }
