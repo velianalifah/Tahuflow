@@ -15,7 +15,7 @@
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
             font-size: 10px;
-            color: #111827;
+            color: #2b1e16;
             line-height: 1.5;
             background: #ffffff;
         }
@@ -25,7 +25,7 @@
             display: table;
             width: 100%;
             padding-bottom: 14px;
-            border-bottom: 2px solid #c9a84c;
+            border-bottom: 2px solid #ebd282;
             margin-bottom: 18px;
         }
 
@@ -35,11 +35,11 @@
         .brand {
             font-size: 24px;
             font-weight: bold;
-            color: #1a2232;
+            color: #3b2718;
             letter-spacing: -0.5px;
         }
 
-        .brand span { color: #c9a84c; }
+        .brand span { color: #ebd282; }
 
         .brand-sub {
             font-size: 8.5px;
@@ -51,13 +51,13 @@
         .report-title {
             font-size: 15px;
             font-weight: bold;
-            color: #111827;
+            color: #2b1e16;
             letter-spacing: -0.2px;
         }
 
         .report-period {
             font-size: 9px;
-            color: #6b7280;
+            color: #78675a;
             margin-top: 3px;
         }
 
@@ -74,7 +74,7 @@
             display: table-cell;
             width: 50%;
             padding: 12px 16px;
-            background: #f9fafb;
+            background: #f8f4ec;
             border: 1px solid #e5e7eb;
         }
 
@@ -99,12 +99,12 @@
         .sum-val {
             font-size: 18px;
             font-weight: bold;
-            color: #111827;
+            color: #2b1e16;
             letter-spacing: -0.4px;
         }
 
-        .sum-val.gold  { color: #a8862e; }
-        .sum-val.blue  { color: #1d4ed8; }
+        .sum-val.gold  { color: #9e7b24; }
+        .sum-val.blue  { color: #7c4d2b; }
 
         /* ══════ TABLE ══════ */
         .data-table {
@@ -114,7 +114,7 @@
         }
 
         .data-table thead tr {
-            background: #1a2232;
+            background: #3b2718;
         }
 
         .data-table thead th {
@@ -133,23 +133,23 @@
 
         .data-table tbody td {
             padding: 7px 11px;
-            border-bottom: 1px solid #f3f4f6;
+            border-bottom: 1px solid #efe8dc;
             font-size: 9.5px;
-            color: #374151;
+            color: #4a3728;
         }
 
         .data-table tbody td.r { text-align: right; }
         .data-table tbody td.c { text-align: center; }
 
         .data-table tbody tr:nth-child(even) td {
-            background: #f9fafb;
+            background: #f8f4ec;
         }
 
         .data-table tbody tr:nth-child(odd) td {
             background: #ffffff;
         }
 
-        .text-bold { font-weight: bold; color: #111827; }
+        .text-bold { font-weight: bold; color: #2b1e16; }
 
         /* ══════ STATUS BADGES ══════ */
         .badge {
@@ -167,7 +167,7 @@
 
         /* ══════ TOTAL ROW ══════ */
         .total-row td {
-            background: #1a2232 !important;
+            background: #3b2718 !important;
             color: #ffffff !important;
             font-weight: bold;
             font-size: 9.5px;
@@ -175,7 +175,7 @@
             border: none;
         }
 
-        .total-row td.gold { color: #c9a84c !important; }
+        .total-row td.gold { color: #ebd282 !important; }
 
         /* ══════ FOOTER ══════ */
         .page-footer {

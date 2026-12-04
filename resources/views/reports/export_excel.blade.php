@@ -5,17 +5,17 @@
     <style>
         body {
             font-family: Arial, Helvetica, sans-serif;
-            color: #111827;
+            color: #2b1e16;
         }
         .main-title {
             font-size: 16pt;
             font-weight: bold;
-            color: #1a2232;
+            color: #3b2718;
             text-align: center;
         }
         .subtitle {
             font-size: 11pt;
-            color: #6b7280;
+            color: #78675a;
             text-align: center;
         }
         table {
@@ -23,10 +23,10 @@
             width: 100%;
         }
         .header-row th {
-            background-color: #1a2232;
+            background-color: #3b2718;
             color: #ffffff;
             font-weight: bold;
-            border: 1px solid #111827;
+            border: 1px solid #2b1e16;
             padding: 10px 8px;
             font-size: 11pt;
             text-align: center;
@@ -40,12 +40,12 @@
         .text-left { text-align: left; }
         .text-right { text-align: right; }
         .total-row td {
-            background-color: #fdf8ed;
+            background-color: #fdf9ec;
             font-weight: bold;
-            border: 2px solid #c9a84c;
+            border: 2px solid #ebd282;
             padding: 10px 8px;
             font-size: 11pt;
-            color: #1a2232;
+            color: #3b2718;
         }
         .num {
             mso-number-format: "\#\,\#\#0";
@@ -91,7 +91,7 @@
                 </tr>
             @empty
                 <tr class="data-row">
-                    <td colspan="6" class="text-center" style="padding: 16px; color: #6b7280;">
+                    <td colspan="6" class="text-center" style="padding: 16px; color: #78675a;">
                         Tidak ada transaksi penjualan dalam periode ini.
                     </td>
                 </tr>

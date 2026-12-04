@@ -6,14 +6,14 @@
 <style>
     :root {
         --sw: 256px;
-        --yellow:      #c9a84c;
-        --yellow-bg:   #fdf8ed;
-        --yellow-dark: #a8862e;
-        --bg:    #f4f6f9;
+        --yellow:      #ebd282;
+        --yellow-bg:   #fdf9ec;
+        --yellow-dark: #d4b65e;
+        --bg:    #faf7f2;
         --white: #ffffff;
-        --border:#dde2ea;
-        --text:  #111827;
-        --muted: #6b7280;
+        --border:#e8dfd3;
+        --text:  #2b1e16;
+        --muted: #78675a;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -59,7 +59,7 @@
     /* ═══ SIDEBAR ═══ */
     .sidebar {
         width: var(--sw); min-width: var(--sw); max-width: var(--sw);
-        background: #1a2232;
+        background: #3b2718;
         display: flex; flex-direction: column;
         position: fixed; top: 0; bottom: 0; left: 0;
         z-index: 50; overflow-y: auto; overflow-x: hidden;
@@ -75,7 +75,7 @@
     }
     .s-logo {
         width: 36px; height: 36px; border-radius: 9px;
-        object-fit: cover; border: 2px solid rgba(201,168,76,0.4); flex-shrink: 0;
+        object-fit: cover; border: 2px solid rgba(235,210,130,0.4); flex-shrink: 0;
         animation: floatLogo 3.2s ease-in-out infinite;
         box-shadow: 0 4px 10px rgba(0,0,0,0.18);
     }
@@ -97,14 +97,14 @@
         white-space: nowrap; overflow: hidden;
     }
     .s-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
-    .s-link.active { background: var(--yellow); color: #2a1c00; font-weight: 700; }
+    .s-link.active { background: var(--yellow); color: #3b2718; font-weight: 700; }
 
     .s-badge {
         font-size: 11px; font-weight: 700; padding: 1px 7px;
         border-radius: 20px; background: rgba(255,255,255,0.1);
         color: rgba(255,255,255,0.65); flex-shrink: 0;
     }
-    .s-link.active .s-badge { background: rgba(0,0,0,0.12); color: #3d2500; }
+    .s-link.active .s-badge { background: rgba(0,0,0,0.12); color: #3b2718; }
 
     /* ═══ MAIN ═══ */
     .main { margin-left: var(--sw); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
@@ -157,7 +157,7 @@
     .p-avatar {
         width: 28px; height: 28px; background: var(--yellow); border-radius: 6px;
         display: flex; align-items: center; justify-content: center;
-        font-size: 12px; font-weight: 700; color: #3d2500; flex-shrink: 0;
+        font-size: 12px; font-weight: 700; color: #3b2718; flex-shrink: 0;
     }
     .p-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
     .p-chevron { font-size: 10px; color: var(--muted); }
@@ -169,7 +169,7 @@
         transform: translateY(-5px); transition: all .18s ease; z-index: 100;
     }
     .profile-wrap.open .p-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
-    .p-info { padding: 10px; border-bottom: 1px solid #f1f5f9; margin-bottom: 4px; }
+    .p-info { padding: 10px; border-bottom: 1px solid #f3ece0; margin-bottom: 4px; }
     .p-info-name  { font-size: 13px; font-weight: 700; }
     .p-info-email { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
     .p-role {
@@ -178,10 +178,10 @@
     }
     .p-item {
         display: flex; align-items: center; width: 100%; padding: 7px 10px;
-        font-size: 12.5px; font-weight: 500; color: #374151; border-radius: 6px;
+        font-size: 12.5px; font-weight: 500; color: #4a3728; border-radius: 6px;
         background: none; border: none; cursor: pointer; text-align: left; transition: background .12s;
     }
-    .p-item:hover { background: #f9fafb; }
+    .p-item:hover { background: #f8f4ec; }
     .p-item.logout { color: #dc2626; }
     .p-item.logout:hover { background: #fff5f5; }
 
@@ -199,19 +199,19 @@
     }
     .filter-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .f-group { display: flex; align-items: center; gap: 7px; }
-    .f-group label { font-size: 12.5px; font-weight: 600; color: #374151; white-space: nowrap; }
+    .f-group label { font-size: 12.5px; font-weight: 600; color: #4a3728; white-space: nowrap; }
     .f-input {
         padding: 6px 10px; border: 1px solid var(--border); border-radius: 7px;
         font-size: 12.5px; font-family: inherit; color: var(--text);
         background: var(--white); outline: none; transition: border-color .15s, box-shadow .15s;
     }
-    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); }
+    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(235,210,130,0.12); }
     .btn-filter {
-        padding: 6.5px 13px; background: var(--yellow); color: #3d2500;
+        padding: 6.5px 13px; background: var(--yellow); color: #3b2718;
         border: none; border-radius: 7px; font-size: 12.5px; font-weight: 700;
         font-family: inherit; cursor: pointer; transition: background .15s; white-space: nowrap;
     }
-    .btn-filter:hover { background: var(--yellow-dark); color: #fff; }
+    .btn-filter:hover { background: #d4b65e; color: #3b2718; }
     .filter-count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
 
     /* Stat cards — hanya 2 (omzet & jumlah transaksi) */
@@ -236,7 +236,7 @@
         width: 4px; border-radius: 11px 0 0 11px;
     }
     .stat-accent.yellow { background: var(--yellow); }
-    .stat-accent.blue   { background: #2563eb; }
+    .stat-accent.blue   { background: #8d6342; }
 
     .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
     .stat-val {
@@ -261,11 +261,11 @@
         text-align: left; padding: 9px 14px;
         font-size: 10.5px; font-weight: 700; text-transform: uppercase;
         letter-spacing: 0.05em; color: var(--muted);
-        background: #f9fafb; border-bottom: 1px solid var(--border); white-space: nowrap;
+        background: #f8f4ec; border-bottom: 1px solid var(--border); white-space: nowrap;
     }
     .tbl tbody td {
-        padding: 11px 14px; border-bottom: 1px solid #f3f4f6;
-        color: #374151; vertical-align: middle; white-space: nowrap;
+        padding: 11px 14px; border-bottom: 1px solid #efe8dc;
+        color: #4a3728; vertical-align: middle; white-space: nowrap;
     }
     .tbl tbody td:nth-child(3) { white-space: normal; min-width: 130px; }
     .tbl tbody tr:last-child td { border-bottom: none; }
@@ -275,7 +275,7 @@
         transition: background .15s;
     }
     .tbl tbody tr:hover td {
-        background: #fffbf2;
+        background: #fdf9ec;
     }
 
     /* Stagger row animation */

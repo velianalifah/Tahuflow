@@ -10,8 +10,14 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
 
-// Redirect root to login
+// Redirect root based on auth & role
 Route::get('/', function () {
+    if (auth()->check()) {
+        $role = auth()->user()->role;
+        return in_array($role, ['pelanggan', 'user'], true)
+            ? redirect()->route('pelanggan.dashboard')
+            : redirect()->route('dashboard');
+    }
     return redirect('/login');
 });
 
@@ -28,6 +34,8 @@ Route::middleware('guest')->group(function () {
 // Authenticated routes (Admin & Pelanggan)
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/profil', [AuthController::class, 'showProfile'])->name('profile.edit');
+    Route::post('/profil', [AuthController::class, 'updateProfile'])->name('profile.update');
     Route::get('/ubah-sandi', [AuthController::class, 'showChangePassword'])->name('password.change');
     Route::post('/ubah-sandi', [AuthController::class, 'updatePassword'])->name('password.update');
 

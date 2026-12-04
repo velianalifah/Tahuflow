@@ -7,16 +7,16 @@
     <style>
         @page { margin: 36px 40px; size: A4 portrait; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 10.5px; color: #111827; line-height: 1.5; }
+        body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 10.5px; color: #2b1e16; line-height: 1.5; }
 
-        .header { display: table; width: 100%; border-bottom: 2px solid #c9a84c; padding-bottom: 14px; margin-bottom: 18px; }
+        .header { display: table; width: 100%; border-bottom: 2px solid #ebd282; padding-bottom: 14px; margin-bottom: 18px; }
         .h-left { display: table-cell; vertical-align: middle; }
         .h-right { display: table-cell; text-align: right; vertical-align: middle; }
-        .brand { font-size: 22px; font-weight: bold; color: #1a2232; }
-        .brand span { color: #c9a84c; }
-        .sub { font-size: 9px; color: #6b7280; }
-        .inv-title { font-size: 16px; font-weight: bold; color: #111827; }
-        .inv-no { font-size: 11px; font-weight: bold; color: #a8862e; margin-top: 2px; }
+        .brand { font-size: 22px; font-weight: bold; color: #3b2718; }
+        .brand span { color: #ebd282; }
+        .sub { font-size: 9px; color: #78675a; }
+        .inv-title { font-size: 16px; font-weight: bold; color: #2b1e16; }
+        .inv-no { font-size: 11px; font-weight: bold; color: #9e7b24; margin-top: 2px; }
 
         .meta { display: table; width: 100%; margin-bottom: 18px; }
         .m-left { display: table-cell; width: 55%; vertical-align: top; }
@@ -24,14 +24,14 @@
         .m-label { font-size: 8.5px; font-weight: bold; text-transform: uppercase; color: #9ca3af; margin-bottom: 4px; }
 
         table.tbl { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
-        .tbl thead th { background: #1a2232; color: #ffffff; padding: 8px 10px; font-size: 9px; text-transform: uppercase; text-align: left; }
+        .tbl thead th { background: #3b2718; color: #ffffff; padding: 8px 10px; font-size: 9px; text-transform: uppercase; text-align: left; }
         .tbl thead th.r { text-align: right; }
         .tbl thead th.c { text-align: center; }
         .tbl tbody td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; font-size: 10px; }
         .tbl tbody td.r { text-align: right; }
         .tbl tbody td.c { text-align: center; }
 
-        .total-row td { background: #fdf8ed; font-weight: bold; font-size: 11.5px; padding: 10px; border-top: 2px solid #c9a84c; }
+        .total-row td { background: #fdf9ec; font-weight: bold; font-size: 11.5px; padding: 10px; border-top: 2px solid #ebd282; }
         .foot { margin-top: 28px; padding-top: 10px; border-top: 1px dashed #d1d5db; text-align: center; font-size: 9px; color: #9ca3af; }
     </style>
 </head>
@@ -92,7 +92,7 @@
             @endforeach
             <tr class="total-row">
                 <td colspan="4" class="r">TOTAL PEMBAYARAN</td>
-                <td class="r" style="color: #a8862e;">Rp {{ number_format($sale->total, 0, ',', '.') }}</td>
+                <td class="r" style="color: #9e7b24;">Rp {{ number_format($sale->total, 0, ',', '.') }}</td>
             </tr>
         </tbody>
     </table>

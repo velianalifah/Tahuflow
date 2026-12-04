@@ -5,13 +5,13 @@
 @push('styles')
 <style>
     :root {
-        --yellow: #c9a84c;
-        --yellow-dark: #a8862e;
-        --bg: #f4f6f9;
+        --yellow: #ebd282;
+        --yellow-dark: #d4b65e;
+        --bg: #faf7f2;
         --white: #ffffff;
-        --border: #dde2ea;
-        --text: #111827;
-        --muted: #6b7280;
+        --border: #e8dfd3;
+        --text: #2b1e16;
+        --muted: #78675a;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,7 +42,7 @@
         gap: 12px;
         margin-bottom: 20px;
         padding-bottom: 16px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #f3ece0;
     }
 
     .pwd-logo {
@@ -50,14 +50,14 @@
         height: 40px;
         border-radius: 10px;
         object-fit: cover;
-        border: 2px solid rgba(201, 168, 76, 0.45);
+        border: 2px solid rgba(235, 210, 130, 0.45);
     }
 
     .pwd-head h2 { font-size: 17px; font-weight: 800; color: var(--text); }
     .pwd-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .f-group { margin-bottom: 14px; }
-    .f-group label { display: block; font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .f-group label { display: block; font-size: 12.5px; font-weight: 600; color: #4a3728; margin-bottom: 6px; }
     .f-input {
         width: 100%;
         padding: 9px 12px;
@@ -67,7 +67,7 @@
         font-family: inherit;
         outline: none;
     }
-    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14); }
+    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(235, 210, 130, 0.14); }
 
     .btn-row {
         display: flex;
@@ -82,12 +82,12 @@
         border: 1px solid var(--border);
         border-radius: 8px;
         background: var(--white);
-        color: #374151;
+        color: #4a3728;
         font-size: 13px;
         font-weight: 600;
         text-decoration: none;
     }
-    .btn-back:hover { background: #f9fafb; }
+    .btn-back:hover { background: #f8f4ec; }
 
     .btn-save {
         flex: 1;
@@ -95,12 +95,12 @@
         border: none;
         border-radius: 8px;
         background: var(--yellow);
-        color: #2a1c00;
+        color: #3b2718;
         font-size: 13.5px;
         font-weight: 700;
         cursor: pointer;
     }
-    .btn-save:hover { background: var(--yellow-dark); color: #fff; }
+    .btn-save:hover { background: #d4b65e; color: #3b2718; }
 </style>
 @endpush
 
@@ -126,15 +126,24 @@
         @csrf
         <div class="f-group">
             <label for="current_password">Kata Sandi Saat Ini</label>
-            <input type="password" id="current_password" name="current_password" class="f-input" required>
+            <div class="pwd-wrap">
+                <input type="password" id="current_password" name="current_password" class="f-input" required>
+                @include('partials.pwd_toggle_btn', ['target' => 'current_password'])
+            </div>
         </div>
         <div class="f-group">
             <label for="password">Kata Sandi Baru (Min. 6 karakter)</label>
-            <input type="password" id="password" name="password" class="f-input" required>
+            <div class="pwd-wrap">
+                <input type="password" id="password" name="password" class="f-input" required>
+                @include('partials.pwd_toggle_btn', ['target' => 'password'])
+            </div>
         </div>
         <div class="f-group">
             <label for="password_confirmation">Konfirmasi Kata Sandi Baru</label>
-            <input type="password" id="password_confirmation" name="password_confirmation" class="f-input" required>
+            <div class="pwd-wrap">
+                <input type="password" id="password_confirmation" name="password_confirmation" class="f-input" required>
+                @include('partials.pwd_toggle_btn', ['target' => 'password_confirmation'])
+            </div>
         </div>
 
         <div class="btn-row">

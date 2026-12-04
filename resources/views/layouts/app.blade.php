@@ -54,11 +54,64 @@
             border: 1px solid #bbf7d0;
             color: #16a34a;
         }
+
+        .pwd-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .pwd-wrap input {
+            padding-right: 42px !important;
+        }
+
+        .pwd-wrap input::-ms-reveal,
+        .pwd-wrap input::-ms-clear {
+            display: none;
+        }
+
+        .pwd-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            padding: 4px;
+            cursor: pointer;
+            color: #78675a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .pwd-toggle:hover {
+            color: #3b2718;
+            background: #fdf9ec;
+        }
     </style>
     @stack('styles')
 </head>
 <body>
     @yield('content')
+    <script>
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            const eyeOpen = btn.querySelector('.eye-open');
+            const eyeClosed = btn.querySelector('.eye-closed');
+            if (eyeOpen && eyeClosed) {
+                eyeOpen.style.display = show ? 'none' : 'block';
+                eyeClosed.style.display = show ? 'block' : 'none';
+            }
+            btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Lihat kata sandi');
+        }
+    </script>
     @stack('scripts')
 </body>
 </html>

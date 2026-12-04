@@ -27,8 +27,8 @@
         50%       { transform: translateY(-10px) rotate(2deg); }
     }
     @keyframes pulseGlow {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0); }
-        50%       { box-shadow: 0 0 32px 8px rgba(201,168,76,0.18); }
+        0%, 100% { box-shadow: 0 0 0 0 rgba(235,210,130,0); }
+        50%       { box-shadow: 0 0 32px 8px rgba(235,210,130,0.18); }
     }
     @keyframes shimmer {
         0%   { background-position: -200% center; }
@@ -53,7 +53,7 @@
     /* ─────────────── LEFT PANEL ─────────────── */
     .left {
         width: 44%;
-        background: #111113;
+        background: #3b2718;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -69,7 +69,7 @@
         position: absolute;
         width: 380px; height: 380px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(201,168,76,0.14) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(235,210,130,0.14) 0%, transparent 70%);
         bottom: -80px; right: -80px;
         pointer-events: none;
         animation: pulseGlow 5s ease-in-out infinite;
@@ -79,7 +79,7 @@
         position: absolute;
         width: 220px; height: 220px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(235,210,130,0.07) 0%, transparent 70%);
         top: 60px; left: -60px;
         pointer-events: none;
     }
@@ -97,7 +97,7 @@
         width: 40px; height: 40px;
         border-radius: 10px;
         object-fit: cover;
-        border: 2px solid rgba(201,168,76,0.4);
+        border: 2px solid rgba(235,210,130,0.4);
         animation: floatLogo 4s ease-in-out 1s infinite;
     }
 
@@ -107,7 +107,7 @@
         color: #fff;
         letter-spacing: -0.3px;
     }
-    .l-brand-name span { color: #c9a84c; }
+    .l-brand-name span { color: #ebd282; }
 
     /* Body text */
     .l-body {
@@ -119,7 +119,7 @@
         font-weight: 700;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: #c9a84c;
+        color: #ebd282;
         margin-bottom: 16px;
         animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) 0.3s both;
     }
@@ -134,7 +134,7 @@
         background: linear-gradient(
             90deg,
             #ffffff 0%,
-            #c9a84c 40%,
+            #ebd282 40%,
             #ffffff 60%,
             #e8d8a0 80%,
             #ffffff 100%
@@ -169,7 +169,7 @@
         align-items: center;
         justify-content: center;
         padding: 48px 40px;
-        background: #fafaf8;
+        background: #faf7f2;
         animation: fadeIn 0.5s ease 0.2s both;
     }
 
@@ -186,7 +186,7 @@
     .form-heading h2 {
         font-size: 23px;
         font-weight: 800;
-        color: #111827;
+        color: #2b1e16;
         letter-spacing: -0.5px;
         margin-bottom: 5px;
         animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) 0.5s both;
@@ -223,7 +223,7 @@
         display: block;
         font-size: 12.5px;
         font-weight: 600;
-        color: #374151;
+        color: #4a3728;
         margin-bottom: 6px;
     }
 
@@ -232,7 +232,7 @@
         padding: 10.5px 14px;
         font-size: 13.5px;
         font-family: inherit;
-        color: #111827;
+        color: #2b1e16;
         background: #fff;
         border: 1px solid #e5e7eb;
         border-radius: 8px;
@@ -243,9 +243,18 @@
     .field input::placeholder { color: #c4c9d4; }
 
     .field input:focus {
-        border-color: #c9a84c;
-        box-shadow: 0 0 0 3px rgba(201,168,76,0.13);
-        background: #fffdf6;
+        border-color: #ebd282;
+        box-shadow: 0 0 0 3px rgba(235,210,130,0.13);
+        background: #ffffff;
+    }
+
+    .field input:-webkit-autofill,
+    .field input:-webkit-autofill:hover,
+    .field input:-webkit-autofill:focus,
+    .field input:-webkit-autofill:active {
+        -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+        -webkit-text-fill-color: #2b1e16 !important;
+        transition: background-color 5000s ease-in-out 0s;
     }
 
     /* Remember */
@@ -264,12 +273,12 @@
         cursor: pointer;
         user-select: none;
         font-size: 13px;
-        color: #6b7280;
+        color: #78675a;
     }
 
     .check-label input[type="checkbox"] {
         width: 15px; height: 15px;
-        accent-color: #c9a84c;
+        accent-color: #ebd282;
         cursor: pointer;
     }
 
@@ -277,13 +286,13 @@
     .btn-submit {
         width: 100%;
         padding: 11.5px;
-        background: #c9a84c;
+        background: #ebd282;
         border: none;
         border-radius: 8px;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 800;
         font-family: inherit;
-        color: #fff;
+        color: #3b2718;
         cursor: pointer;
         letter-spacing: 0.01em;
         position: relative;
@@ -307,9 +316,9 @@
         transition: background-position 0.5s ease;
     }
     .btn-submit:hover {
-        background: #b8973e;
+        background: #d4b65e;
         transform: translateY(-1px);
-        box-shadow: 0 6px 18px rgba(201,168,76,0.28);
+        box-shadow: 0 6px 18px rgba(235,210,130,0.28);
     }
     .btn-submit:active { transform: translateY(0); box-shadow: none; }
 
@@ -384,13 +393,16 @@
 
                 <div class="field">
                     <label for="password">Kata Sandi</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="••••••••"
-                        required
-                    >
+                    <div class="pwd-wrap">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="••••••••"
+                            required
+                        >
+                        @include('partials.pwd_toggle_btn', ['target' => 'password'])
+                    </div>
                 </div>
 
                 <div class="row-opts">
@@ -400,7 +412,7 @@
                     </label>
                 </div>
 
-                <button type="submit" class="btn-submit">Masuk ke Sistem</button>
+                <button type="submit" class="btn-submit">Masuk</button>
             </form>
 
             <div class="form-foot">&copy; {{ date('Y') }} TahuFlow. All rights reserved.</div>

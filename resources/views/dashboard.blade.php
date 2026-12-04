@@ -7,14 +7,14 @@
 <style>
     :root {
         --sw: 256px;
-        --yellow:      #c9a84c;
-        --yellow-bg:   #fdf8ed;
-        --yellow-dark: #a8862e;
-        --bg:    #f4f6f9;
+        --yellow:      #ebd282;
+        --yellow-bg:   #fdf9ec;
+        --yellow-dark: #d4b65e;
+        --bg:    #faf7f2;
         --white: #ffffff;
-        --border:#dde2ea;
-        --text:  #111827;
-        --muted: #6b7280;
+        --border:#e8dfd3;
+        --text:  #2b1e16;
+        --muted: #78675a;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,7 +39,7 @@
     /* SIDEBAR */
     .sidebar {
         width: var(--sw); min-width: var(--sw); max-width: var(--sw);
-        background: #1a2232;
+        background: #3b2718;
         display: flex; flex-direction: column;
         position: fixed; top: 0; bottom: 0; left: 0;
         z-index: 50; overflow-y: auto; overflow-x: hidden;
@@ -53,7 +53,7 @@
     }
     .s-logo {
         width: 36px; height: 36px; border-radius: 9px; object-fit: cover;
-        border: 2px solid rgba(201,168,76,0.4); flex-shrink: 0;
+        border: 2px solid rgba(235,210,130,0.4); flex-shrink: 0;
         animation: floatLogo 3.2s ease-in-out infinite;
         box-shadow: 0 4px 10px rgba(0,0,0,0.18);
     }
@@ -74,12 +74,12 @@
         white-space: nowrap; overflow: hidden;
     }
     .s-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
-    .s-link.active { background: var(--yellow); color: #2a1c00; font-weight: 700; }
+    .s-link.active { background: var(--yellow); color: #3b2718; font-weight: 700; }
     .s-badge {
         font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 20px;
         background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.65); flex-shrink: 0;
     }
-    .s-link.active .s-badge { background: rgba(0,0,0,0.12); color: #3d2500; }
+    .s-link.active .s-badge { background: rgba(0,0,0,0.12); color: #3b2718; }
     .s-badge.red { background: #fee2e2; color: #b91c1c; }
 
     /* MAIN */
@@ -87,27 +87,63 @@
 
     .topbar {
         background: var(--white); border-bottom: 1px solid var(--border);
-        padding: 0 24px; height: 56px;
+        padding: 10px 24px; min-height: 64px;
         display: flex; align-items: center; justify-content: space-between; gap: 12px;
         position: sticky; top: 0; z-index: 40; min-width: 0;
         animation: slideInDown 0.4s cubic-bezier(.22,1,.36,1) both;
     }
-    .tb-left { min-width: 0; flex-shrink: 1; }
-    .tb-left h2 { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tb-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-    .date-tag {
-        font-size: 12px; color: var(--muted); background: var(--bg);
-        border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px;
-        font-weight: 500; white-space: nowrap;
+    .tb-left {
+        min-width: 0; flex-shrink: 1;
+        display: flex; align-items: center; gap: 12px;
     }
+    .tb-accent {
+        width: 4px; height: 32px; border-radius: 4px;
+        background: linear-gradient(180deg, #ebd282 0%, #8d6342 100%);
+        flex-shrink: 0;
+    }
+    .tb-title-group { min-width: 0; }
+    .tb-eyebrow {
+        font-size: 10px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.08em; color: #9e7b24; margin-bottom: 1px;
+    }
+    .tb-left h2 {
+        font-size: 16.5px; font-weight: 800; color: #3b2718;
+        letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tb-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+
+    .date-widget {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding-right: 14px;
+        border-right: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    .date-cal {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        background: #3b2718;
+        color: #ebd282;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        flex-shrink: 0;
+    }
+    .date-text { line-height: 1.2; }
+    .date-day { font-size: 11px; font-weight: 700; color: #9e7b24; text-transform: uppercase; letter-spacing: 0.04em; }
+    .date-full { font-size: 12.5px; font-weight: 600; color: #3b2718; }
     .btn-primary {
         display: inline-flex; align-items: center; gap: 4px;
-        background: var(--yellow); color: #3d2500; font-size: 12.5px; font-weight: 700;
+        background: var(--yellow); color: #3b2718; font-size: 12.5px; font-weight: 700;
         padding: 7px 13px; border-radius: 7px; border: none; cursor: pointer;
         text-decoration: none; white-space: nowrap; transition: background .15s, transform .1s; flex-shrink: 0;
     }
-    .btn-primary:hover { background: var(--yellow-dark); color: #fff; transform: translateY(-1px); }
+    .btn-primary:hover { background: #d4b65e; color: #3b2718; transform: translateY(-1px); }
 
     /* Profile */
     .profile-wrap { position: relative; flex-shrink: 0; }
@@ -120,7 +156,7 @@
     .p-avatar {
         width: 28px; height: 28px; background: var(--yellow); border-radius: 6px;
         display: flex; align-items: center; justify-content: center;
-        font-size: 12px; font-weight: 700; color: #3d2500; flex-shrink: 0;
+        font-size: 12px; font-weight: 700; color: #3b2718; flex-shrink: 0;
     }
     .p-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
     .p-chevron { font-size: 10px; color: var(--muted); }
@@ -131,20 +167,20 @@
         transform: translateY(-5px); transition: all .18s ease; z-index: 100;
     }
     .profile-wrap.open .p-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
-    .p-info { padding: 10px; border-bottom: 1px solid #f1f5f9; margin-bottom: 4px; }
+    .p-info { padding: 10px; border-bottom: 1px solid #f3ece0; margin-bottom: 4px; }
     .p-info-name { font-size: 13px; font-weight: 700; }
     .p-info-email { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
     .p-role {
         display: inline-block; margin-top: 5px; font-size: 10px; font-weight: 700;
-        padding: 2px 6px; border-radius: 4px; background: #f7f0dc; color: #7a5c1e; text-transform: uppercase;
+        padding: 2px 6px; border-radius: 4px; background: #fcf3d6; color: #6b4f1d; text-transform: uppercase;
     }
     .p-item {
         display: flex; align-items: center; width: 100%; padding: 7px 10px;
-        font-size: 12.5px; font-weight: 500; color: #374151; border-radius: 6px;
+        font-size: 12.5px; font-weight: 500; color: #4a3728; border-radius: 6px;
         background: none; border: none; cursor: pointer; text-align: left; text-decoration: none;
         transition: background .12s;
     }
-    .p-item:hover { background: #f9fafb; }
+    .p-item:hover { background: #f8f4ec; }
     .p-item.logout { color: #dc2626; }
     .p-item.logout:hover { background: #fff5f5; }
 
@@ -156,21 +192,33 @@
         display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 14px; margin-bottom: 18px;
     }
-    .kpi {
-        background: var(--white); border: 1px solid var(--border); border-radius: 11px;
-        padding: 18px 20px; position: relative; overflow: hidden; min-width: 0;
-        transition: box-shadow .2s, transform .2s; opacity: 0;
+    .kpi-item {
+        min-width: 0;
+        opacity: 0;
         animation: fadeUp 0.55s cubic-bezier(.22,1,.36,1) both;
     }
-    .kpi:nth-child(1) { animation-delay: 0.2s; }
-    .kpi:nth-child(2) { animation-delay: 0.3s; }
-    .kpi:nth-child(3) { animation-delay: 0.4s; }
-    .kpi:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.07); transform: translateY(-2px); }
+    .kpi-item:nth-child(1) { animation-delay: 0.2s; }
+    .kpi-item:nth-child(2) { animation-delay: 0.3s; }
+    .kpi-item:nth-child(3) { animation-delay: 0.4s; }
+
+    .kpi {
+        height: 100%;
+        background: var(--white); border: 1px solid var(--border); border-radius: 11px;
+        padding: 18px 20px; position: relative; overflow: hidden; min-width: 0;
+        box-shadow: 0 2px 8px rgba(59, 39, 24, 0.03);
+        transition: transform 0.24s cubic-bezier(.22, 1, .36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        cursor: default;
+    }
+    .kpi:hover {
+        transform: translateY(-6px) scale(1.015);
+        box-shadow: 0 16px 32px rgba(59, 39, 24, 0.13);
+        border-color: var(--yellow);
+    }
 
     .kpi-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 11px 0 0 11px; }
     .kpi-accent.yellow { background: var(--yellow); }
     .kpi-accent.green  { background: #16a34a; }
-    .kpi-accent.blue   { background: #2563eb; }
+    .kpi-accent.blue   { background: #8d6342; }
 
     .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
     .kpi-val { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.6px; line-height: 1.1; word-break: break-word; animation: countUp 0.5s cubic-bezier(.22,1,.36,1) 0.45s both; }
@@ -180,7 +228,7 @@
     .chip { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
     .chip.green { background: #dcfce7; color: #15803d; }
     .chip.red   { background: #fee2e2; color: #b91c1c; }
-    .chip.gray  { background: #f1f5f9; color: #475569; }
+    .chip.gray  { background: #f3ece0; color: #475569; }
 
     /* CARDS */
     .card {
@@ -205,11 +253,11 @@
     .tbl thead th {
         text-align: left; padding: 9px 14px; font-size: 10.5px; font-weight: 700;
         text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
-        background: #f9fafb; border-bottom: 1px solid var(--border); white-space: nowrap;
+        background: #f8f4ec; border-bottom: 1px solid var(--border); white-space: nowrap;
     }
-    .tbl tbody td { padding: 11px 14px; border-bottom: 1px solid #f3f4f6; color: #374151; vertical-align: middle; white-space: nowrap; }
+    .tbl tbody td { padding: 11px 14px; border-bottom: 1px solid #efe8dc; color: #4a3728; vertical-align: middle; white-space: nowrap; }
     .tbl tbody tr:last-child td { border-bottom: none; }
-    .tbl tbody tr:hover td { background: #fffbf2; }
+    .tbl tbody tr:hover td { background: #fdf9ec; }
 
     .inv { font-weight: 700; color: var(--text); font-size: 12.5px; }
     .amount { font-weight: 700; color: var(--text); }
@@ -232,7 +280,7 @@
     @media (max-width: 600px) {
         .topbar { padding: 0 14px; }
         .content { padding: 14px 14px 24px; }
-        .date-tag { display: none; }
+        .date-widget { display: none; }
     }
 </style>
 @endpush
@@ -244,12 +292,21 @@
     <main class="main">
         <header class="topbar">
             <div class="tb-left">
-                <h2>Dashboard Pabrik Tahu ADR</h2>
+                <div class="tb-accent"></div>
+                <div class="tb-title-group">
+                    <div class="tb-eyebrow">Ringkasan Operasional</div>
+                    <h2>Dashboard Pabrik Tahu ADR</h2>
+                </div>
             </div>
 
             <div class="tb-right">
-                <span class="date-tag">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
-                <a href="{{ route('products.index') }}" class="btn-primary">+ Kelola Stok Tahu</a>
+                <div class="date-widget" title="Tanggal hari ini">
+                    <div class="date-cal">{{ \Carbon\Carbon::now()->format('d') }}</div>
+                    <div class="date-text">
+                        <div class="date-day">{{ \Carbon\Carbon::now()->translatedFormat('l') }}</div>
+                        <div class="date-full">{{ \Carbon\Carbon::now()->translatedFormat('F Y') }}</div>
+                    </div>
+                </div>
                 @include('partials.profile_dropdown')
             </div>
         </header>
@@ -257,41 +314,47 @@
         <div class="content">
             {{-- KPI --}}
             <div class="kpi-row">
-                <div class="kpi">
-                    <div class="kpi-accent yellow"></div>
-                    <div class="kpi-label">Penjualan Hari Ini</div>
-                    <div class="kpi-val">Rp {{ number_format($salesToday, 0, ',', '.') }}</div>
-                    <div class="kpi-sub">
-                        <span class="chip green">{{ $transactionsToday }} pesanan</span>
-                        Total transaksi daring hari ini
+                <div class="kpi-item">
+                    <div class="kpi">
+                        <div class="kpi-accent yellow"></div>
+                        <div class="kpi-label">Penjualan Hari Ini</div>
+                        <div class="kpi-val">Rp {{ number_format($salesToday, 0, ',', '.') }}</div>
+                        <div class="kpi-sub">
+                            <span class="chip green">{{ $transactionsToday }} pesanan</span>
+                            Total transaksi daring hari ini
+                        </div>
                     </div>
                 </div>
 
-                <div class="kpi">
-                    <div class="kpi-accent green"></div>
-                    <div class="kpi-label">Pesanan Menunggu Konfirmasi</div>
-                    <div class="kpi-val">
-                        {{ number_format($pendingOnlineCount, 0, ',', '.') }}
-                        <span class="unit">pesanan</span>
-                    </div>
-                    <div class="kpi-sub">
-                        <span class="chip {{ $pendingOnlineCount > 0 ? 'red' : 'green' }}">
-                            {{ $pendingOnlineCount > 0 ? 'Perlu Tindakan' : 'Semua Terproses' }}
-                        </span>
-                        Pesanan daring baru masuk
+                <div class="kpi-item">
+                    <div class="kpi">
+                        <div class="kpi-accent green"></div>
+                        <div class="kpi-label">Pesanan Menunggu Konfirmasi</div>
+                        <div class="kpi-val">
+                            {{ number_format($pendingOnlineCount, 0, ',', '.') }}
+                            <span class="unit">pesanan</span>
+                        </div>
+                        <div class="kpi-sub">
+                            <span class="chip {{ $pendingOnlineCount > 0 ? 'red' : 'green' }}">
+                                {{ $pendingOnlineCount > 0 ? 'Perlu Tindakan' : 'Semua Terproses' }}
+                            </span>
+                            Pesanan daring baru masuk
+                        </div>
                     </div>
                 </div>
 
-                <div class="kpi">
-                    <div class="kpi-accent blue"></div>
-                    <div class="kpi-label">Total Stok Tahu Siap Jual</div>
-                    <div class="kpi-val">
-                        {{ number_format($totalProductStock, 0, ',', '.') }}
-                        <span class="unit">unit</span>
-                    </div>
-                    <div class="kpi-sub">
-                        <span class="chip gray">{{ $counts['products'] }} varian produk</span>
-                        Tahu siap dipasarkan
+                <div class="kpi-item">
+                    <div class="kpi">
+                        <div class="kpi-accent blue"></div>
+                        <div class="kpi-label">Total Stok Tahu Siap Jual</div>
+                        <div class="kpi-val">
+                            {{ number_format($totalProductStock, 0, ',', '.') }}
+                            <span class="unit">unit</span>
+                        </div>
+                        <div class="kpi-sub">
+                            <span class="chip gray">{{ $counts['products'] }} varian produk</span>
+                            Tahu siap dipasarkan
+                        </div>
                     </div>
                 </div>
             </div>
@@ -318,7 +381,7 @@
                         <h3>Transaksi Terbaru</h3>
                         <p>Daftar pesanan pelanggan terbaru beserta status pembayaran Transfer Bank & pengiriman</p>
                     </div>
-                    <a href="{{ route('sales.index') }}" style="font-size: 12.5px; color: #a8862e; font-weight: 700; text-decoration: none;">
+                    <a href="{{ route('sales.index') }}" style="font-size: 12.5px; color: #9e7b24; font-weight: 700; text-decoration: none;">
                         Lihat Semua →
                     </a>
                 </div>
@@ -393,7 +456,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 {
                     label: 'Omzet Penjualan (Rp)',
                     data: sales,
-                    backgroundColor: 'rgba(201,168,76,0.85)',
+                    backgroundColor: 'rgba(235,210,130,0.85)',
                     borderRadius: 5,
                     barThickness: 24,
                     yAxisID: 'y'
@@ -402,11 +465,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     label: 'Jumlah Pesanan',
                     data: orders,
                     type: 'line',
-                    borderColor: '#16a34a',
-                    backgroundColor: 'rgba(22,163,74,0.07)',
+                    borderColor: '#7c4d2b',
+                    backgroundColor: 'rgba(124,77,43,0.09)',
                     fill: true,
                     borderWidth: 2,
-                    pointBackgroundColor: '#16a34a',
+                    pointBackgroundColor: '#7c4d2b',
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2,
                     pointRadius: 4,
@@ -426,7 +489,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     labels: { font: { family: 'Inter', size: 12, weight: '600' }, usePointStyle: true, boxWidth: 7, padding: 14 }
                 },
                 tooltip: {
-                    padding: 10, backgroundColor: '#1a2232',
+                    padding: 10, backgroundColor: '#3b2718',
                     titleFont: { family: 'Inter', size: 12, weight: '700' },
                     bodyFont: { family: 'Inter', size: 12 }, cornerRadius: 8, boxPadding: 4
                 }
@@ -434,7 +497,7 @@ document.addEventListener("DOMContentLoaded", function () {
             scales: {
                 x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#9ca3af' } },
                 y: {
-                    type: 'linear', position: 'left', grid: { color: '#f3f4f6' },
+                    type: 'linear', position: 'left', grid: { color: '#efe8dc' },
                     ticks: {
                         font: { family: 'Inter', size: 11 }, color: '#9ca3af',
                         callback: v => v >= 1e6 ? 'Rp'+(v/1e6)+'jt' : v >= 1e3 ? 'Rp'+(v/1e3)+'rb' : v

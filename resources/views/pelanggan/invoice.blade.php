@@ -10,7 +10,7 @@
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter', system-ui, sans-serif;
-            background: #f4f6f9; color: #111827;
+            background: #faf7f2; color: #2b1e16;
             padding: 30px 16px; min-height: 100vh;
             display: flex; flex-direction: column; align-items: center;
         }
@@ -19,35 +19,35 @@
             display: flex; gap: 10px; margin-bottom: 20px;
         }
         .btn-print {
-            padding: 9px 18px; background: #c9a84c; color: #2a1c00; font-weight: 800;
+            padding: 9px 18px; background: #ebd282; color: #3b2718; font-weight: 800;
             border: none; border-radius: 8px; cursor: pointer; font-size: 13.5px;
             display: inline-flex; align-items: center; gap: 6px;
         }
-        .btn-print:hover { background: #a8862e; color: #fff; }
+        .btn-print:hover { background: #d4b65e; color: #3b2718; }
         .btn-back {
-            padding: 9px 16px; background: #fff; color: #374151; font-weight: 600;
+            padding: 9px 16px; background: #fff; color: #4a3728; font-weight: 600;
             border: 1px solid #d1d5db; border-radius: 8px; text-decoration: none; font-size: 13px;
         }
 
         .invoice-card {
             background: #ffffff; width: 100%; max-width: 680px; border-radius: 14px;
-            border: 1px solid #dde2ea; box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            border: 1px solid #e8dfd3; box-shadow: 0 10px 30px rgba(0,0,0,0.06);
             padding: 36px 36px 28px;
         }
 
         .inv-head {
             display: flex; justify-content: space-between; align-items: flex-start;
-            border-bottom: 2px solid #c9a84c; padding-bottom: 20px; margin-bottom: 22px;
+            border-bottom: 2px solid #ebd282; padding-bottom: 20px; margin-bottom: 22px;
         }
         .brand-box { display: flex; align-items: center; gap: 10px; }
-        .brand-logo { width: 44px; height: 44px; border-radius: 10px; border: 2px solid #c9a84c; }
-        .brand-title { font-size: 20px; font-weight: 800; color: #1a2232; }
-        .brand-title span { color: #c9a84c; }
-        .brand-sub { font-size: 11px; color: #6b7280; }
+        .brand-logo { width: 44px; height: 44px; border-radius: 10px; border: 2px solid #ebd282; }
+        .brand-title { font-size: 20px; font-weight: 800; color: #3b2718; }
+        .brand-title span { color: #ebd282; }
+        .brand-sub { font-size: 11px; color: #78675a; }
 
         .inv-badge { text-align: right; }
-        .inv-badge h1 { font-size: 18px; font-weight: 800; color: #111827; letter-spacing: -0.3px; }
-        .inv-badge p { font-size: 12px; color: #6b7280; margin-top: 2px; }
+        .inv-badge h1 { font-size: 18px; font-weight: 800; color: #2b1e16; letter-spacing: -0.3px; }
+        .inv-badge p { font-size: 12px; color: #78675a; margin-top: 2px; }
 
         .meta-grid {
             display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
@@ -57,21 +57,21 @@
 
         table.tbl { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
         .tbl thead th {
-            background: #1a2232; color: #ffffff; font-size: 11px; text-transform: uppercase;
+            background: #3b2718; color: #ffffff; font-size: 11px; text-transform: uppercase;
             padding: 9px 12px; font-weight: 700; text-align: left;
         }
         .tbl thead th.r { text-align: right; }
-        .tbl tbody td { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+        .tbl tbody td { padding: 10px 12px; border-bottom: 1px solid #efe8dc; font-size: 13px; }
         .tbl tbody td.r { text-align: right; }
 
         .total-box { display: flex; justify-content: flex-end; margin-top: 10px; }
         .total-table { width: 280px; font-size: 13px; }
         .total-table td { padding: 6px 0; }
         .total-table tr.grand td {
-            font-size: 17px; font-weight: 800; border-top: 2px solid #1a2232;
-            padding-top: 10px; color: #1a2232;
+            font-size: 17px; font-weight: 800; border-top: 2px solid #3b2718;
+            padding-top: 10px; color: #3b2718;
         }
-        .grand-price { color: #a8862e; text-align: right; }
+        .grand-price { color: #9e7b24; text-align: right; }
 
         .inv-foot {
             margin-top: 32px; padding-top: 14px; border-top: 1px dashed #e5e7eb;
@@ -117,7 +117,7 @@
                     <p>No. Telepon / WA: {{ $sale->customer->phone }}</p>
                 @endif
                 @if($sale->delivery_address)
-                    <p style="margin-top: 4px; color: #374151;">Alamat Pengiriman:<br>{{ $sale->delivery_address }}</p>
+                    <p style="margin-top: 4px; color: #4a3728;">Alamat Pengiriman:<br>{{ $sale->delivery_address }}</p>
                 @endif
             </div>
             <div class="meta-col" style="text-align: right;">
@@ -126,10 +126,10 @@
                 <p style="margin-top: 2px;">Pembayaran: <strong style="color: {{ $sale->payment_status === 'paid' ? '#15803d' : '#92400e' }};">{{ $sale->payment_label }}</strong></p>
                 <p style="margin-top: 2px;">Pengiriman: <strong>{{ $sale->shipping_label }}</strong></p>
                 @if($sale->payment_gateway_ref)
-                    <p style="font-size: 11px; color: #6b7280; margin-top: 2px;">Ref Gateway: {{ $sale->payment_gateway_ref }}</p>
+                    <p style="font-size: 11px; color: #78675a; margin-top: 2px;">Ref Gateway: {{ $sale->payment_gateway_ref }}</p>
                 @endif
                 @if($sale->notes)
-                    <p style="font-size: 11.5px; color: #6b7280; margin-top: 4px;">Catatan: {{ $sale->notes }}</p>
+                    <p style="font-size: 11.5px; color: #78675a; margin-top: 4px;">Catatan: {{ $sale->notes }}</p>
                 @endif
             </div>
         </div>

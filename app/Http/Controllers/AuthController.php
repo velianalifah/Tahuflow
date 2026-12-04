@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -53,6 +54,39 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect('/login');
+    }
+
+    public function showProfile()
+    {
+        $user = Auth::user();
+        return view('auth.profile', compact('user'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'name'    => 'required|string|max:150',
+            'email'   => 'required|email|max:150|unique:users,email,' . $user->id,
+            'phone'   => 'nullable|string|max:25',
+            'address' => 'nullable|string|max:500',
+        ]);
+
+        DB::transaction(function () use ($user, $validated) {
+            $user->update($validated);
+
+            if ($user->customer) {
+                $user->customer->update([
+                    'name'    => $validated['name'],
+                    'email'   => $validated['email'],
+                    'phone'   => $validated['phone'] ?? null,
+                    'address' => $validated['address'] ?? null,
+                ]);
+            }
+        });
+
+        return back()->with('success', 'Profil Anda berhasil diperbarui.');
     }
 
     public function showChangePassword()

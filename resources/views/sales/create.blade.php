@@ -6,14 +6,14 @@
 <style>
     :root {
         --sw: 256px;
-        --yellow:      #c9a84c;
-        --yellow-bg:   #fdf8ed;
-        --yellow-dark: #a8862e;
-        --bg:    #f4f6f9;
+        --yellow:      #ebd282;
+        --yellow-bg:   #fdf9ec;
+        --yellow-dark: #d4b65e;
+        --bg:    #faf7f2;
         --white: #ffffff;
-        --border:#dde2ea;
-        --text:  #111827;
-        --muted: #6b7280;
+        --border:#e8dfd3;
+        --text:  #2b1e16;
+        --muted: #78675a;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,7 +33,7 @@
     /* SIDEBAR */
     .sidebar {
         width: var(--sw); min-width: var(--sw); max-width: var(--sw);
-        background: #1a2232; display: flex; flex-direction: column;
+        background: #3b2718; display: flex; flex-direction: column;
         position: fixed; top: 0; bottom: 0; left: 0; z-index: 50;
         overflow-y: auto; overflow-x: hidden;
         animation: slideInLeft 0.45s cubic-bezier(.22,1,.36,1) both;
@@ -45,7 +45,7 @@
     }
     .s-logo {
         width: 36px; height: 36px; border-radius: 9px; object-fit: cover;
-        border: 2px solid rgba(201,168,76,0.4); flex-shrink: 0;
+        border: 2px solid rgba(235,210,130,0.4); flex-shrink: 0;
         animation: floatLogo 3.2s ease-in-out infinite; box-shadow: 0 4px 10px rgba(0,0,0,0.18);
     }
     .s-brand h1 { font-size: 15.5px; font-weight: 800; color: #fff; letter-spacing: -0.3px; white-space: nowrap; }
@@ -64,7 +64,7 @@
         transition: background .15s, color .15s; white-space: nowrap; overflow: hidden;
     }
     .s-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
-    .s-link.active { background: var(--yellow); color: #2a1c00; font-weight: 700; }
+    .s-link.active { background: var(--yellow); color: #3b2718; font-weight: 700; }
 
     /* MAIN */
     .main { margin-left: var(--sw); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
@@ -81,7 +81,7 @@
         padding: 6px 12px; font-size: 12.5px; font-weight: 600; border-radius: 7px;
         border: 1px solid var(--border); background: var(--white); text-decoration: none; color: var(--text);
     }
-    .btn-outline:hover { background: #f3f4f6; }
+    .btn-outline:hover { background: #efe8dc; }
 
     /* CONTENT */
     .content { padding: 20px 24px 32px; flex: 1; min-width: 0; }
@@ -97,17 +97,17 @@
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
 
     .f-group { margin-bottom: 14px; }
-    .f-group label { display: block; font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .f-group label { display: block; font-size: 12.5px; font-weight: 600; color: #4a3728; margin-bottom: 6px; }
     .f-input {
         width: 100%; padding: 8px 12px; border: 1px solid var(--border);
         border-radius: 7px; font-size: 13px; outline: none; font-family: inherit;
     }
-    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(201,168,76,0.14); }
+    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(235,210,130,0.14); }
 
     /* ITEM ROW */
     .item-row {
         display: grid; grid-template-columns: 2fr 1fr 1fr 40px; gap: 10px; align-items: center;
-        padding: 10px 0; border-bottom: 1px solid #f3f4f6;
+        padding: 10px 0; border-bottom: 1px solid #efe8dc;
     }
     .btn-remove {
         background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 6px;
@@ -116,18 +116,18 @@
 
     /* SUMMARY SIDEBAR */
     .summary-card {
-        background: #fffdf9; border: 2px solid var(--yellow); border-radius: 11px;
+        background: #fefcf5; border: 2px solid var(--yellow); border-radius: 11px;
         padding: 20px; position: sticky; top: 76px;
     }
     .sum-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; color: #4b5563; }
-    .sum-row.total { font-size: 18px; font-weight: 800; color: #111827; border-top: 1px dashed #d1d5db; padding-top: 14px; margin-top: 14px; }
+    .sum-row.total { font-size: 18px; font-weight: 800; color: #2b1e16; border-top: 1px dashed #d1d5db; padding-top: 14px; margin-top: 14px; }
 
     .btn-submit {
         width: 100%; padding: 12px; background: var(--yellow); border: none; border-radius: 8px;
-        font-size: 14px; font-weight: 800; color: #2a1c00; cursor: pointer; margin-top: 18px;
+        font-size: 14px; font-weight: 800; color: #3b2718; cursor: pointer; margin-top: 18px;
         transition: background .15s, transform .1s;
     }
-    .btn-submit:hover { background: var(--yellow-dark); color: #fff; transform: translateY(-1px); }
+    .btn-submit:hover { background: #d4b65e; color: #3b2718; transform: translateY(-1px); }
 
     @media (max-width: 960px) {
         .grid-pos { grid-template-columns: 1fr; }
@@ -250,7 +250,7 @@
                     {{-- RIGHT: SUMMARY --}}
                     <div>
                         <div class="summary-card">
-                            <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 16px; color: #111827;">Ringkasan Pembayaran</h3>
+                            <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 16px; color: #2b1e16;">Ringkasan Pembayaran</h3>
 
                             <div class="sum-row">
                                 <span>Jenis Transaksi:</span>

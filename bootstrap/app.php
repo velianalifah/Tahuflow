@@ -4,6 +4,7 @@ use App\Http\Middleware\CheckRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Auth;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,6 +16,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => CheckRole::class,
         ]);
+
+        $middleware->redirectUsersTo(function () {
+            $user = Auth::user();
+            if ($user && in_array($user->role, ['pelanggan', 'user'], true)) {
+                return route('pelanggan.dashboard');
+            }
+            return route('dashboard');
+        });
 
         // Payment gateway webhook endpoint receives external/sandbox POST callbacks
         $middleware->validateCsrfTokens(except: [

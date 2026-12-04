@@ -6,30 +6,30 @@
 <style>
     :root {
         --sw: 240px;
-        --yellow: #c9a84c;
-        --yellow-bg: #fdf8ed;
-        --yellow-dark: #a8862e;
-        --bg: #f4f6f9;
+        --yellow: #ebd282;
+        --yellow-bg: #fdf9ec;
+        --yellow-dark: #d4b65e;
+        --bg: #faf7f2;
         --white: #ffffff;
-        --border: #dde2ea;
-        --text: #111827;
-        --muted: #6b7280;
+        --border: #e8dfd3;
+        --text: #2b1e16;
+        --muted: #78675a;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; }
 
     .wrap { display: flex; min-height: 100vh; }
-    .sidebar { width: var(--sw); min-width: var(--sw); background: #1a2232; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
+    .sidebar { width: var(--sw); min-width: var(--sw); background: #3b2718; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
     .s-brand { display: flex; align-items: center; gap: 11px; padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); }
-    .s-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; border: 2px solid rgba(201,168,76,0.4); }
+    .s-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; border: 2px solid rgba(235,210,130,0.4); }
     .s-brand h1 { font-size: 15.5px; font-weight: 800; color: #fff; }
     .s-brand h1 span { color: var(--yellow); }
     .s-nav { padding: 10px 12px 24px; flex: 1; }
     .s-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(255,255,255,0.28); padding: 16px 10px 6px; }
     .s-link { display: flex; align-items: center; padding: 9px 12px; border-radius: 8px; color: rgba(255,255,255,0.68); text-decoration: none; font-size: 13px; font-weight: 500; margin-bottom: 3px; }
     .s-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
-    .s-link.active { background: var(--yellow); color: #2a1c00; font-weight: 700; }
+    .s-link.active { background: var(--yellow); color: #3b2718; font-weight: 700; }
 
     .main { margin-left: var(--sw); flex: 1; display: flex; flex-direction: column; }
     .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
@@ -38,7 +38,7 @@
 
     .content { padding: 24px; max-width: 780px; width: 100%; margin: 0 auto; }
     .pg-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 26px; box-shadow: 0 8px 24px rgba(0,0,0,0.04); }
-    .va-box { background: #1a2232; color: #fff; border-radius: 12px; padding: 20px 22px; margin: 18px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .va-box { background: #3b2718; color: #fff; border-radius: 12px; padding: 20px 22px; margin: 18px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
     .va-num { font-family: monospace; font-size: 22px; font-weight: 800; letter-spacing: 1px; color: var(--yellow); margin-top: 4px; }
     .btn-pay { padding: 11px 18px; border-radius: 8px; border: none; font-size: 13.5px; font-weight: 700; cursor: pointer; }
     .btn-pay.success { background: #16a34a; color: #fff; }
@@ -63,7 +63,7 @@
             <a href="{{ route('pelanggan.orderForm') }}" class="s-link">Pesan Tahu Daring</a>
             <a href="{{ route('pelanggan.orders') }}" class="s-link active">Pesanan & Pengiriman</a>
             <div class="s-label">Akun</div>
-            <a href="{{ route('password.change') }}" class="s-link">Ubah Kata Sandi</a>
+            <a href="{{ route('profile.edit') }}" class="s-link">Edit Profil</a>
         </nav>
     </aside>
 
@@ -96,7 +96,7 @@
                     </div>
                     <div style="text-align: right;">
                         <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted);">Total Tagihan</span>
-                        <div style="font-size: 24px; font-weight: 800; color: #a8862e;">Rp {{ number_format($sale->total, 0, ',', '.') }}</div>
+                        <div style="font-size: 24px; font-weight: 800; color: #9e7b24;">Rp {{ number_format($sale->total, 0, ',', '.') }}</div>
                     </div>
                 </div>
 
@@ -134,7 +134,7 @@
                 </div>
 
                 @if($sale->payment_status !== 'paid')
-                    <div style="background: var(--yellow-bg); border: 1px solid rgba(201,168,76,0.4); border-radius: 10px; padding: 16px;">
+                    <div style="background: var(--yellow-bg); border: 1px solid rgba(235,210,130,0.4); border-radius: 10px; padding: 16px;">
                         <strong style="font-size: 13px; display: block; margin-bottom: 6px;">Simulasi Pembayaran Transfer Bank (Mode Sandbox)</strong>
                         <p style="font-size: 12px; color: #4b5563; margin-bottom: 14px;">
                             Klik tombol di bawah untuk mensimulasikan callback webhook Payment Gateway Transfer Bank tanpa dana sungguhan.

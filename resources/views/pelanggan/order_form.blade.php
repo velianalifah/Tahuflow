@@ -6,30 +6,30 @@
 <style>
     :root {
         --sw: 240px;
-        --yellow: #c9a84c;
-        --yellow-bg: #fdf8ed;
-        --yellow-dark: #a8862e;
-        --bg: #f4f6f9;
+        --yellow: #ebd282;
+        --yellow-bg: #fdf9ec;
+        --yellow-dark: #d4b65e;
+        --bg: #faf7f2;
         --white: #ffffff;
-        --border: #dde2ea;
-        --text: #111827;
-        --muted: #6b7280;
+        --border: #e8dfd3;
+        --text: #2b1e16;
+        --muted: #78675a;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; overflow-x: hidden; }
 
     .wrap { display: flex; min-height: 100vh; }
-    .sidebar { width: var(--sw); min-width: var(--sw); background: #1a2232; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
+    .sidebar { width: var(--sw); min-width: var(--sw); background: #3b2718; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
     .s-brand { display: flex; align-items: center; gap: 11px; padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); }
-    .s-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; border: 2px solid rgba(201,168,76,0.4); }
+    .s-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; border: 2px solid rgba(235,210,130,0.4); }
     .s-brand h1 { font-size: 15.5px; font-weight: 800; color: #fff; }
     .s-brand h1 span { color: var(--yellow); }
     .s-nav { padding: 10px 12px 24px; flex: 1; }
     .s-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(255,255,255,0.28); padding: 16px 10px 6px; }
     .s-link { display: flex; align-items: center; padding: 9px 12px; border-radius: 8px; color: rgba(255,255,255,0.68); text-decoration: none; font-size: 13px; font-weight: 500; margin-bottom: 3px; }
     .s-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
-    .s-link.active { background: var(--yellow); color: #2a1c00; font-weight: 700; }
+    .s-link.active { background: var(--yellow); color: #3b2718; font-weight: 700; }
 
     .main { margin-left: var(--sw); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
     .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
@@ -42,18 +42,18 @@
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
 
     .f-group { margin-bottom: 15px; }
-    .f-group label { display: block; font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .f-group label { display: block; font-size: 12.5px; font-weight: 600; color: #4a3728; margin-bottom: 6px; }
     .f-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; outline: none; font-family: inherit; }
-    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(201,168,76,0.14); }
+    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(235,210,130,0.14); }
 
-    .item-row { display: grid; grid-template-columns: 2fr 1fr 1fr 40px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
+    .item-row { display: grid; grid-template-columns: 2fr 1fr 1fr 40px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #efe8dc; }
     .btn-remove { background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 6px; height: 34px; width: 34px; cursor: pointer; font-weight: bold; }
 
-    .summary-card { background: #fffdf9; border: 2px solid var(--yellow); border-radius: 11px; padding: 22px; position: sticky; top: 76px; }
+    .summary-card { background: #fefcf5; border: 2px solid var(--yellow); border-radius: 11px; padding: 22px; position: sticky; top: 76px; }
     .sum-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; color: #4b5563; }
-    .sum-row.total { font-size: 18px; font-weight: 800; color: #111827; border-top: 1px dashed #d1d5db; padding-top: 14px; margin-top: 14px; }
-    .btn-submit { width: 100%; padding: 13px; background: var(--yellow); border: none; border-radius: 8px; font-size: 14.5px; font-weight: 800; color: #2a1c00; cursor: pointer; margin-top: 18px; }
-    .btn-submit:hover { background: var(--yellow-dark); color: #fff; }
+    .sum-row.total { font-size: 18px; font-weight: 800; color: #2b1e16; border-top: 1px dashed #d1d5db; padding-top: 14px; margin-top: 14px; }
+    .btn-submit { width: 100%; padding: 13px; background: var(--yellow); border: none; border-radius: 8px; font-size: 14.5px; font-weight: 800; color: #3b2718; cursor: pointer; margin-top: 18px; }
+    .btn-submit:hover { background: #d4b65e; color: #3b2718; }
 
     @media (max-width: 900px) { .grid-order { grid-template-columns: 1fr; } .sidebar { display: none; } .main { margin-left: 0; } }
 </style>
@@ -75,7 +75,7 @@
             <a href="{{ route('pelanggan.orderForm') }}" class="s-link active">Pesan Tahu Daring</a>
             <a href="{{ route('pelanggan.orders') }}" class="s-link">Pesanan & Pengiriman</a>
             <div class="s-label">Akun</div>
-            <a href="{{ route('password.change') }}" class="s-link">Ubah Kata Sandi</a>
+            <a href="{{ route('profile.edit') }}" class="s-link">Edit Profil</a>
         </nav>
     </aside>
 
