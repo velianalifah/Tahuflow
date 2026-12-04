@@ -262,11 +262,133 @@
     .inv { font-weight: 700; color: var(--text); font-size: 12.5px; }
     .amount { font-weight: 700; color: var(--text); }
 
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 5px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-    .badge.paid       { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    .badge.unpaid     { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-    .badge.processing { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
-    .badge.cancelled  { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .status-txt {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    @keyframes statusBlink {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.38; transform: scale(0.85); }
+    }
+    @keyframes statusRing {
+        0%        { transform: scale(1); opacity: 0.65; }
+        75%, 100% { transform: scale(2.3); opacity: 0; }
+    }
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+        position: relative;
+        animation: statusBlink 1.5s ease-in-out infinite;
+    }
+    .status-dot::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: inherit;
+        animation: statusRing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .status-txt.paid       { color: #15803d; }
+    .status-txt.paid .status-dot       { background: #16a34a; }
+    .status-txt.unpaid     { color: #b45309; }
+    .status-txt.unpaid .status-dot     { background: #d97706; }
+    .status-txt.processing { color: #1d4ed8; }
+    .status-txt.processing .status-dot { background: #2563eb; }
+    .status-txt.cancelled  { color: #dc2626; }
+    .status-txt.cancelled .status-dot  { background: #dc2626; }
+
+    .btn-see-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 13px;
+        background: #fdf9ec;
+        border: 1px solid #ebd282;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #3b2718;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background .15s, transform .12s;
+    }
+    .btn-see-all:hover {
+        background: #ebd282;
+        transform: translateY(-1px);
+    }
+
+    .inv-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: #3b2718;
+        background: #f8f4ec;
+        padding: 4px 8px;
+        border-radius: 5px;
+        border: 1px solid #e8dfd3;
+    }
+
+    .tbl tbody tr {
+        transition: background .15s;
+    }
+    .tbl tbody tr:hover td:first-child {
+        box-shadow: inset 3px 0 0 #ebd282;
+    }
+
+    .chart-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+        background: #fdfaf5;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+    .chart-title-wrap { display: flex; align-items: center; gap: 11px; }
+    .chart-bar-icon {
+        width: 4px;
+        height: 30px;
+        border-radius: 4px;
+        background: linear-gradient(180deg, #ebd282 0%, #7c4d2b 100%);
+    }
+    .chart-title-wrap h3 { font-size: 15px; font-weight: 800; color: #3b2718; letter-spacing: -0.2px; }
+    .chart-title-wrap p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .chart-metrics { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .cm-item { text-align: right; }
+    .cm-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .cm-val { font-size: 15px; font-weight: 800; color: #3b2718; margin-top: 1px; }
+    .cm-sep { width: 1px; height: 28px; background: var(--border); }
+
+    .chart-legend-bar {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 18px;
+        padding-bottom: 4px;
+    }
+    .cl-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #4a3728;
+    }
+    .cl-swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        display: inline-block;
+    }
 
     .empty-row td { text-align: center; color: var(--muted); padding: 32px !important; }
 
@@ -361,27 +483,53 @@
 
             {{-- CHART --}}
             <div class="card">
-                <div class="card-head">
-                    <div>
-                        <h3>Tren Penjualan Daring Harian</h3>
-                        <p>Omzet penjualan & jumlah pesanan 7 hari terakhir</p>
+                <div class="chart-header">
+                    <div class="chart-title-wrap">
+                        <div class="chart-bar-icon"></div>
+                        <div>
+                            <h3>Tren Penjualan Daring Harian</h3>
+                            <p>Grafik 7 hari terakhir</p>
+                        </div>
+                    </div>
+                    <div class="chart-metrics">
+                        <div class="cm-item">
+                            <div class="cm-label">Omzet 7 Hari</div>
+                            <div class="cm-val">Rp {{ number_format($weeklyOmzet, 0, ',', '.') }}</div>
+                        </div>
+                        <div class="cm-sep"></div>
+                        <div class="cm-item">
+                            <div class="cm-label">Total Penjualan</div>
+                            <div class="cm-val">{{ $weeklyOrders }} transaksi</div>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
-                    <div style="height: 250px; position: relative;">
+                    <div class="chart-legend-bar">
+                        <div class="cl-item">
+                            <span class="cl-swatch" style="background: #ebd282; border: 1px solid #d4b65e;"></span>
+                            <span>Omzet (Rp)</span>
+                        </div>
+                        <div class="cl-item">
+                            <span class="cl-swatch" style="background: #7c4d2b;"></span>
+                            <span>Penjualan (Transaksi)</span>
+                        </div>
+                    </div>
+                    <div style="height: 360px; position: relative;">
                         <canvas id="mainChart"></canvas>
                     </div>
                 </div>
             </div>
 
-            {{-- RECENT TRANSACTIONS --}}
+            {{-- RECENT TRANSACTIONS (5 TERAKHIR) --}}
             <div class="card">
-                <div class="card-head">
-                    <div>
-                        <h3>Transaksi Terbaru</h3>
-                        <p>Daftar pesanan pelanggan terbaru beserta status pembayaran Transfer Bank & pengiriman</p>
+                <div class="chart-header">
+                    <div class="chart-title-wrap">
+                        <div class="chart-bar-icon"></div>
+                        <div>
+                            <h3>Transaksi Terbaru</h3>
+                        </div>
                     </div>
-                    <a href="{{ route('sales.index') }}" style="font-size: 12.5px; color: #9e7b24; font-weight: 700; text-decoration: none;">
+                    <a href="{{ route('sales.index') }}" class="btn-see-all">
                         Lihat Semua →
                     </a>
                 </div>
@@ -391,7 +539,7 @@
                             <tr>
                                 <th>No. Invoice</th>
                                 <th>Tanggal</th>
-                                <th>Pelanggan</th>
+                                <th>Pelanggan & Produk</th>
                                 <th>Total Penjualan</th>
                                 <th>Pembayaran</th>
                                 <th>Status Pengiriman</th>
@@ -400,26 +548,44 @@
                         <tbody>
                             @forelse($recentSales as $sale)
                             <tr>
-                                <td><span class="inv">{{ $sale->invoice_no }}</span></td>
-                                <td>{{ \Carbon\Carbon::parse($sale->date)->format('d M Y') }}</td>
-                                <td>{{ $sale->customer ? $sale->customer->name : 'Pelanggan' }}</td>
-                                <td><span class="amount">Rp {{ number_format($sale->total, 0, ',', '.') }}</span></td>
+                                <td><span class="inv-code">{{ $sale->invoice_no }}</span></td>
+                                <td style="color: #78675a; font-weight: 500;">{{ \Carbon\Carbon::parse($sale->date)->format('d M Y') }}</td>
                                 <td>
-                                    <span class="badge {{ $sale->payment_status === 'paid' ? 'paid' : 'unpaid' }}">
+                                    <div style="font-weight: 700; color: #2b1e16;">{{ $sale->customer ? $sale->customer->name : 'Pelanggan' }}</div>
+                                    @if($sale->items->isNotEmpty())
+                                        <div style="font-size: 11.5px; color: #7c4d2b; font-weight: 500; margin-top: 2px;">
+                                            {{ $sale->items->map(fn($it) => ($it->product ? $it->product->name : 'Tahu') . ' · ' . number_format($it->qty, 0) . ' ' . ($it->product ? $it->product->unit : ''))->implode(', ') }}
+                                        </div>
+                                    @endif
+                                </td>
+                                <td><span class="amount" style="font-size: 13.5px; color: #3b2718;">Rp {{ number_format($sale->total, 0, ',', '.') }}</span></td>
+                                <td>
+                                    @php
+                                        $payClass = match ($sale->payment_status) {
+                                            'paid' => 'paid',
+                                            'failed', 'expired' => 'cancelled',
+                                            default => 'unpaid',
+                                        };
+                                    @endphp
+                                    <span class="status-txt {{ $payClass }}">
+                                        <span class="status-dot"></span>
                                         {{ $sale->payment_label }}
                                     </span>
                                 </td>
                                 <td>
                                     @php
                                         $ship = $sale->shipping_status ?: 'waiting';
-                                        $badgeClass = match ($ship) {
+                                        $shipClass = match ($ship) {
                                             'delivered' => 'paid',
                                             'confirmed', 'packing', 'shipping' => 'processing',
                                             'rejected', 'cancelled' => 'cancelled',
                                             default => 'unpaid',
                                         };
                                     @endphp
-                                    <span class="badge {{ $badgeClass }}">{{ $sale->shipping_label }}</span>
+                                    <span class="status-txt {{ $shipClass }}">
+                                        <span class="status-dot"></span>
+                                        {{ $sale->shipping_label }}
+                                    </span>
                                 </td>
                             </tr>
                             @empty
@@ -448,32 +614,40 @@ document.addEventListener("DOMContentLoaded", function () {
     const sales  = @json($dailySales);
     const orders = @json($dailyOrdersCount);
 
-    new Chart(document.getElementById('mainChart').getContext('2d'), {
+    const ctx = document.getElementById('mainChart').getContext('2d');
+    const maxSalesVal = Math.max(...sales, 0);
+    const yMax = Math.max(250000, Math.ceil(maxSalesVal / 25000) * 25000);
+    const yStep = yMax > 250000 ? Math.ceil(yMax / 10 / 25000) * 25000 : 25000;
+
+    new Chart(ctx, {
         type: 'bar',
         data: {
             labels,
             datasets: [
                 {
-                    label: 'Omzet Penjualan (Rp)',
+                    label: 'Omzet (Rp)',
                     data: sales,
-                    backgroundColor: 'rgba(235,210,130,0.85)',
-                    borderRadius: 5,
-                    barThickness: 24,
+                    backgroundColor: '#ebd282',
+                    borderColor: '#d4b65e',
+                    borderWidth: 1,
+                    borderRadius: { topLeft: 4, topRight: 4 },
+                    borderSkipped: false,
+                    barPercentage: 1.0,
+                    categoryPercentage: 0.24,
+                    maxBarThickness: 20,
                     yAxisID: 'y'
                 },
                 {
-                    label: 'Jumlah Pesanan',
+                    label: 'Penjualan (Transaksi)',
                     data: orders,
-                    type: 'line',
-                    borderColor: '#7c4d2b',
-                    backgroundColor: 'rgba(124,77,43,0.09)',
-                    fill: true,
-                    borderWidth: 2,
-                    pointBackgroundColor: '#7c4d2b',
-                    pointBorderColor: '#fff',
-                    pointBorderWidth: 2,
-                    pointRadius: 4,
-                    tension: 0.35,
+                    backgroundColor: '#7c4d2b',
+                    borderColor: '#5c3d24',
+                    borderWidth: 1,
+                    borderRadius: { topLeft: 4, topRight: 4 },
+                    borderSkipped: false,
+                    barPercentage: 1.0,
+                    categoryPercentage: 0.24,
+                    maxBarThickness: 20,
                     yAxisID: 'y1'
                 }
             ]
@@ -482,30 +656,60 @@ document.addEventListener("DOMContentLoaded", function () {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
-            animation: { duration: 800, easing: 'easeOutQuart' },
+            animation: { duration: 750, easing: 'easeOutQuart' },
             plugins: {
                 legend: {
-                    position: 'top', align: 'end',
-                    labels: { font: { family: 'Inter', size: 12, weight: '600' }, usePointStyle: true, boxWidth: 7, padding: 14 }
+                    display: false
                 },
                 tooltip: {
-                    padding: 10, backgroundColor: '#3b2718',
+                    padding: 11,
+                    backgroundColor: '#3b2718',
                     titleFont: { family: 'Inter', size: 12, weight: '700' },
-                    bodyFont: { family: 'Inter', size: 12 }, cornerRadius: 8, boxPadding: 4
+                    bodyFont: { family: 'Inter', size: 12 },
+                    cornerRadius: 8,
+                    boxPadding: 5,
+                    callbacks: {
+                        label: function(ctx) {
+                            if (ctx.dataset.yAxisID === 'y') {
+                                return ' Omzet: Rp ' + Number(ctx.parsed.y || 0).toLocaleString('id-ID');
+                            }
+                            return ' Penjualan: ' + (ctx.parsed.y || 0) + ' transaksi';
+                        }
+                    }
                 }
             },
             scales: {
-                x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#9ca3af' } },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Inter', size: 11 }, color: '#78675a' }
+                },
                 y: {
-                    type: 'linear', position: 'left', grid: { color: '#efe8dc' },
+                    type: 'linear',
+                    position: 'left',
+                    min: 0,
+                    max: yMax,
+                    grid: { color: '#efe8dc' },
                     ticks: {
-                        font: { family: 'Inter', size: 11 }, color: '#9ca3af',
-                        callback: v => v >= 1e6 ? 'Rp'+(v/1e6)+'jt' : v >= 1e3 ? 'Rp'+(v/1e3)+'rb' : v
+                        stepSize: yStep,
+                        padding: 8,
+                        font: { family: 'Inter', size: 11 },
+                        color: '#78675a',
+                        callback: v => v >= 1e6 ? 'Rp ' + (v/1e6) + 'jt' : v >= 1e3 ? 'Rp ' + (v/1e3) + 'rb' : 'Rp 0'
                     }
                 },
                 y1: {
-                    type: 'linear', position: 'right', grid: { drawOnChartArea: false },
-                    ticks: { font: { family: 'Inter', size: 11 }, color: '#9ca3af', stepSize: 1, callback: v => v + ' trx' }
+                    type: 'linear',
+                    position: 'right',
+                    beginAtZero: true,
+                    suggestedMax: 10,
+                    grid: { drawOnChartArea: false },
+                    ticks: {
+                        padding: 8,
+                        font: { family: 'Inter', size: 11 },
+                        color: '#78675a',
+                        stepSize: 1,
+                        callback: v => Number.isInteger(v) ? v + ' transaksi' : ''
+                    }
                 }
             }
         }

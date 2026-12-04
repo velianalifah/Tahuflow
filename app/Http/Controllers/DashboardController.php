@@ -31,8 +31,8 @@ class DashboardController extends Controller
 
         $totalProductStock = Product::where('is_active', true)->sum('stock');
 
-        // 2. Recent Sales (ordered by date desc, id desc)
-        $recentSales = Sale::with('customer')
+        // 2. Recent Sales (5 terakhir, ordered by date desc, id desc)
+        $recentSales = Sale::with(['customer', 'items.product'])
             ->orderBy('date', 'desc')
             ->orderBy('id', 'desc')
             ->take(5)
@@ -55,6 +55,9 @@ class DashboardController extends Controller
             $dailyOrdersCount[] = (int) Sale::whereDate('date', $date)->count();
         }
 
+        $weeklyOmzet = array_sum($dailySales);
+        $weeklyOrders = array_sum($dailyOrdersCount);
+
         $counts = [
             'customers' => Customer::count(),
             'products'  => Product::count(),
@@ -71,6 +74,8 @@ class DashboardController extends Controller
             'dailyLabels',
             'dailySales',
             'dailyOrdersCount',
+            'weeklyOmzet',
+            'weeklyOrders',
             'counts'
         ));
     }
