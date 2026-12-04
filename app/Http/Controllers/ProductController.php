@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 class ProductController extends Controller
 {
     public const ALLOWED_NAMES = ['Tahu Putih', 'Tahu Kuning'];
-    public const ALLOWED_UNITS = ['pcs', 'papan', 'pack'];
+    public const ALLOWED_UNITS = ['pack', 'papan'];
 
     /**
      * Display ready-to-sell tofu products and stock movement history.
@@ -49,11 +49,11 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name'  => 'required|in:Tahu Putih,Tahu Kuning',
-            'unit'  => 'required|in:pcs,papan,pack',
+            'unit'  => 'required|in:pack,papan',
             'price' => 'required|numeric|min:0',
         ], [
             'name.in' => 'Pilihan produk tahu hanya Tahu Putih atau Tahu Kuning.',
-            'unit.in' => 'Satuan jual hanya boleh pcs, papan, atau pack.',
+            'unit.in' => 'Satuan jual hanya boleh Pack atau Papan.',
         ]);
 
         $exists = Product::where('name', $validated['name'])
@@ -148,7 +148,7 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name'      => 'required|in:Tahu Putih,Tahu Kuning',
-            'unit'      => 'required|in:pcs,papan,pack',
+            'unit'      => 'required|in:pack,papan',
             'price'     => 'required|numeric|min:0',
             'is_active' => 'nullable|boolean',
         ]);

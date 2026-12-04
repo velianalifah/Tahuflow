@@ -56,18 +56,52 @@
     /* MAIN */
     .main { margin-left: var(--sw); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
     .topbar {
-        background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px;
+        background: var(--white); border-bottom: 1px solid var(--border);
+        padding: 10px 24px; min-height: 64px;
         display: flex; align-items: center; justify-content: space-between; gap: 12px;
-        position: sticky; top: 0; z-index: 40; animation: slideInDown 0.4s cubic-bezier(.22,1,.36,1) both;
+        position: sticky; top: 0; z-index: 40; min-width: 0;
+        animation: slideInDown 0.4s cubic-bezier(.22,1,.36,1) both;
     }
-    .tb-left h2 { font-size: 15px; font-weight: 700; color: var(--text); }
-    .tb-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tb-left {
+        min-width: 0; flex-shrink: 1;
+        display: flex; align-items: center; gap: 12px;
+    }
+    .tb-accent {
+        width: 4px; height: 32px; border-radius: 4px;
+        background: linear-gradient(180deg, #ebd282 0%, #8d6342 100%);
+        flex-shrink: 0;
+    }
+    .tb-title-group { min-width: 0; }
+    .tb-eyebrow {
+        font-size: 10px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.08em; color: #9e7b24; margin-bottom: 1px;
+    }
+    .tb-left h2 {
+        font-size: 16.5px; font-weight: 800; color: #3b2718;
+        letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tb-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .date-widget {
+        display: flex; align-items: center; gap: 9px;
+        padding-right: 14px; border-right: 1px solid var(--border); white-space: nowrap;
+    }
+    .date-cal {
+        width: 32px; height: 32px; border-radius: 7px;
+        background: #3b2718; color: #ebd282;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 800; letter-spacing: -0.5px; flex-shrink: 0;
+    }
+    .date-text { line-height: 1.2; }
+    .date-day { font-size: 11px; font-weight: 700; color: #9e7b24; text-transform: uppercase; letter-spacing: 0.04em; }
+    .date-full { font-size: 12.5px; font-weight: 600; color: #3b2718; }
     .btn-primary {
-        display: inline-flex; align-items: center; gap: 4px; background: var(--yellow); color: #3b2718;
-        font-size: 12.5px; font-weight: 700; padding: 7px 13px; border-radius: 7px; border: none;
-        cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s;
+        display: inline-flex; align-items: center; gap: 5px; background: var(--yellow); color: #3b2718;
+        font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 8px; border: none;
+        cursor: pointer; text-decoration: none; white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(59, 39, 24, 0.08);
+        transition: background .15s, transform .12s, box-shadow .15s;
     }
-    .btn-primary:hover { background: #d4b65e; color: #3b2718; }
+    .btn-primary:hover { background: #d4b65e; color: #3b2718; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59, 39, 24, 0.14); }
 
     /* PROFILE DROPDOWN */
     .profile-wrap { position: relative; flex-shrink: 0; }
@@ -89,24 +123,108 @@
     /* CONTENT */
     .content { padding: 20px 24px 32px; flex: 1; min-width: 0; }
     .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .stat { background: var(--white); border: 1px solid var(--border); border-radius: 11px; padding: 18px 20px; position: relative; overflow: hidden; animation: fadeUp 0.5s ease both; }
+    .stat-item {
+        min-width: 0;
+        opacity: 0;
+        animation: fadeUp 0.55s cubic-bezier(.22,1,.36,1) both;
+    }
+    .stat-item:nth-child(1) { animation-delay: 0.15s; }
+    .stat-item:nth-child(2) { animation-delay: 0.25s; }
+    .stat {
+        height: 100%;
+        background: var(--white); border: 1px solid var(--border); border-radius: 11px;
+        padding: 18px 20px; position: relative; overflow: hidden; min-width: 0;
+        box-shadow: 0 2px 8px rgba(59, 39, 24, 0.03);
+        transition: transform 0.24s cubic-bezier(.22, 1, .36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        cursor: default;
+    }
+    .stat:hover {
+        transform: translateY(-6px) scale(1.015);
+        box-shadow: 0 16px 32px rgba(59, 39, 24, 0.13);
+        border-color: var(--yellow);
+    }
     .stat-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 11px 0 0 11px; }
     .stat-accent.yellow { background: var(--yellow); }
     .stat-accent.blue { background: #8d6342; }
-    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
-    .stat-val { font-size: 26px; font-weight: 800; color: var(--text); }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.6px; line-height: 1.1; }
     .stat-val .unit { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+    .stat-sub { margin-top: 9px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .card { background: var(--white); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; margin-bottom: 18px; animation: fadeUp 0.6s ease both; }
-    .card-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
-    .card-head h3 { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; margin-bottom: 18px; animation: fadeUp 0.6s ease both; box-shadow: 0 2px 8px rgba(59, 39, 24, 0.03); }
+    .card-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 16px 22px; border-bottom: 1px solid var(--border);
+        background: #fdfaf5; flex-wrap: wrap; gap: 12px;
+    }
+    .card-title-wrap { display: flex; align-items: center; gap: 11px; }
+    .card-bar-icon {
+        width: 4px; height: 26px; border-radius: 4px;
+        background: linear-gradient(180deg, #ebd282 0%, #7c4d2b 100%);
+        flex-shrink: 0;
+    }
+    .card-head h3 { font-size: 15px; font-weight: 800; color: #3b2718; letter-spacing: -0.2px; }
     .card-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .tbl-wrap { overflow-x: auto; }
     table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .tbl thead th { text-align: left; padding: 10px 14px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); background: #f8f4ec; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    .tbl tbody td { padding: 12px 14px; border-bottom: 1px solid #efe8dc; color: #4a3728; vertical-align: middle; white-space: nowrap; }
+    .tbl thead th {
+        text-align: left; padding: 10px 16px; font-size: 10.5px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+        background: #f8f4ec; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .tbl tbody tr { transition: background .15s; }
+    .tbl tbody td { padding: 13px 16px; border-bottom: 1px solid #efe8dc; color: #4a3728; vertical-align: middle; white-space: nowrap; }
+    .tbl tbody tr:last-child td { border-bottom: none; }
     .tbl tbody tr:hover td { background: #fdf9ec; }
+    .tbl tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #ebd282; }
+
+    .prod-cell { display: inline-flex; align-items: center; gap: 9px; }
+    .prod-swatch {
+        width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0;
+    }
+    .prod-swatch.putih { background: #f5efe2; border: 1.5px solid #c5b49b; }
+    .prod-swatch.kuning { background: #ebd282; border: 1.5px solid #b8942e; }
+    .unit-pill {
+        display: inline-block; background: #f8f4ec; border: 1px solid #e8dfd3;
+        color: #5c3d24; padding: 3px 9px; border-radius: 5px;
+        font-weight: 700; font-size: 11.5px;
+    }
+    .inv-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px; font-weight: 700; color: #3b2718;
+        background: #f8f4ec; padding: 4px 8px; border-radius: 5px;
+        border: 1px solid #e8dfd3; display: inline-block;
+    }
+    .act-group {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    @keyframes statusBlink {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.38; transform: scale(0.85); }
+    }
+    @keyframes statusRing {
+        0%        { transform: scale(1); opacity: 0.65; }
+        75%, 100% { transform: scale(2.3); opacity: 0; }
+    }
+    .status-txt {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    }
+    .status-dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        display: inline-block; flex-shrink: 0; position: relative;
+        animation: statusBlink 1.5s ease-in-out infinite;
+    }
+    .status-dot::after {
+        content: ''; position: absolute; inset: 0; border-radius: 50%;
+        background: inherit; animation: statusRing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .status-txt.aktif { color: #15803d; }
+    .status-txt.aktif .status-dot { background: #16a34a; }
+    .status-txt.nonaktif { color: #dc2626; }
+    .status-txt.nonaktif .status-dot { background: #dc2626; }
 
     .stock-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; }
     .stock-badge.ready { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
@@ -134,6 +252,9 @@
     .f-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; color: #4a3728; }
     .f-input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: inherit; outline: none; background: #fff; }
     .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(235,210,130,0.14); }
+    .f-input.no-spinner::-webkit-outer-spin-button,
+    .f-input.no-spinner::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .f-input.no-spinner { -moz-appearance: textfield; }
 
     .stock-info-box {
         background: var(--yellow-bg);
@@ -149,6 +270,9 @@
         .main { margin-left: 0; }
         .stat-row { grid-template-columns: 1fr; }
     }
+    @media (max-width: 600px) {
+        .date-widget { display: none; }
+    }
 </style>
 @endpush
 
@@ -159,10 +283,20 @@
     <main class="main">
         <header class="topbar">
             <div class="tb-left">
-                <h2>Kelola Stok & Mutasi Produk Tahu</h2>
+                <div class="tb-accent"></div>
+                <div class="tb-title-group">
+                    <div class="tb-eyebrow">Manajemen Inventori</div>
+                    <h2>Kelola Stok & Mutasi Produk Tahu</h2>
+                </div>
             </div>
             <div class="tb-right">
-                <button type="button" class="btn-primary" onclick="openProductModal()">+ Tambah Produk Tahu</button>
+                <div class="date-widget">
+                    <div class="date-cal">{{ \Carbon\Carbon::now()->format('d') }}</div>
+                    <div class="date-text">
+                        <div class="date-day">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd') }}</div>
+                        <div class="date-full">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('MMMM YYYY') }}</div>
+                    </div>
+                </div>
                 @include('partials.profile_dropdown')
             </div>
         </header>
@@ -176,25 +310,34 @@
             @endif
 
             <div class="stat-row">
-                <div class="stat">
-                    <div class="stat-accent yellow"></div>
-                    <div class="stat-label">Total Stok Siap Jual (Produk Aktif)</div>
-                    <div class="stat-val">{{ number_format($totalStock, 0, ',', '.') }} <span class="unit">unit</span></div>
+                <div class="stat-item">
+                    <div class="stat">
+                        <div class="stat-accent yellow"></div>
+                        <div class="stat-label">Total Stok Siap Jual (Produk Aktif)</div>
+                        <div class="stat-val">{{ number_format($totalStock, 0, ',', '.') }} <span class="unit">unit</span></div>
+                        <div class="stat-sub">Stok tersedia untuk pesanan pelanggan</div>
+                    </div>
                 </div>
-                <div class="stat">
-                    <div class="stat-accent blue"></div>
-                    <div class="stat-label">Varian Produk Terdaftar</div>
-                    <div class="stat-val">{{ $totalVariants }} <span class="unit">varian</span></div>
+                <div class="stat-item">
+                    <div class="stat">
+                        <div class="stat-accent blue"></div>
+                        <div class="stat-label">Varian Produk Terdaftar</div>
+                        <div class="stat-val">{{ $totalVariants }} <span class="unit">varian</span></div>
+                        <div class="stat-sub">Produk tahu aktif &amp; terdaftar di sistem</div>
+                    </div>
                 </div>
             </div>
 
             {{-- TABEL PRODUK & STOK --}}
             <div class="card">
                 <div class="card-head">
-                    <div>
-                        <h3>Daftar Produk Tahu & Harga Jual</h3>
-                        <p>Kelola varian Tahu Putih dan Tahu Kuning beserta satuan jual (pcs, papan, pack) serta stok siap jual.</p>
+                    <div class="card-title-wrap">
+                        <div class="card-bar-icon"></div>
+                        <div>
+                            <h3>Daftar Produk Tahu & Harga Jual</h3>
+                        </div>
                     </div>
+                    <button type="button" class="btn-primary" onclick="openProductModal()">+ Tambah Produk Tahu</button>
                 </div>
                 <div class="tbl-wrap">
                     <table class="tbl">
@@ -206,46 +349,57 @@
                                 <th>Harga Satuan</th>
                                 <th>Stok Siap Jual</th>
                                 <th>Status</th>
-                                <th style="text-align: right;">Aksi</th>
+                                <th style="text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($products as $idx => $product)
+                            @php
+                                $isKuning = stripos($product->name, 'kuning') !== false;
+                            @endphp
                             <tr>
                                 <td>{{ $idx + 1 }}</td>
-                                <td><strong style="font-size: 13.5px; color: var(--text);">{{ $product->name }}</strong></td>
-                                <td><span style="background: #f3ece0; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 12px;">{{ $product->unit }}</span></td>
-                                <td><strong>Rp {{ number_format($product->price, 0, ',', '.') }}</strong> <span style="color: var(--muted); font-size: 12px;">/ {{ $product->unit }}</span></td>
+                                <td>
+                                    <div class="prod-cell">
+                                        <span class="prod-swatch {{ $isKuning ? 'kuning' : 'putih' }}"></span>
+                                        <strong style="font-size: 13.5px; color: var(--text);">{{ $product->name }}</strong>
+                                    </div>
+                                </td>
+                                <td><span class="unit-pill">{{ $product->unit }}</span></td>
+                                <td><strong style="color: var(--text);">Rp {{ number_format($product->price, 0, ',', '.') }}</strong> <span style="color: var(--muted); font-size: 12px;">/ {{ $product->unit }}</span></td>
                                 <td>
                                     <span class="stock-badge {{ $product->stock > 0 ? 'ready' : 'low' }}">
                                         {{ number_format($product->stock, 0, ',', '.') }} {{ $product->unit }}
                                     </span>
                                 </td>
                                 <td>
-                                    <span style="font-size: 12px; font-weight: 600; color: {{ $product->is_active ? '#15803d' : '#9ca3af' }};">
+                                    <span class="status-txt {{ $product->is_active ? 'aktif' : 'nonaktif' }}">
+                                        <span class="status-dot"></span>
                                         {{ $product->is_active ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </td>
-                                <td style="text-align: right;">
-                                    <button type="button" class="btn-sm primary"
-                                        onclick="openStockModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->stock }}, '{{ $product->unit }}')">
-                                        + Update Stok
-                                    </button>
-                                    <button type="button" class="btn-sm"
-                                        onclick='openEditModal(@json($product))'>
-                                        Edit
-                                    </button>
-                                    <form method="POST" action="{{ route('products.destroy', $product->id) }}" style="display: inline;" onsubmit="return confirm('Hapus produk {{ $product->name }} ({{ $product->unit }})?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-sm danger">Hapus</button>
-                                    </form>
+                                <td style="text-align: center;">
+                                    <div class="act-group">
+                                        <button type="button" class="btn-sm primary"
+                                            onclick="openStockModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->stock }}, '{{ $product->unit }}')">
+                                            + Update Stok
+                                        </button>
+                                        <button type="button" class="btn-sm"
+                                            onclick='openEditModal(@json($product))'>
+                                            Edit
+                                        </button>
+                                        <form method="POST" action="{{ route('products.destroy', $product->id) }}" style="display: inline;" onsubmit="return confirm('Hapus produk {{ $product->name }} ({{ $product->unit }})?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-sm danger">Hapus</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             @empty
                             <tr>
                                 <td colspan="7" style="text-align: center; padding: 36px; color: var(--muted);">
-                                    Belum ada produk tahu. Klik <strong>"+ Tambah Produk Tahu"</strong> di kanan atas untuk membuat data produk Anda.
+                                    Belum ada produk tahu. Klik <strong>"+ Tambah Produk Tahu"</strong> untuk membuat data produk Anda.
                                 </td>
                             </tr>
                             @endforelse
@@ -257,9 +411,12 @@
             {{-- RIWAYAT MUTASI STOK --}}
             <div class="card">
                 <div class="card-head">
-                    <div>
-                        <h3>Riwayat Mutasi Stok Produk Jadi</h3>
-                        <p>Catatan otomatis setiap penambahan stok, pemesanan pelanggan, maupun pengembalian stok.</p>
+                    <div class="card-title-wrap">
+                        <div class="card-bar-icon"></div>
+                        <div>
+                            <h3>Riwayat Mutasi Stok Produk Jadi</h3>
+                            <p>Catatan otomatis setiap penambahan stok, pemesanan pelanggan, maupun pengembalian stok.</p>
+                        </div>
                     </div>
                 </div>
                 <div class="tbl-wrap">
@@ -276,16 +433,32 @@
                         </thead>
                         <tbody>
                             @forelse($movements as $mv)
+                            @php
+                                $mvKuning = $mv->product && stripos($mv->product->name, 'kuning') !== false;
+                            @endphp
                             <tr>
                                 <td>{{ \Carbon\Carbon::parse($mv->date)->format('d M Y') }}</td>
-                                <td><strong>{{ $mv->product ? $mv->product->name . ' (' . $mv->product->unit . ')' : 'Produk #' . $mv->item_id }}</strong></td>
+                                <td>
+                                    <div class="prod-cell">
+                                        @if($mv->product)
+                                            <span class="prod-swatch {{ $mvKuning ? 'kuning' : 'putih' }}"></span>
+                                        @endif
+                                        <strong>{{ $mv->product ? $mv->product->name . ' (' . $mv->product->unit . ')' : 'Produk #' . $mv->item_id }}</strong>
+                                    </div>
+                                </td>
                                 <td>
                                     <span class="move-badge {{ $mv->type }}">
                                         {{ $mv->type === 'in' ? '+ Stok Masuk' : '- Stok Keluar' }}
                                     </span>
                                 </td>
                                 <td><strong>{{ number_format($mv->qty, 0, ',', '.') }} {{ $mv->product ? $mv->product->unit : '' }}</strong></td>
-                                <td><span style="font-family: monospace; font-size: 12px;">{{ $mv->reference ?? '-' }}</span></td>
+                                <td>
+                                    @if($mv->reference)
+                                        <span class="inv-code">{{ $mv->reference }}</span>
+                                    @else
+                                        <span style="color: var(--muted);">-</span>
+                                    @endif
+                                </td>
                                 <td style="white-space: normal; max-width: 280px; color: var(--muted);">{{ $mv->notes ?? '-' }}</td>
                             </tr>
                             @empty
@@ -355,13 +528,13 @@
                 <label for="editUnit">Satuan Jual</label>
                 <select name="unit" id="editUnit" class="f-input" required onchange="syncPriceLabel('editUnit', 'editPriceLabel', 'editPrice')">
                     @foreach($allowedUnits as $u)
-                        <option value="{{ $u }}">{{ $u }}</option>
+                        <option value="{{ $u }}">{{ ucfirst($u) }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="f-group">
-                <label for="editPrice" id="editPriceLabel">Harga Jual per pcs (Rp)</label>
-                <input type="number" step="any" min="0" name="price" id="editPrice" class="f-input" required>
+                <label for="editPrice" id="editPriceLabel">Harga Jual per Pack (Rp)</label>
+                <input type="number" step="any" min="0" name="price" id="editPrice" class="f-input no-spinner" placeholder="Masukkan harga jual" required>
             </div>
             <div class="f-group">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
@@ -389,7 +562,7 @@
             <div class="f-group">
                 <label for="addName">Nama Produk Tahu</label>
                 <select name="name" id="addName" class="f-input" required>
-                    <option value="">-- Pilih Produk Tahu --</option>
+                    <option value="">Pilih Produk Tahu</option>
                     @foreach($allowedNames as $n)
                         <option value="{{ $n }}" {{ old('name') === $n ? 'selected' : '' }}>{{ $n }}</option>
                     @endforeach
@@ -399,20 +572,13 @@
                 <label for="addUnit">Satuan Jual</label>
                 <select name="unit" id="addUnit" class="f-input" required onchange="syncPriceLabel('addUnit', 'addPriceLabel', 'addPrice')">
                     @foreach($allowedUnits as $u)
-                        <option value="{{ $u }}" {{ old('unit') === $u ? 'selected' : '' }}>{{ $u }}</option>
+                        <option value="{{ $u }}" {{ old('unit') === $u ? 'selected' : '' }}>{{ ucfirst($u) }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="f-group">
-                <label for="addPrice" id="addPriceLabel">Harga Jual per pcs (Rp)</label>
-                <input type="number" step="any" min="0" name="price" id="addPrice" class="f-input" placeholder="Masukkan harga per pcs" value="{{ old('price') }}" required>
-            </div>
-            <div class="f-group">
-                <label>Stok Siap Jual Tersedia di Sistem</label>
-                <div class="stock-info-box">
-                    Total stok siap jual saat ini: <strong>{{ number_format($totalStock, 0, ',', '.') }} unit</strong>.<br>
-                    <span style="font-size: 11.5px; color: #78675a;">Varian baru otomatis dimulai dari 0. Gunakan tombol <strong>+ Update Stok</strong> setelah menyimpan untuk mengisi stok siap jual.</span>
-                </div>
+                <label for="addPrice" id="addPriceLabel">Harga Jual per Pack (Rp)</label>
+                <input type="number" step="any" min="0" name="price" id="addPrice" class="f-input no-spinner" placeholder="Masukkan harga jual" value="{{ old('price') }}" required>
             </div>
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
                 <button type="button" class="btn-sm" onclick="closeModal('productModal')">Batal</button>
@@ -434,15 +600,11 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function syncPriceLabel(unitSelectId, labelId, inputId) {
-    const unit = document.getElementById(unitSelectId).value || 'pcs';
-    document.getElementById(labelId).innerText = 'Harga Jual per ' + unit + ' (Rp)';
+    const unitRaw = document.getElementById(unitSelectId).value || 'pack';
+    const unitCap = unitRaw.charAt(0).toUpperCase() + unitRaw.slice(1);
+    document.getElementById(labelId).innerText = 'Harga Jual per ' + unitCap + ' (Rp)';
     if (inputId) {
-        const placeholders = {
-            pcs: 'Contoh: 1000 per pcs',
-            papan: 'Contoh: 38000 per papan',
-            pack: 'Contoh: 15000 per pack'
-        };
-        document.getElementById(inputId).placeholder = placeholders[unit] || ('Masukkan harga per ' + unit);
+        document.getElementById(inputId).placeholder = 'Masukkan harga jual';
     }
 }
 
