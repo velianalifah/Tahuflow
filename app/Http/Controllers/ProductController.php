@@ -26,7 +26,7 @@ class ProductController extends Controller
         $movements = StockMovement::with('product')
             ->where('item_type', 'product')
             ->orderBy('id', 'desc')
-            ->limit(30)
+            ->limit(15)
             ->get();
 
         $allowedNames = self::ALLOWED_NAMES;
@@ -51,6 +51,7 @@ class ProductController extends Controller
             'name'  => 'required|in:Tahu Putih,Tahu Kuning',
             'unit'  => 'required|in:pack,papan',
             'price' => 'required|numeric|min:0',
+            'stock' => 'required|numeric|min:0',
         ], [
             'name.in' => 'Pilihan produk tahu hanya Tahu Putih atau Tahu Kuning.',
             'unit.in' => 'Satuan jual hanya boleh Pack atau Papan.',
@@ -62,23 +63,38 @@ class ProductController extends Controller
 
         if ($exists) {
             return back()->withErrors([
-                'name' => "{$validated['name']} dengan satuan {$validated['unit']} sudah terdaftar. Gunakan Edit atau + Update Stok.",
+                'name' => "{$validated['name']} dengan satuan {$validated['unit']} sudah terdaftar. Gunakan menu aksi untuk Edit atau Update.",
             ])->withInput();
         }
 
         $generatedCode = 'TF-' . strtoupper(Str::random(6));
+        $initialStock = (float) $validated['stock'];
 
-        Product::create([
-            'code'      => $generatedCode,
-            'name'      => $validated['name'],
-            'unit'      => $validated['unit'],
-            'price'     => $validated['price'],
-            'stock'     => 0,
-            'is_active' => true,
-        ]);
+        DB::transaction(function () use ($generatedCode, $validated, $initialStock) {
+            $product = Product::create([
+                'code'      => $generatedCode,
+                'name'      => $validated['name'],
+                'unit'      => $validated['unit'],
+                'price'     => $validated['price'],
+                'stock'     => $initialStock,
+                'is_active' => true,
+            ]);
+
+            if ($initialStock > 0) {
+                StockMovement::create([
+                    'item_type' => 'product',
+                    'item_id'   => $product->id,
+                    'type'      => 'in',
+                    'qty'       => $initialStock,
+                    'reference' => 'INIT-' . Carbon::now()->format('YmdHis'),
+                    'date'      => Carbon::today()->toDateString(),
+                    'notes'     => 'Penambahan stok awal produk baru',
+                ]);
+            }
+        });
 
         return redirect()->route('products.index')
-            ->with('success', "{$validated['name']} ({$validated['unit']}) berhasil ditambahkan! Silakan gunakan + Update Stok untuk mengisi stok siap jual.");
+            ->with('success', "{$validated['name']} (" . ucfirst($validated['unit']) . ") berhasil ditambahkan dengan stok {$initialStock} {$validated['unit']}!");
     }
 
     /**
@@ -114,7 +130,7 @@ class ProductController extends Controller
                 $newStock = max(0, $current - $amount);
                 $diff = $current - $newStock;
                 $moveType = 'out';
-                $defaultNote = 'Penyesuaian / pengurangan stok produk';
+                $defaultNote = 'Pengurangan stok tahu rusak / tidak bisa dijual';
             } else {
                 $newStock = $amount;
                 $diff = abs($newStock - $current);
