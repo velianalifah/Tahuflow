@@ -202,9 +202,18 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td style="white-space: normal; max-width: 200px;">
+                                <td style="white-space: normal; max-width: 240px;">
                                     @foreach($sale->items as $it)
-                                        <div style="font-size: 12px;">• {{ $it->product ? $it->product->name : 'Tahu' }} ({{ number_format($it->qty, 0) }})</div>
+                                        @php
+                                            $pName = $it->product ? $it->product->name : 'Tahu';
+                                            $pUnit = $it->product ? $it->product->unit : '';
+                                            $isKuning = stripos($pName, 'kuning') !== false;
+                                        @endphp
+                                        <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font-size: 12.5px;">
+                                            <span style="width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; {{ $isKuning ? 'background:#ebd282;border:1.5px solid #b8942e;' : 'background:#f5efe2;border:1.5px solid #c5b49b;' }}"></span>
+                                            <strong style="color: var(--text);">{{ $pName }}</strong>
+                                            <span style="background: #f8f4ec; border: 1px solid #e8dfd3; color: #5c3d24; font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 5px;">{{ number_format($it->qty, 0, ',', '.') }}{{ $pUnit ? ' ' . $pUnit : '' }}</span>
+                                        </div>
                                     @endforeach
                                 </td>
                                 <td>
@@ -214,16 +223,16 @@
                                             {{ $sale->payment_label }}
                                         </span>
                                     </div>
-                                    @if($sale->bank_code)
-                                        <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">
-                                            {{ $sale->bank_code }} VA: {{ $sale->va_number }}
-                                        </div>
-                                    @endif
                                 </td>
                                 <td>
                                     <span class="badge-status {{ $sale->shipping_status ?: 'waiting' }}">
                                         {{ $sale->shipping_label }}
                                     </span>
+                                    @if($sale->tracking_estimate)
+                                        <div style="font-size: 11px; color: var(--muted); max-width: 190px; white-space: normal; margin-top: 3px;">
+                                            {{ $sale->tracking_estimate }}
+                                        </div>
+                                    @endif
                                     @if($sale->rejection_reason && $sale->shipping_status === 'rejected')
                                         <div style="font-size: 11px; color: #b91c1c; max-width: 160px; white-space: normal; margin-top: 2px;">
                                             Alasan: {{ $sale->rejection_reason }}
@@ -235,7 +244,7 @@
                                         @csrf
                                         <select name="shipping_status" class="select-status" onchange="this.form.submit()">
                                             <option value="waiting" {{ $sale->shipping_status == 'waiting' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
-                                            <option value="confirmed" {{ $sale->shipping_status == 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
+                                            <option value="confirmed" {{ $sale->shipping_status == 'confirmed' ? 'selected' : '' }}>Dikonfirmasi (Otomatis Dikemas 2 Jam)</option>
                                             <option value="packing" {{ $sale->shipping_status == 'packing' ? 'selected' : '' }}>Sedang Dikemas</option>
                                             <option value="shipping" {{ $sale->shipping_status == 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
                                             <option value="delivered" {{ $sale->shipping_status == 'delivered' ? 'selected' : '' }}>Selesai / Diterima</option>
@@ -244,14 +253,8 @@
                                         </select>
                                     </form>
                                 </td>
-                                <td style="text-align: right;">
-                                    <a href="{{ route('sales.invoicePdf', $sale->id) }}" class="btn-action-sm">PDF</a>
+                                <td style="text-align: center;">
                                     <a href="{{ route('sales.invoice', $sale->id) }}" target="_blank" class="btn-action-sm">Lihat</a>
-                                    <form method="POST" action="{{ route('sales.destroy', $sale->id) }}" style="display:inline;" onsubmit="return confirm('Hapus transaksi {{ $sale->invoice_no }}?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-action-sm danger">Hapus</button>
-                                    </form>
                                 </td>
                             </tr>
                             @empty

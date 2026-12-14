@@ -89,7 +89,6 @@
 
     <div class="no-print">
         <a href="{{ route('pelanggan.invoicePdf', $sale->id) }}" class="btn-print" style="text-decoration:none;">⬇ Unduh Invoice PDF</a>
-        <button type="button" class="btn-print" onclick="window.print()">🖨️ Cetak Browser</button>
         <a href="{{ route('pelanggan.orders') }}" class="btn-back">← Kembali ke Pesanan Saya</a>
     </div>
 

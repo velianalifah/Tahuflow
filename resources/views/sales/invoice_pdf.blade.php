@@ -5,9 +5,10 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>Invoice {{ $sale->invoice_no }} — Pabrik Tahu ADR</title>
     <style>
-        @page { margin: 36px 40px; size: A4 portrait; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 10.5px; color: #2b1e16; line-height: 1.5; }
+        @page { margin: 1cm; size: A4 portrait; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 10.5px; color: #2b1e16; line-height: 1.5; margin: 0; padding: 0; }
+        p { margin: 0 0 2px 0; }
 
         .header { display: table; width: 100%; border-bottom: 2px solid #ebd282; padding-bottom: 14px; margin-bottom: 18px; }
         .h-left { display: table-cell; vertical-align: middle; }

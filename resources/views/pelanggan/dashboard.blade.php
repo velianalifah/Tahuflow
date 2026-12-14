@@ -39,9 +39,19 @@
     .s-link.active { background: var(--yellow); color: #3b2718; font-weight: 700; }
 
     .main { margin-left: var(--sw); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 40; animation: slideInDown 0.4s cubic-bezier(.22,1,.36,1) both; }
-    .tb-left h2 { font-size: 15px; font-weight: 700; }
-    .tb-right { display: flex; align-items: center; gap: 10px; }
+    .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 10px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 40; animation: slideInDown 0.4s cubic-bezier(.22,1,.36,1) both; }
+    .tb-left { min-width: 0; flex-shrink: 1; display: flex; align-items: center; gap: 12px; }
+    .tb-accent { width: 4px; height: 32px; border-radius: 4px; background: linear-gradient(180deg, #ebd282 0%, #8d6342 100%); flex-shrink: 0; }
+    .tb-title-group { min-width: 0; }
+    .tb-eyebrow { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9e7b24; margin-bottom: 1px; }
+    .tb-left h2 { font-size: 16.5px; font-weight: 800; color: #3b2718; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+
+    .date-widget { display: flex; align-items: center; gap: 9px; padding-right: 14px; border-right: 1px solid var(--border); white-space: nowrap; }
+    .date-cal { width: 32px; height: 32px; border-radius: 7px; background: #3b2718; color: #ebd282; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; letter-spacing: -0.5px; flex-shrink: 0; }
+    .date-text { line-height: 1.2; }
+    .date-day { font-size: 11px; font-weight: 700; color: #9e7b24; text-transform: uppercase; letter-spacing: 0.04em; }
+    .date-full { font-size: 12.5px; font-weight: 600; color: #3b2718; }
 
     .btn-order-header { display: inline-flex; align-items: center; gap: 5px; background: var(--yellow); color: #3b2718; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 7px; text-decoration: none; }
     .btn-order-header:hover { background: #d4b65e; color: #3b2718; }
@@ -69,7 +79,22 @@
     .welcome-hero p { font-size: 13px; color: rgba(255,255,255,0.72); max-width: 540px; line-height: 1.5; }
 
     .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .stat { background: var(--white); border: 1px solid var(--border); border-radius: 11px; padding: 18px 20px; position: relative; overflow: hidden; animation: fadeUp 0.55s ease both; }
+    .stat-item { min-width: 0; opacity: 0; animation: fadeUp 0.55s cubic-bezier(.22,1,.36,1) both; }
+    .stat-item:nth-child(1) { animation-delay: 0.15s; }
+    .stat-item:nth-child(2) { animation-delay: 0.25s; }
+    .stat {
+        height: 100%;
+        background: var(--white); border: 1px solid var(--border); border-radius: 11px;
+        padding: 18px 20px; position: relative; overflow: hidden; min-width: 0;
+        box-shadow: 0 2px 8px rgba(59, 39, 24, 0.03);
+        transition: transform 0.24s cubic-bezier(.22, 1, .36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        cursor: default;
+    }
+    .stat:hover {
+        transform: translateY(-6px) scale(1.015);
+        box-shadow: 0 16px 32px rgba(59, 39, 24, 0.13);
+        border-color: var(--yellow);
+    }
     .stat-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
     .stat-accent.yellow { background: var(--yellow); }
     .stat-accent.green { background: #16a34a; }
@@ -105,6 +130,7 @@
     .badge-status.rejected, .badge-status.cancelled { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
     @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } .stat-row { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .date-widget { display: none; } }
 </style>
 @endpush
 
@@ -120,21 +146,29 @@
         </div>
         <nav class="s-nav">
             <div class="s-label">Menu Pelanggan</div>
-            <a href="{{ route('pelanggan.dashboard') }}" class="s-link active">Katalog & Beranda</a>
-            <a href="{{ route('pelanggan.orderForm') }}" class="s-link">Pesan Tahu Daring</a>
+            <a href="{{ route('pelanggan.dashboard') }}" class="s-link active">Dashboard</a>
+            <a href="{{ route('pelanggan.orderForm') }}" class="s-link">Pesan Tahu</a>
             <a href="{{ route('pelanggan.orders') }}" class="s-link">Pesanan & Pengiriman</a>
-            <div class="s-label">Akun</div>
-            <a href="{{ route('profile.edit') }}" class="s-link">Edit Profil</a>
         </nav>
     </aside>
 
     <main class="main">
         <header class="topbar">
             <div class="tb-left">
-                <h2>Portal Pelanggan — Pabrik Tahu ADR</h2>
+                <div class="tb-accent"></div>
+                <div class="tb-title-group">
+                    <div class="tb-eyebrow">Ringkasan Pelanggan</div>
+                    <h2>Dashboard Pelanggan</h2>
+                </div>
             </div>
             <div class="tb-right">
-                <a href="{{ route('pelanggan.orderForm') }}" class="btn-order-header">+ Pesan Tahu Daring</a>
+                <div class="date-widget">
+                    <div class="date-cal">{{ \Carbon\Carbon::now()->format('d') }}</div>
+                    <div class="date-text">
+                        <div class="date-day">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd') }}</div>
+                        <div class="date-full">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('MMMM YYYY') }}</div>
+                    </div>
+                </div>
                 @include('partials.profile_dropdown')
             </div>
         </header>
@@ -145,23 +179,22 @@
                     <h1>Halo, <span>{{ Auth::user()->name }}</span>!</h1>
                     <p>Pesan tahu segar Pabrik Tahu ADR secara daring, bayar lewat Transfer Bank (Payment Gateway Sandbox), pantau status pengiriman, dan unduh invoice PDF resmi.</p>
                 </div>
-                <div>
-                    <a href="{{ route('pelanggan.orderForm') }}" class="btn-order-header" style="font-size: 13.5px; padding: 10px 18px;">
-                        Mulai Pesan Tahu
-                    </a>
-                </div>
             </div>
 
             <div class="stat-row">
-                <div class="stat">
-                    <div class="stat-accent yellow"></div>
-                    <div class="stat-label">Pesanan Aktif</div>
-                    <div class="stat-val">{{ $activeOrdersCount }} <span class="unit">pesanan</span></div>
+                <div class="stat-item">
+                    <div class="stat">
+                        <div class="stat-accent yellow"></div>
+                        <div class="stat-label">Pesanan Aktif</div>
+                        <div class="stat-val">{{ $activeOrdersCount }} <span class="unit">pesanan</span></div>
+                    </div>
                 </div>
-                <div class="stat">
-                    <div class="stat-accent green"></div>
-                    <div class="stat-label">Pesanan Selesai</div>
-                    <div class="stat-val">{{ $completedOrdersCount }} <span class="unit">transaksi</span></div>
+                <div class="stat-item">
+                    <div class="stat">
+                        <div class="stat-accent green"></div>
+                        <div class="stat-label">Pesanan Selesai</div>
+                        <div class="stat-val">{{ $completedOrdersCount }} <span class="unit">transaksi</span></div>
+                    </div>
                 </div>
             </div>
 

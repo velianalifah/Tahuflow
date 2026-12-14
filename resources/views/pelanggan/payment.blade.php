@@ -59,11 +59,9 @@
         </div>
         <nav class="s-nav">
             <div class="s-label">Menu Pelanggan</div>
-            <a href="{{ route('pelanggan.dashboard') }}" class="s-link">Katalog & Beranda</a>
-            <a href="{{ route('pelanggan.orderForm') }}" class="s-link">Pesan Tahu Daring</a>
+            <a href="{{ route('pelanggan.dashboard') }}" class="s-link">Dashboard</a>
+            <a href="{{ route('pelanggan.orderForm') }}" class="s-link">Pesan Tahu</a>
             <a href="{{ route('pelanggan.orders') }}" class="s-link active">Pesanan & Pengiriman</a>
-            <div class="s-label">Akun</div>
-            <a href="{{ route('profile.edit') }}" class="s-link">Edit Profil</a>
         </nav>
     </aside>
 

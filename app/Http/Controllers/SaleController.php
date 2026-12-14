@@ -17,11 +17,14 @@ class SaleController extends Controller
      */
     public function index(Request $request)
     {
+        Sale::syncAutomaticStatuses();
+
         $shippingStatus = $request->query('shipping_status');
         $paymentStatus = $request->query('payment_status');
         $search = $request->query('search');
 
         $query = Sale::with(['customer', 'items.product', 'user'])
+            ->where('shipping_status', '!=', 'cancelled')
             ->orderBy('date', 'desc')
             ->orderBy('id', 'desc');
 
@@ -45,8 +48,8 @@ class SaleController extends Controller
 
         $sales = $query->paginate(15)->withQueryString();
 
-        $totalSalesCount = Sale::count();
-        $paidCount = Sale::where('payment_status', 'paid')->count();
+        $totalSalesCount = Sale::where('shipping_status', '!=', 'cancelled')->count();
+        $paidCount = Sale::where('shipping_status', '!=', 'cancelled')->where('payment_status', 'paid')->count();
         $waitingConfirmCount = Sale::where('shipping_status', 'waiting')->count();
         $shippingCount = Sale::whereIn('shipping_status', ['confirmed', 'packing', 'shipping'])->count();
 
@@ -103,24 +106,54 @@ class SaleController extends Controller
                 }
             }
 
-            $mappedStatus = match ($newShipping) {
-                'waiting'              => 'pending',
+            // Saat Admin klik "Dikonfirmasi", otomatis langsung berstatus "Sedang Dikemas" (est. 2 jam)
+            $effectiveShipping = $newShipping === 'confirmed' ? 'packing' : $newShipping;
+            $now = Carbon::now();
+
+            $mappedStatus = match ($effectiveShipping) {
+                'waiting'               => 'pending',
                 'confirmed', 'packing', 'shipping' => 'processing',
-                'delivered'            => 'completed',
+                'delivered'             => 'completed',
                 'rejected', 'cancelled' => 'cancelled',
-                default                => $lockedSale->status,
+                default                 => $lockedSale->status,
             };
 
-            $lockedSale->update([
-                'shipping_status'  => $newShipping,
+            $updateData = [
+                'shipping_status'  => $effectiveShipping,
                 'status'           => $mappedStatus,
-                'rejection_reason' => $newShipping === 'rejected'
+                'rejection_reason' => $effectiveShipping === 'rejected'
                     ? ($validated['rejection_reason'] ?: 'Pesanan ditolak oleh Admin')
                     : $lockedSale->rejection_reason,
-            ]);
+            ];
+
+            if ($effectiveShipping === 'packing') {
+                $confirmedAt = ($newShipping === 'confirmed' || !$lockedSale->confirmed_at)
+                    ? $now
+                    : $lockedSale->confirmed_at;
+                $updateData['confirmed_at'] = $confirmedAt;
+                $updateData['packing_estimated_at'] = $lockedSale->packingEstimateFrom($confirmedAt);
+                $updateData['shipped_at'] = null;
+                $updateData['delivery_estimated_at'] = null;
+            } elseif ($effectiveShipping === 'shipping') {
+                $shippedAt = $now;
+                $updateData['shipped_at'] = $shippedAt;
+                $updateData['delivery_estimated_at'] = $shippedAt->copy()->addHours($lockedSale->deliveryDurationHours());
+            } elseif (in_array($effectiveShipping, ['waiting', 'rejected', 'cancelled'], true)) {
+                $updateData['confirmed_at'] = null;
+                $updateData['packing_estimated_at'] = null;
+                $updateData['shipped_at'] = null;
+                $updateData['delivery_estimated_at'] = null;
+            }
+
+            $lockedSale->update($updateData);
         });
 
-        return back()->with('success', "Status pesanan {$sale->invoice_no} diperbarui menjadi: {$sale->fresh()->shipping_label}.");
+        $freshSale = $sale->fresh();
+        $message = $newShipping === 'confirmed'
+            ? "Pesanan {$sale->invoice_no} dikonfirmasi & otomatis berstatus Sedang Dikemas ({$freshSale->tracking_estimate})."
+            : "Status pesanan {$sale->invoice_no} diperbarui menjadi: {$freshSale->shipping_label}.";
+
+        return back()->with('success', $message);
     }
 
     /**

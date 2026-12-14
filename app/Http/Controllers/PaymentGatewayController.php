@@ -12,10 +12,6 @@ class PaymentGatewayController extends Controller
         protected PaymentGatewayService $gateway
     ) {}
 
-    /**
-     * Webhook/Callback endpoint for Sandbox Bank Transfer Payment Gateway.
-     * Validates HMAC signature before updating payment and order status.
-     */
     public function webhook(Request $request): JsonResponse
     {
         $payload = $request->validate([

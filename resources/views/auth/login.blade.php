@@ -413,6 +413,18 @@
                 </div>
 
                 <button type="submit" class="btn-submit">Masuk</button>
+
+                @php
+                    $waNumber = preg_replace('/\D+/', '', (string) config('tahuflow.factory_whatsapp', '6281916415213'));
+                    $waText = rawurlencode('Halo Pabrik Tahu ADR, saya lupa kata sandi akun TahuFlow saya. Mohon bantuan untuk reset kata sandi.');
+                @endphp
+                <div style="text-align: center; margin-top: 14px; font-size: 12.5px; color: #78675a;">
+                    Lupa kata sandi?
+                    <a href="https://wa.me/{{ $waNumber }}?text={{ $waText }}" target="_blank" rel="noopener"
+                       style="color: #7c4d2b; font-weight: 700; text-decoration: none; border-bottom: 1px solid #ebd282; padding-bottom: 1px;">
+                        Klik di sini
+                    </a>
+                </div>
             </form>
 
             <div class="form-foot">&copy; {{ date('Y') }} TahuFlow. All rights reserved.</div>

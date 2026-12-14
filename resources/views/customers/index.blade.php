@@ -56,18 +56,29 @@
     /* MAIN */
     .main { margin-left: var(--sw); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
     .topbar {
-        background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px;
+        background: var(--white); border-bottom: 1px solid var(--border); padding: 10px 24px; min-height: 64px;
         display: flex; align-items: center; justify-content: space-between; gap: 12px;
         position: sticky; top: 0; z-index: 40; animation: slideInDown 0.4s cubic-bezier(.22,1,.36,1) both;
     }
-    .tb-left h2 { font-size: 15px; font-weight: 700; color: var(--text); }
-    .tb-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tb-left { min-width: 0; flex-shrink: 1; display: flex; align-items: center; gap: 12px; }
+    .tb-accent { width: 4px; height: 32px; border-radius: 4px; background: linear-gradient(180deg, #ebd282 0%, #8d6342 100%); flex-shrink: 0; }
+    .tb-title-group { min-width: 0; }
+    .tb-eyebrow { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9e7b24; margin-bottom: 1px; }
+    .tb-left h2 { font-size: 16.5px; font-weight: 800; color: #3b2718; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .date-widget { display: flex; align-items: center; gap: 9px; padding-right: 14px; border-right: 1px solid var(--border); white-space: nowrap; }
+    .date-cal { width: 32px; height: 32px; border-radius: 7px; background: #3b2718; color: #ebd282; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; letter-spacing: -0.5px; flex-shrink: 0; }
+    .date-text { line-height: 1.2; }
+    .date-day { font-size: 11px; font-weight: 700; color: #9e7b24; text-transform: uppercase; letter-spacing: 0.04em; }
+    .date-full { font-size: 12.5px; font-weight: 600; color: #3b2718; }
     .btn-primary {
-        display: inline-flex; align-items: center; gap: 4px; background: var(--yellow); color: #3b2718;
-        font-size: 12.5px; font-weight: 700; padding: 7px 13px; border-radius: 7px; border: none;
+        display: inline-flex; align-items: center; gap: 5px; background: var(--yellow); color: #3b2718;
+        font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 8px; border: none;
         cursor: pointer; text-decoration: none; white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(59, 39, 24, 0.08);
+        transition: background .15s, transform .12s, box-shadow .15s;
     }
-    .btn-primary:hover { background: #d4b65e; color: #3b2718; }
+    .btn-primary:hover { background: #d4b65e; color: #3b2718; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59, 39, 24, 0.14); }
 
     /* PROFILE DROPDOWN */
     .profile-wrap { position: relative; flex-shrink: 0; }
@@ -98,9 +109,11 @@
     .stat-val { font-size: 24px; font-weight: 800; color: var(--text); }
     .stat-val .unit { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 3px; }
 
-    .card { background: var(--white); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; animation: fadeUp 0.6s ease both; }
-    .card-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
-    .card-head h3 { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; animation: fadeUp 0.6s ease both; box-shadow: 0 2px 8px rgba(59, 39, 24, 0.03); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid var(--border); background: #fdfaf5; flex-wrap: wrap; gap: 12px; }
+    .card-title-wrap { display: flex; align-items: center; gap: 11px; }
+    .card-bar-icon { width: 4px; height: 26px; border-radius: 4px; background: linear-gradient(180deg, #ebd282 0%, #7c4d2b 100%); flex-shrink: 0; }
+    .card-head h3 { font-size: 15px; font-weight: 800; color: #3b2718; letter-spacing: -0.2px; }
     .card-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .tbl-wrap { overflow-x: auto; }
@@ -132,6 +145,7 @@
     .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(235,210,130,0.14); }
 
     @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } .stat-row { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .date-widget { display: none; } }
 </style>
 @endpush
 
@@ -142,10 +156,20 @@
     <main class="main">
         <header class="topbar">
             <div class="tb-left">
-                <h2>Riwayat & Kelola Akun Pelanggan</h2>
+                <div class="tb-accent"></div>
+                <div class="tb-title-group">
+                    <div class="tb-eyebrow">Manajemen Pelanggan</div>
+                    <h2>Riwayat & Kelola Akun Pelanggan</h2>
+                </div>
             </div>
             <div class="tb-right">
-                <button type="button" class="btn-primary" onclick="openModal('customerModal')">+ Buat Akun Pelanggan</button>
+                <div class="date-widget">
+                    <div class="date-cal">{{ \Carbon\Carbon::now()->format('d') }}</div>
+                    <div class="date-text">
+                        <div class="date-day">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd') }}</div>
+                        <div class="date-full">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('MMMM YYYY') }}</div>
+                    </div>
+                </div>
                 @include('partials.profile_dropdown')
             </div>
         </header>
@@ -178,10 +202,14 @@
 
             <div class="card">
                 <div class="card-head">
-                    <div>
-                        <h3>Daftar Akun Pelanggan & Riwayat Pesanan</h3>
-                        <p>Kelola akses login pelanggan, perbarui profil atau kata sandi, dan pantau riwayat transaksi tiap akun.</p>
+                    <div class="card-title-wrap">
+                        <div class="card-bar-icon"></div>
+                        <div>
+                            <h3>Daftar Akun Pelanggan & Riwayat Pesanan</h3>
+                            <p>Kelola akses login pelanggan, perbarui profil atau kata sandi, dan pantau riwayat transaksi tiap akun.</p>
+                        </div>
                     </div>
+                    <button type="button" class="btn-primary" onclick="openModal('customerModal')">+ Buat Akun Pelanggan</button>
                 </div>
                 <div class="tbl-wrap">
                     <table class="tbl">
@@ -277,11 +305,11 @@
             @csrf
             <div class="f-group">
                 <label>Nama Lengkap Pelanggan / Usaha</label>
-                <input type="text" name="name" class="f-input" placeholder="Contoh: Toko Tahu Pak Rudi / MBG" required>
+                <input type="text" name="name" class="f-input" placeholder="Masukkan nama Usaha Pelanggan" required>
             </div>
             <div class="f-group">
                 <label>Alamat Email (Digunakan untuk Login)</label>
-                <input type="email" name="email" class="f-input" placeholder="contoh: pakrudi@email.com" required>
+                <input type="email" name="email" class="f-input" placeholder="Masukkan alamat email" required>
             </div>
             <div class="f-group">
                 <label>Kata Sandi Awal (Min. 6 Karakter)</label>
@@ -292,11 +320,11 @@
             </div>
             <div class="f-group">
                 <label>Nomor Telepon / WhatsApp (Opsional)</label>
-                <input type="text" name="phone" class="f-input" placeholder="Contoh: 081234567890">
+                <input type="text" name="phone" class="f-input" placeholder="Masukkan No Telp Pelanggan">
             </div>
             <div class="f-group">
                 <label>Alamat Pengiriman (Opsional)</label>
-                <textarea name="address" class="f-input" rows="2" placeholder="Contoh: Jl. Merdeka No. 10, Pasar Baru"></textarea>
+                <textarea name="address" class="f-input" rows="2" placeholder="Masukkan alamat usaha pelanggan"></textarea>
             </div>
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
                 <button type="button" class="btn-sm" onclick="closeModal('customerModal')">Batal</button>

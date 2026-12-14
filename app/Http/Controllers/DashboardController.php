@@ -16,6 +16,8 @@ class DashboardController extends Controller
             return redirect()->route('pelanggan.dashboard');
         }
 
+        Sale::syncAutomaticStatuses();
+
         $today = Carbon::today();
 
         // 1. KPI Stats

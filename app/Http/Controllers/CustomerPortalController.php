@@ -25,6 +25,8 @@ class CustomerPortalController extends Controller
      */
     public function dashboard()
     {
+        Sale::syncAutomaticStatuses();
+
         $user = Auth::user();
         $products = Product::where('is_active', true)->orderBy('id', 'asc')->get();
 
@@ -59,8 +61,24 @@ class CustomerPortalController extends Controller
         $products = Product::where('is_active', true)->where('stock', '>', 0)->orderBy('id', 'asc')->get();
         $user = Auth::user();
         $banks = PaymentGatewayService::SUPPORTED_BANKS;
+        $factoryName = config('tahuflow.factory_name', 'Pabrik Tahu ADR');
+        $factoryLat = (float) config('tahuflow.factory_lat', -6.9310779644242);
+        $factoryLng = (float) config('tahuflow.factory_lng', 107.49279861866759);
+        $isOrderOpen = Sale::isOrderOpen();
+        $openHour = str_pad((string) config('tahuflow.order_open_hour', 7), 2, '0', STR_PAD_LEFT);
+        $closeHour = str_pad((string) config('tahuflow.order_close_hour', 15), 2, '0', STR_PAD_LEFT);
+        $orderHoursLabel = "{$openHour}:00 – {$closeHour}:00 WIB";
 
-        return view('pelanggan.order_form', compact('products', 'user', 'banks'));
+        return view('pelanggan.order_form', compact(
+            'products',
+            'user',
+            'banks',
+            'factoryName',
+            'factoryLat',
+            'factoryLng',
+            'isOrderOpen',
+            'orderHoursLabel'
+        ));
     }
 
     /**
@@ -68,14 +86,37 @@ class CustomerPortalController extends Controller
      */
     public function placeOrder(Request $request)
     {
+        if (!Sale::isOrderOpen()) {
+            $openHour = str_pad((string) config('tahuflow.order_open_hour', 7), 2, '0', STR_PAD_LEFT);
+            $closeHour = str_pad((string) config('tahuflow.order_close_hour', 15), 2, '0', STR_PAD_LEFT);
+
+            return back()->withErrors([
+                "Mohon maaf, open order daring hanya dibuka pukul {$openHour}:00 – {$closeHour}:00 WIB. Silakan pesan kembali besok mulai pukul {$openHour}:00 WIB.",
+            ])->withInput();
+        }
+
         $validated = $request->validate([
             'items'              => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.qty'        => 'required|numeric|min:1',
             'bank_code'          => 'required|in:BCA,BNI,BRI,MANDIRI',
             'delivery_address'   => 'required|string|max:500',
+            'latitude'           => 'required|numeric|between:-90,90',
+            'longitude'          => 'required|numeric|between:-180,180',
             'notes'              => 'nullable|string|max:255',
+        ], [
+            'latitude.required'  => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
+            'longitude.required' => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
         ]);
+
+        $factoryLat = (float) config('tahuflow.factory_lat', -6.9310779644242);
+        $factoryLng = (float) config('tahuflow.factory_lng', 107.49279861866759);
+        $distanceKm = Sale::calculateDistanceKm(
+            $factoryLat,
+            $factoryLng,
+            (float) $validated['latitude'],
+            (float) $validated['longitude']
+        );
 
         $user = Auth::user();
 
@@ -99,7 +140,7 @@ class CustomerPortalController extends Controller
         }
 
         try {
-            $sale = DB::transaction(function () use ($groupedItems, $validated, $user, $customer) {
+            $sale = DB::transaction(function () use ($groupedItems, $validated, $user, $customer, $distanceKm) {
                 $date = Carbon::today();
                 $dateStr = $date->format('Ymd');
                 $countToday = Sale::whereDate('date', $date)->count() + 1;
@@ -140,6 +181,9 @@ class CustomerPortalController extends Controller
                     'payment_status'   => 'unpaid',
                     'shipping_status'  => 'waiting',
                     'delivery_address' => $validated['delivery_address'],
+                    'latitude'         => (float) $validated['latitude'],
+                    'longitude'        => (float) $validated['longitude'],
+                    'distance_km'      => $distanceKm,
                     'notes'            => $validated['notes'] ?? 'Pesanan Daring Pelanggan',
                 ]);
 
@@ -238,6 +282,8 @@ class CustomerPortalController extends Controller
      */
     public function myOrders()
     {
+        Sale::syncAutomaticStatuses();
+
         $user = Auth::user();
         $orders = Sale::with(['items.product'])
             ->where('user_id', $user->id)

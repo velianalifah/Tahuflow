@@ -15,7 +15,133 @@ class Sale extends Model
     {
         return [
             'paid_at' => 'datetime',
+            'confirmed_at' => 'datetime',
+            'packing_estimated_at' => 'datetime',
+            'shipped_at' => 'datetime',
+            'delivery_estimated_at' => 'datetime',
+            'distance_km' => 'float',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
+    }
+
+    /**
+     * Hitung jarak garis lurus (km) menggunakan rumus Haversine.
+     */
+    public static function calculateDistanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earthRadius = 6371;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+
+        $a = sin($dLat / 2) * sin($dLat / 2)
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2))
+            * sin($dLng / 2) * sin($dLng / 2);
+
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        return round($earthRadius * $c, 2);
+    }
+
+    /**
+     * Estimasi durasi pengiriman (jam) berdasarkan radius jarak dari pabrik:
+     * - Radius <= 5 km  -> 2 jam
+     * - Radius > 5 km   -> 4 jam (sekitar 10 km)
+     */
+    public function deliveryDurationHours(): int
+    {
+        $distance = (float) ($this->distance_km ?? 5);
+        return $distance <= 5 ? 2 : 4;
+    }
+
+    /**
+     * Otomatis memindahkan pesanan dari "Sedang Dikemas" ke "Dalam Pengiriman"
+     * apabila estimasi waktu kemas 2 jam sudah terlewati.
+     */
+    public static function syncAutomaticStatuses(): void
+    {
+        $now = now();
+
+        $dueOrders = static::where('shipping_status', 'packing')
+            ->whereNotNull('packing_estimated_at')
+            ->where('packing_estimated_at', '<=', $now)
+            ->get();
+
+        foreach ($dueOrders as $order) {
+            $shippedAt = $order->packing_estimated_at->copy();
+            $etaHours = $order->deliveryDurationHours();
+
+            $order->update([
+                'shipping_status' => 'shipping',
+                'status' => 'processing',
+                'shipped_at' => $shippedAt,
+                'delivery_estimated_at' => $shippedAt->copy()->addHours($etaHours),
+            ]);
+        }
+    }
+
+    /**
+     * Cek apakah saat ini berada dalam jam operasional open order daring (07:00 - 15:00 WIB).
+     */
+    public static function isOrderOpen(): bool
+    {
+        $nowWib = now()->timezone('Asia/Jakarta');
+        $open = (int) config('tahuflow.order_open_hour', 7);
+        $close = (int) config('tahuflow.order_close_hour', 15);
+
+        $hour = (int) $nowWib->format('G');
+        $minute = (int) $nowWib->format('i');
+
+        if ($hour < $open) {
+            return false;
+        }
+        if ($hour > $close || ($hour === $close && $minute > 0)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Hitung waktu selesai dikemas / mulai pengiriman otomatis:
+     * - Radius <= 5 km : +2 jam di hari yang sama
+     * - Radius > 5 km  : dijadwalkan besok mulai pukul 07:00 WIB (est. kirim 4 jam)
+     */
+    public function packingEstimateFrom(\Illuminate\Support\Carbon $confirmedAt): \Illuminate\Support\Carbon
+    {
+        $distance = (float) ($this->distance_km ?? 5);
+        if ($distance <= 5) {
+            return $confirmedAt->copy()->addHours(2);
+        }
+
+        $openHour = (int) config('tahuflow.order_open_hour', 7);
+        return $confirmedAt->copy()
+            ->timezone('Asia/Jakarta')
+            ->addDay()
+            ->setTime($openHour, 0, 0)
+            ->utc();
+    }
+
+    /**
+     * Teks ringkas estimasi pengemasan / pengiriman untuk ditampilkan di Admin & Pelanggan.
+     */
+    public function getTrackingEstimateAttribute(): ?string
+    {
+        if ($this->shipping_status === 'packing' && $this->packing_estimated_at) {
+            $etaWib = $this->packing_estimated_at->timezone('Asia/Jakarta');
+            if ((float) ($this->distance_km ?? 5) > 5) {
+                return "Dikirim besok est " . $etaWib->format('H.i');
+            }
+            return "Dikirim hari ini est " . $etaWib->format('H.i');
+        }
+
+        if ($this->shipping_status === 'shipping' && $this->delivery_estimated_at) {
+            $distance = number_format((float) ($this->distance_km ?? 5), 1, ',', '.');
+            $eta = $this->delivery_estimated_at->timezone('Asia/Jakarta')->format('H.i');
+            return "Tiba est {$eta} ({$distance} km)";
+        }
+
+        return null;
     }
 
     public function customer()

@@ -60,6 +60,85 @@
     .btn-action-sm.cancel:hover { background: #fef2f2; }
 
     .pagination-wrap { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+
+    /* GOJEK-STYLE DELIVERY TRACKER */
+    .track-row td { background: #fcfaf6 !important; padding: 14px 20px 18px !important; border-bottom: 1px solid #e8dfd3 !important; }
+    .tracker-wrap { max-width: 680px; margin: 0 auto; }
+    .tracker-steps { position: relative; display: flex; justify-content: space-between; align-items: flex-start; padding-top: 26px; }
+    .tracker-line-bg {
+        position: absolute; top: 38px; left: 32px; right: 32px; height: 4px;
+        background: #e8dfd3; border-radius: 4px; overflow: hidden;
+    }
+    .tracker-line-fill {
+        height: 100%; border-radius: 4px;
+        transition: width .5s cubic-bezier(.22,1,.36,1);
+    }
+    .tracker-line-fill.active {
+        background: repeating-linear-gradient(90deg, #ebd282 0 12px, #3b2718 12px 20px);
+        background-size: 20px 100%;
+        animation: trackFlow 0.8s linear infinite;
+    }
+    .tracker-line-fill.shipping {
+        background: repeating-linear-gradient(90deg, #2563eb 0 12px, #93c5fd 12px 20px);
+        background-size: 20px 100%;
+        animation: trackFlow 0.65s linear infinite;
+    }
+    .tracker-line-fill.done { background: #16a34a; }
+
+    @keyframes trackFlow {
+        from { background-position: 0 0; }
+        to   { background-position: 20px 0; }
+    }
+    @keyframes stagePulse {
+        0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
+        70%  { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+    @keyframes stagePulseWarm {
+        0%   { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+        70%  { box-shadow: 0 0 0 10px rgba(217, 119, 6, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+    @keyframes motorRide {
+        0%   { left: 66%; transform: translate(-50%, 0); }
+        25%  { transform: translate(-50%, -2.5px); }
+        50%  { left: 78%; transform: translate(-50%, 0); }
+        75%  { transform: translate(-50%, -2px); }
+        100% { left: 66%; transform: translate(-50%, 0); }
+    }
+    @keyframes motorBob {
+        0%, 100% { transform: translate(-50%, 0); }
+        50%      { transform: translate(-50%, -3px); }
+    }
+
+    .courier-rider {
+        position: absolute; top: 0; z-index: 5;
+        display: inline-flex; align-items: center; gap: 4px;
+        background: #2563eb; color: #fff; font-size: 10px; font-weight: 700;
+        padding: 3px 8px; border-radius: 999px;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        white-space: nowrap;
+        animation: motorRide 3.2s ease-in-out infinite;
+    }
+    .courier-rider.packing {
+        left: 34%; background: #3b2718; color: #ebd282;
+        box-shadow: 0 4px 10px rgba(59, 39, 24, 0.25);
+        animation: motorBob 1.2s ease-in-out infinite;
+    }
+
+    .t-step { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 76px; text-align: center; }
+    .t-dot {
+        width: 26px; height: 26px; border-radius: 50%;
+        background: #fff; border: 2.5px solid #d6c7b2; color: #9ca3af;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 800; transition: all .25s;
+    }
+    .t-step.done .t-dot { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .t-step.active.warm .t-dot { background: #ebd282; border-color: #d97706; color: #3b2718; animation: stagePulseWarm 1.6s infinite; }
+    .t-step.active.blue .t-dot { background: #2563eb; border-color: #2563eb; color: #fff; animation: stagePulse 1.5s infinite; }
+    .t-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 6px; white-space: nowrap; }
+    .t-step.done .t-label, .t-step.active .t-label { color: var(--text); font-weight: 700; }
+
     @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } }
 </style>
 @endpush
@@ -76,11 +155,9 @@
         </div>
         <nav class="s-nav">
             <div class="s-label">Menu Pelanggan</div>
-            <a href="{{ route('pelanggan.dashboard') }}" class="s-link">Katalog & Beranda</a>
-            <a href="{{ route('pelanggan.orderForm') }}" class="s-link">Pesan Tahu Daring</a>
+            <a href="{{ route('pelanggan.dashboard') }}" class="s-link">Dashboard</a>
+            <a href="{{ route('pelanggan.orderForm') }}" class="s-link">Pesan Tahu</a>
             <a href="{{ route('pelanggan.orders') }}" class="s-link active">Pesanan & Pengiriman</a>
-            <div class="s-label">Akun</div>
-            <a href="{{ route('profile.edit') }}" class="s-link">Edit Profil</a>
         </nav>
     </aside>
 
@@ -136,6 +213,11 @@
                                     <span class="badge-status {{ $order->shipping_status ?: 'waiting' }}">
                                         {{ $order->shipping_label }}
                                     </span>
+                                    @if($order->tracking_estimate)
+                                        <div style="font-size: 11px; color: var(--muted); white-space: normal; max-width: 210px; margin-top: 3px;">
+                                            {{ $order->tracking_estimate }}
+                                        </div>
+                                    @endif
                                     @if($order->rejection_reason && $order->shipping_status === 'rejected')
                                         <div style="font-size: 11px; color: #b91c1c; white-space: normal; max-width: 180px;">
                                             {{ $order->rejection_reason }}
@@ -154,10 +236,63 @@
                                         </form>
                                     @endif
 
-                                    <a href="{{ route('pelanggan.invoicePdf', $order->id) }}" class="btn-action-sm">PDF</a>
-                                    <a href="{{ route('pelanggan.invoice', $order->id) }}" target="_blank" class="btn-action-sm">Lihat</a>
+                                    <a href="{{ route('pelanggan.invoice', $order->id) }}" target="_blank" class="btn-action-sm">Invoice</a>
                                 </td>
                             </tr>
+                            @if(!in_array($order->shipping_status, ['cancelled', 'rejected'], true))
+                                @php
+                                    $st = $order->shipping_status ?: 'waiting';
+                                    $stepIndex = match ($st) {
+                                        'waiting' => 1,
+                                        'confirmed', 'packing' => 2,
+                                        'shipping' => 3,
+                                        'delivered' => 4,
+                                        default => 1,
+                                    };
+                                    $fillPct = match ($stepIndex) {
+                                        1 => 0,
+                                        2 => 33,
+                                        3 => 68,
+                                        4 => 100,
+                                        default => 0,
+                                    };
+                                    $fillClass = $stepIndex === 4 ? 'done' : ($stepIndex === 3 ? 'shipping' : 'active');
+                                @endphp
+                                <tr class="track-row">
+                                    <td colspan="7">
+                                        <div class="tracker-wrap">
+                                            <div class="tracker-steps">
+                                                <div class="tracker-line-bg">
+                                                    <div class="tracker-line-fill {{ $fillClass }}" style="width: {{ $fillPct }}%;"></div>
+                                                </div>
+
+                                                @if($stepIndex === 2)
+                                                    <div class="courier-rider packing">📦 Sedang Dikemas</div>
+                                                @elseif($stepIndex === 3)
+                                                    <div class="courier-rider">🛵 Menuju Lokasi</div>
+                                                @endif
+
+                                                <div class="t-step {{ $stepIndex > 1 ? 'done' : 'active warm' }}">
+                                                    <div class="t-dot">{{ $stepIndex > 1 ? '✓' : '1' }}</div>
+                                                    <div class="t-label">Menunggu</div>
+                                                </div>
+                                                <div class="t-step {{ $stepIndex > 2 ? 'done' : ($stepIndex === 2 ? 'active warm' : '') }}">
+                                                    <div class="t-dot">{{ $stepIndex > 2 ? '✓' : '2' }}</div>
+                                                    <div class="t-label">Dikemas</div>
+                                                </div>
+                                                <div class="t-step {{ $stepIndex > 3 ? 'done' : ($stepIndex === 3 ? 'active blue' : '') }}">
+                                                    <div class="t-dot">{{ $stepIndex > 3 ? '✓' : '3' }}</div>
+                                                    <div class="t-label">Dikirim</div>
+                                                </div>
+                                                <div class="t-step {{ $stepIndex === 4 ? 'done' : '' }}">
+                                                    <div class="t-dot">{{ $stepIndex === 4 ? '✓' : '4' }}</div>
+                                                    <div class="t-label">Sampai</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endif
                             @empty
                             <tr>
                                 <td colspan="7" style="text-align: center; padding: 40px; color: var(--muted);">
