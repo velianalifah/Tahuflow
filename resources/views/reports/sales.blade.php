@@ -3,6 +3,7 @@
 @section('title', 'Laporan Penjualan — TahuFlow')
 
 @push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>
     :root {
         --sw: 256px;
@@ -221,6 +222,10 @@
     }
     .btn-filter:hover { background: #d4b65e; color: #3b2718; }
     .filter-count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+    .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange {
+        background: #3b2718 !important; border-color: #3b2718 !important; color: #ebd282 !important;
+    }
+    .flatpickr-day.today { border-color: #ebd282 !important; }
 
     /* Stat cards — hanya 2 (omzet & jumlah transaksi) */
     .stat-row {
@@ -403,14 +408,13 @@
                 <form class="filter-form" method="GET" action="{{ route('reports.sales') }}">
                     <div class="f-group">
                         <label for="start_date">Dari</label>
-                        <input type="date" id="start_date" name="start_date" class="f-input" value="{{ $startDate }}" min="{{ $minDate }}" max="{{ $maxDate }}">
+                        <input type="text" id="start_date" name="start_date" class="f-input" value="{{ $startDate }}" readonly>
                     </div>
                     <div class="f-group">
                         <label for="end_date">Sampai</label>
-                        <input type="date" id="end_date" name="end_date" class="f-input" value="{{ $endDate }}" min="{{ $minDate }}" max="{{ $maxDate }}">
+                        <input type="text" id="end_date" name="end_date" class="f-input" value="{{ $endDate }}" readonly>
                     </div>
                     <button type="submit" class="btn-filter">Terapkan</button>
-                    <span style="font-size: 11.5px; color: var(--muted);">Rentang maks. 1 tahun ({{ \Carbon\Carbon::parse($minDate)->format('d/m/Y') }} – {{ \Carbon\Carbon::parse($maxDate)->format('d/m/Y') }})</span>
                 </form>
                 <div class="filter-count"><strong>{{ $totalTransactions }}</strong> transaksi ditemukan</div>
             </div>
@@ -445,7 +449,7 @@
                     </div>
                     <a href="{{ route('reports.sales.export', ['start_date' => $startDate, 'end_date' => $endDate]) }}"
                        class="btn-export">
-                        ⬇ Export PDF
+                        Export PDF
                     </a>
                 </div>
                 <div class="tbl-wrap">
@@ -456,7 +460,6 @@
                                 <th>Tanggal</th>
                                 <th>Pelanggan</th>
                                 <th>Total (Rp)</th>
-                                <th>Pembayaran</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -473,12 +476,6 @@
                                 <td><strong>{{ $sale->customer ? $sale->customer->name : 'Pelanggan' }}</strong></td>
                                 <td><span class="amount">Rp {{ number_format($sale->total, 0, ',', '.') }}</span></td>
                                 <td>
-                                    <span class="status-txt {{ $sale->payment_status === 'paid' ? 'paid' : 'packing' }}">
-                                        <span class="status-dot"></span>
-                                        {{ $sale->payment_label }}
-                                    </span>
-                                </td>
-                                <td>
                                     <span class="status-txt {{ $shipCls }}">
                                         <span class="status-dot"></span>
                                         {{ $sale->shipping_label }}
@@ -487,7 +484,7 @@
                             </tr>
                             @empty
                             <tr class="empty-row">
-                                <td colspan="6">Tidak ada transaksi dalam rentang tanggal ini.</td>
+                                <td colspan="5">Tidak ada transaksi dalam rentang tanggal ini.</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -504,12 +501,24 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const wrap = document.getElementById('profileWrap');
     const btn  = document.getElementById('profileBtn');
     btn.addEventListener('click', e => { e.stopPropagation(); wrap.classList.toggle('open'); });
     document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
+
+    const commonOpts = {
+        dateFormat: 'Y-m-d',
+        altInput: true,
+        altFormat: 'd/m/Y',
+        minDate: '{{ $minDate }}',
+        maxDate: '{{ $maxDate }}',
+        allowInput: false,
+    };
+    flatpickr('#start_date', commonOpts);
+    flatpickr('#end_date', commonOpts);
 });
 </script>
 @endpush

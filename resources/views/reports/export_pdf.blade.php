@@ -6,7 +6,7 @@
     <title>Laporan Penjualan TahuFlow</title>
     <style>
         @page {
-            margin: 2cm;
+            margin: 1cm;
             size: A4 portrait;
         }
 
@@ -231,7 +231,7 @@
                 <th style="width:80px;">Tanggal</th>
                 <th>Nama Pelanggan</th>
                 <th style="width:120px;" class="r">Total Penjualan</th>
-                <th style="width:70px;" class="c">Status</th>
+                <th style="width:95px;" class="c">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -244,9 +244,11 @@
                 <td class="r text-bold">Rp {{ number_format($sale->total, 0, ',', '.') }}</td>
                 <td class="c">
                     @php
-                        $shipClass = $sale->shipping_status === 'delivered' ? 'badge-paid' : 'badge-partial';
+                        $shipColor = $sale->shipping_status === 'delivered'
+                            ? '#15803d'
+                            : ($sale->shipping_status === 'shipping' ? '#1d4ed8' : '#b45309');
                     @endphp
-                    <span class="badge {{ $shipClass }}">
+                    <span style="font-weight: bold; color: {{ $shipColor }};">
                         {{ $sale->shipping_label }}
                     </span>
                 </td>
@@ -256,7 +258,7 @@
             <tr class="total-row">
                 <td colspan="4" style="text-align:right;">TOTAL KESELURUHAN</td>
                 <td class="r gold">Rp {{ number_format($totalOmzet, 0, ',', '.') }}</td>
-                <td class="c">{{ $sales->count() }} trx</td>
+                <td class="c">{{ $sales->count() }} transaksi</td>
             </tr>
         </tbody>
     </table>
