@@ -392,6 +392,8 @@
 
     .empty-row td { text-align: center; color: var(--muted); padding: 32px !important; }
 
+    .chart-box { height: 360px; position: relative; }
+
     @media (max-width: 1024px) { :root { --sw: 220px; } }
     @media (max-width: 860px) {
         :root { --sw: 0px; }
@@ -403,6 +405,26 @@
         .topbar { padding: 0 14px; }
         .content { padding: 14px 14px 24px; }
         .date-widget { display: none; }
+        .tb-eyebrow { display: none; }
+        .kpi { padding: 14px 16px; }
+        .kpi-val { font-size: 22px; }
+        .chart-box { height: 230px; }
+        .chart-metrics {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px !important;
+            background: #faf7f2;
+            border: 1px solid #efe8dc;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .cm-sep { display: none; }
+        .cm-item { text-align: left !important; }
+        .cm-val { font-size: 13.5px; }
+        .chart-legend-bar { gap: 14px; margin-bottom: 12px; }
+        .tbl thead th { padding: 8px 10px; font-size: 10px; }
+        .tbl tbody td { padding: 10px; font-size: 12px; }
     }
 </style>
 @endpush
@@ -514,7 +536,7 @@
                             <span>Penjualan (Transaksi)</span>
                         </div>
                     </div>
-                    <div style="height: 360px; position: relative;">
+                    <div class="chart-box">
                         <canvas id="mainChart"></canvas>
                     </div>
                 </div>
@@ -615,9 +637,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const orders = @json($dailyOrdersCount);
 
     const ctx = document.getElementById('mainChart').getContext('2d');
+    const isMobile = window.innerWidth <= 640;
     const maxSalesVal = Math.max(...sales, 0);
     const yMax = Math.max(250000, Math.ceil(maxSalesVal / 25000) * 25000);
-    const yStep = yMax > 250000 ? Math.ceil(yMax / 10 / 25000) * 25000 : 25000;
+    const yStep = isMobile
+        ? Math.max(50000, Math.ceil(yMax / 5 / 25000) * 25000)
+        : (yMax > 250000 ? Math.ceil(yMax / 10 / 25000) * 25000 : 25000);
 
     new Chart(ctx, {
         type: 'bar',
@@ -633,7 +658,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     borderRadius: { topLeft: 4, topRight: 4 },
                     borderSkipped: false,
                     barPercentage: 1.0,
-                    categoryPercentage: 0.24,
+                    categoryPercentage: isMobile ? 0.55 : 0.24,
                     maxBarThickness: 20,
                     yAxisID: 'y'
                 },
@@ -646,7 +671,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     borderRadius: { topLeft: 4, topRight: 4 },
                     borderSkipped: false,
                     barPercentage: 1.0,
-                    categoryPercentage: 0.24,
+                    categoryPercentage: isMobile ? 0.55 : 0.24,
                     maxBarThickness: 20,
                     yAxisID: 'y1'
                 }
@@ -681,7 +706,7 @@ document.addEventListener("DOMContentLoaded", function () {
             scales: {
                 x: {
                     grid: { display: false },
-                    ticks: { font: { family: 'Inter', size: 11 }, color: '#78675a' }
+                    ticks: { font: { family: 'Inter', size: isMobile ? 10 : 11 }, color: '#78675a' }
                 },
                 y: {
                     type: 'linear',
@@ -691,13 +716,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     grid: { color: '#efe8dc' },
                     ticks: {
                         stepSize: yStep,
-                        padding: 8,
-                        font: { family: 'Inter', size: 11 },
+                        padding: isMobile ? 4 : 8,
+                        font: { family: 'Inter', size: isMobile ? 10 : 11 },
                         color: '#78675a',
                         callback: v => v >= 1e6 ? 'Rp ' + (v/1e6) + 'jt' : v >= 1e3 ? 'Rp ' + (v/1e3) + 'rb' : 'Rp 0'
                     }
                 },
                 y1: {
+                    display: !isMobile,
                     type: 'linear',
                     position: 'right',
                     beginAtZero: true,

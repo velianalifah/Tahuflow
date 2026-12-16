@@ -331,10 +331,58 @@
     }
 
     /* ─────────────── RESPONSIVE ─────────────── */
+    .mob-brand { display: none; }
+
     @media (max-width: 720px) {
+        body { overflow-y: auto; }
+        .page { flex-direction: column; min-height: 100vh; }
         .left { display: none; }
-        .right { padding: 32px 24px; }
-        .form-box { max-width: 100%; }
+        .right {
+            flex: 1;
+            padding: 20px 16px 28px;
+            flex-direction: column;
+            justify-content: center;
+            background: linear-gradient(180deg, #3b2718 0%, #3b2718 190px, #faf7f2 190px, #faf7f2 100%);
+        }
+        .mob-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 18px;
+            width: 100%;
+            max-width: 380px;
+            animation: fadeUp 0.45s cubic-bezier(.22,1,.36,1) both;
+        }
+        .mob-brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid rgba(235,210,130,0.45);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+        }
+        .mob-brand-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+        }
+        .mob-brand-name span { color: #ebd282; }
+        .mob-brand-sub {
+            font-size: 11.5px;
+            color: rgba(255,255,255,0.65);
+            margin-top: 1px;
+        }
+        .form-box {
+            max-width: 380px;
+            background: #ffffff;
+            border: 1px solid #e8dfd3;
+            border-radius: 16px;
+            padding: 24px 20px 20px;
+            box-shadow: 0 14px 34px rgba(59, 39, 24, 0.10);
+        }
+        .form-heading h2 { font-size: 20px; }
+        .form-foot { margin-top: 16px; color: #9ca3af; }
     }
 </style>
 @endpush
@@ -366,6 +414,13 @@
 
     {{-- RIGHT --}}
     <div class="right">
+        <div class="mob-brand">
+            <img src="{{ asset('images/tahu-logo.jpg') }}" alt="TahuFlow Logo" class="mob-brand-logo">
+            <div>
+                <div class="mob-brand-name">Tahu<span>Flow</span></div>
+                <div class="mob-brand-sub">Pabrik Tahu ADR</div>
+            </div>
+        </div>
         <div class="form-box">
             <div class="form-heading">
                 <h2>Selamat Datang</h2>

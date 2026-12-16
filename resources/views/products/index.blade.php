@@ -1118,6 +1118,9 @@
             </div>
 
             {{-- TABEL PRODUK & STOK --}}
+            @php
+                $allVariantsComplete = $products->count() >= (count($allowedNames) * count($allowedUnits));
+            @endphp
             <div class="card">
                 <div class="card-head">
                     <div class="card-title-wrap">
@@ -1126,7 +1129,11 @@
                             <h3>Daftar Produk Tahu & Harga Jual</h3>
                         </div>
                     </div>
-                    <button type="button" class="btn-primary" onclick="openProductModal()">+ Tambah Produk Tahu</button>
+                    @if($allVariantsComplete)
+                        <button type="button" class="btn-primary" onclick="openRestockModal()">+ Tambah Stok Tahu</button>
+                    @else
+                        <button type="button" class="btn-primary" onclick="openProductModal()">+ Tambah Produk Tahu</button>
+                    @endif
                 </div>
                 <div class="tbl-wrap">
                     <table class="tbl">
@@ -1323,8 +1330,8 @@
                 <input type="number" step="any" min="0" name="amount" id="stockAmount" class="f-input no-spinner" placeholder="Masukkan jumlah stok yang dikurangi" required>
             </div>
             <div class="f-group">
-                <label>Keterangan (Opsional)</label>
-                <input type="text" name="notes" class="f-input" placeholder="Masukkan Keterangan">
+                <label>Keterangan</label>
+                <input type="text" name="notes" class="f-input" placeholder="Masukkan keterangan (misal: tahu rusak / tidak layak jual)" required>
             </div>
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
                 <button type="button" class="btn-sm" onclick="closeModal('stockModal')">Batal</button>
@@ -1352,7 +1359,7 @@
             </div>
             <div class="f-group">
                 <label for="editUnit">Satuan Jual</label>
-                <select name="unit" id="editUnit" class="f-input" required onchange="syncPriceLabel('editUnit', 'editPriceLabel', 'editPriceDisplay')">
+                <select name="unit" id="editUnit" class="f-input" required onchange="syncPriceLabel('editUnit', 'editPriceLabel', 'editPriceDisplay', 'editAddStockLabel', 'editAddStock')">
                     @foreach($allowedUnits as $u)
                     <option value="{{ $u }}">{{ ucfirst($u) }}</option>
                     @endforeach
@@ -1362,6 +1369,10 @@
                 <label for="editPriceDisplay" id="editPriceLabel">Harga Jual per Pack (Rp)</label>
                 <input type="text" inputmode="numeric" id="editPriceDisplay" class="f-input" placeholder="Masukkan harga jual" oninput="formatRupiahField(this, 'editPrice')" required>
                 <input type="hidden" name="price" id="editPrice">
+            </div>
+            <div class="f-group">
+                <label for="editAddStock" id="editAddStockLabel">Tambah Stok (Pack)</label>
+                <input type="number" step="any" min="0" name="add_stock" id="editAddStock" class="f-input no-spinner" placeholder="Masukkan jumlah tambahan stok (opsional)">
             </div>
             <div class="f-group">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
@@ -1418,10 +1429,55 @@
         </form>
     </div>
 </div>
+{{-- MODAL TAMBAH STOK PRODUK YANG SUDAH ADA (OPSI B) --}}
+<div class="modal-overlay" id="restockModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>Tambah Stok Produk Tahu</h3>
+        </div>
+        <form id="restockForm" method="POST" action="">
+            @csrf
+            <input type="hidden" name="adjustment_type" value="add">
+            <input type="hidden" name="notes" value="Penambahan stok hasil produksi siap jual">
+            <div class="f-group">
+                <label for="restockProductSelect">Pilih Produk Tahu</label>
+                <select id="restockProductSelect" class="f-input" required onchange="syncRestockAction()">
+                    @foreach($products as $p)
+                        <option value="{{ $p->id }}" data-unit="{{ ucfirst($p->unit) }}">
+                            {{ $p->name }} ({{ ucfirst($p->unit) }}) — Stok saat ini: {{ number_format($p->stock, 0, ',', '.') }} {{ $p->unit }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="f-group">
+                <label for="restockAmount" id="restockAmountLabel">Jumlah Tambah Stok</label>
+                <input type="number" step="any" min="1" name="amount" id="restockAmount" class="f-input no-spinner" placeholder="Masukkan jumlah stok masuk" required>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
+                <button type="button" class="btn-sm" onclick="closeModal('restockModal')">Batal</button>
+                <button type="submit" class="btn-sm primary">Tambah Stok</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script>
+    function syncRestockAction() {
+        const sel = document.getElementById('restockProductSelect');
+        if (!sel || !sel.value) return;
+        const unit = sel.options[sel.selectedIndex].getAttribute('data-unit') || 'Unit';
+        document.getElementById('restockForm').action = '/stok-tahu/' + sel.value + '/update-stok';
+        document.getElementById('restockAmountLabel').innerText = 'Jumlah Tambah Stok (' + unit + ')';
+        document.getElementById('restockAmount').placeholder = 'Masukkan jumlah ' + unit + ' masuk';
+    }
+
+    function openRestockModal() {
+        syncRestockAction();
+        document.getElementById('restockAmount').value = '';
+        document.getElementById('restockModal').classList.add('active');
+    }
     let activeRowProduct = null;
     let activePencilBtn = null;
 
@@ -1511,10 +1567,13 @@
             document.getElementById(inputId).placeholder = 'Masukkan harga jual';
         }
         if (stockLabelId && document.getElementById(stockLabelId)) {
-            document.getElementById(stockLabelId).innerText = 'Jumlah Stok (' + unitCap + ')';
+            const prefix = stockLabelId === 'editAddStockLabel' ? 'Tambah Stok (' : 'Jumlah Stok (';
+            document.getElementById(stockLabelId).innerText = prefix + unitCap + ')';
         }
         if (stockInputId && document.getElementById(stockInputId)) {
-            document.getElementById(stockInputId).placeholder = 'Masukkan jumlah ' + unitCap;
+            document.getElementById(stockInputId).placeholder = stockInputId === 'editAddStock'
+                ? 'Masukkan tambahan ' + unitCap + ' (opsional)'
+                : 'Masukkan jumlah ' + unitCap;
         }
     }
 
@@ -1555,9 +1614,10 @@
         document.getElementById('editUnit').value = product.unit;
         document.getElementById('editPrice').value = formattedPrice.raw;
         document.getElementById('editPriceDisplay').value = formattedPrice.formatted;
+        document.getElementById('editAddStock').value = '';
         document.getElementById('editActive').checked = !!product.is_active;
         document.getElementById('editForm').action = '/stok-tahu/' + product.id + '/update';
-        syncPriceLabel('editUnit', 'editPriceLabel', 'editPriceDisplay');
+        syncPriceLabel('editUnit', 'editPriceLabel', 'editPriceDisplay', 'editAddStockLabel', 'editAddStock');
         document.getElementById('editModal').classList.add('active');
     }
 

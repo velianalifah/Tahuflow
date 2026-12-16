@@ -76,6 +76,12 @@
     .map-hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
 
     @media (max-width: 900px) { .grid-order { grid-template-columns: 1fr; } .sidebar { display: none; } .main { margin-left: 0; } }
+    @media (max-width: 600px) {
+        .item-row { grid-template-columns: 1fr 1fr 36px; gap: 8px; }
+        .item-row > div:first-child { grid-column: 1 / -1; }
+        .item-row .row-subtotal { text-align: left !important; }
+        #deliveryMap { height: 240px; }
+    }
 </style>
 @endpush
 

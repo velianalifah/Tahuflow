@@ -239,8 +239,31 @@
     .f-input { width: 100%; padding: 8.5px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: inherit; outline: none; }
     .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(235,210,130,0.14); }
 
+    .mob-cust-list { display: none; padding: 12px; flex-direction: column; gap: 10px; }
+    .mob-cust-card {
+        background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+        padding: 13px 14px; display: flex; flex-direction: column; gap: 7px;
+        box-shadow: 0 1px 4px rgba(59, 39, 24, 0.04);
+    }
+    .mob-cust-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .mob-cust-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .mob-cust-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+    .mob-cust-addr {
+        font-size: 11.5px; color: var(--muted); line-height: 1.35;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        padding-top: 6px; border-top: 1px dashed #efe8dc;
+    }
+
     @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } .stat-row { grid-template-columns: 1fr; } }
-    @media (max-width: 600px) { .date-widget { display: none; } }
+    @media (max-width: 600px) {
+        .date-widget { display: none; }
+        .tb-eyebrow { display: none; }
+        .stat { padding: 14px 16px; }
+        .stat-val { font-size: 21px; }
+        .card-head .btn-primary { width: 100%; justify-content: center; }
+        .tbl-wrap { display: none; }
+        .mob-cust-list { display: flex; }
+    }
 </style>
 @endpush
 
@@ -376,6 +399,58 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                <div class="mob-cust-list">
+                    @forelse($customers as $c)
+                    @php
+                        $ordersSummary = $c->sales->map(fn ($s) => [
+                            'invoice_no' => $s->invoice_no,
+                            'date'       => \Carbon\Carbon::parse($s->date)->format('d M Y'),
+                            'total'      => number_format($s->total, 0, ',', '.'),
+                            'payment'    => $s->payment_label,
+                            'shipping'   => $s->shipping_label,
+                        ]);
+                        $isActive = $c->user ? (bool) $c->user->is_active : false;
+                    @endphp
+                    <div class="mob-cust-card">
+                        <div class="mob-cust-top">
+                            <div style="min-width: 0;">
+                                <div class="mob-cust-name">{{ $c->name }}</div>
+                                <div class="mob-cust-meta">{{ $c->user ? $c->user->email : ($c->email ?? '-') }}</div>
+                                <div class="mob-cust-meta">{{ $c->phone ?? 'Tanpa No. HP' }}</div>
+                            </div>
+                            <button type="button" class="btn-edit-menu"
+                                onclick='toggleCustMenu(event, this, @json($c), {{ $c->user ? ($c->user->is_active ? "true" : "false") : "true" }}, @json($ordersSummary))'>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9"></path>
+                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                                </svg>
+                                Edit
+                            </button>
+                        </div>
+
+                        @if($c->address)
+                            <div class="mob-cust-addr">{{ $c->address }}</div>
+                        @endif
+
+                        <div>
+                            @if($c->user)
+                                <span class="status-txt {{ $isActive ? 'aktif' : 'nonaktif' }}">
+                                    <span class="status-dot"></span>
+                                    {{ $isActive ? 'Aktif' : 'Nonaktif' }}
+                                </span>
+                            @else
+                                <span class="status-txt offline">
+                                    <span class="status-dot"></span>
+                                    Belum Ada Akun
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                    @empty
+                    <div style="text-align: center; padding: 28px; color: var(--muted); font-size: 13px;">Belum ada pelanggan terdaftar.</div>
+                    @endforelse
                 </div>
             </div>
         </div>

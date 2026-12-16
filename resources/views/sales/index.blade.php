@@ -127,8 +127,43 @@
     .select-status { padding: 4px 7px; font-size: 11.5px; font-weight: 600; border-radius: 5px; border: 1px solid var(--border); background: var(--white); outline: none; }
 
     .pagination-wrap { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+    .tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .tb-left h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .mob-sales-list { display: none; padding: 12px; flex-direction: column; gap: 10px; }
+    .mob-sale-card {
+        background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+        padding: 13px 14px; display: flex; flex-direction: column; gap: 8px;
+        box-shadow: 0 1px 4px rgba(59, 39, 24, 0.04);
+    }
+    .mob-sale-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #f3ece0; }
+    .mob-sale-inv { font-size: 12px; font-weight: 800; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .mob-sale-date { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .mob-sale-cust { font-size: 13px; font-weight: 700; color: var(--text); }
+    .mob-sale-addr {
+        font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .mob-sale-mid {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 7px 0; border-top: 1px dashed #efe8dc; border-bottom: 1px dashed #efe8dc;
+    }
+    .mob-sale-price { font-size: 13.5px; font-weight: 800; color: #3b2718; white-space: nowrap; flex-shrink: 0; }
+    .mob-sale-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
     @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } }
+    @media (max-width: 720px) {
+        .filter-card { padding: 12px; gap: 10px; }
+        .filter-tabs {
+            display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 6px;
+        }
+        .tab-btn { white-space: nowrap; text-align: center; font-size: 11.5px; padding: 7px 8px; }
+        .filter-card form { width: 100%; }
+        .search-input { width: 100% !important; flex: 1; min-width: 0; }
+        .tbl-wrap { display: none; }
+        .mob-sales-list { display: flex; }
+        .select-status { width: 100%; padding: 7px 9px; font-size: 12px; }
+    }
 </style>
 @endpush
 
@@ -266,6 +301,74 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                <div class="mob-sales-list">
+                    @forelse($sales as $sale)
+                    <div class="mob-sale-card">
+                        <div class="mob-sale-top">
+                            <div>
+                                <div class="mob-sale-inv">{{ $sale->invoice_no }}</div>
+                                <div class="mob-sale-date">{{ \Carbon\Carbon::parse($sale->date)->format('d M Y') }}</div>
+                            </div>
+                            <a href="{{ route('sales.invoice', $sale->id) }}" target="_blank" class="btn-action-sm">Lihat</a>
+                        </div>
+
+                        <div>
+                            <div class="mob-sale-cust">{{ $sale->customer ? $sale->customer->name : 'Pelanggan' }}</div>
+                            @if($sale->delivery_address)
+                                <div class="mob-sale-addr">{{ $sale->delivery_address }}</div>
+                            @endif
+                        </div>
+
+                        <div class="mob-sale-mid">
+                            <div style="min-width: 0;">
+                                @foreach($sale->items as $it)
+                                    @php
+                                        $pName = $it->product ? $it->product->name : 'Tahu';
+                                        $pUnit = $it->product ? $it->product->unit : '';
+                                        $isKuning = stripos($pName, 'kuning') !== false;
+                                    @endphp
+                                    <div style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+                                        <span style="width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; {{ $isKuning ? 'background:#ebd282;border:1px solid #b8942e;' : 'background:#f5efe2;border:1px solid #c5b49b;' }}"></span>
+                                        <strong style="color: var(--text);">{{ $pName }}</strong>
+                                        <span style="color: var(--muted);">({{ number_format($it->qty, 0, ',', '.') }}{{ $pUnit ? ' ' . $pUnit : '' }})</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <div class="mob-sale-price">Rp {{ number_format($sale->total, 0, ',', '.') }}</div>
+                        </div>
+
+                        <div class="mob-sale-foot">
+                            @if(in_array($sale->shipping_status, ['shipping', 'delivered', 'rejected', 'cancelled'], true))
+                                <span class="badge-status {{ $sale->shipping_status ?: 'waiting' }}">{{ $sale->shipping_label }}</span>
+                            @else
+                                <form method="POST" action="{{ route('sales.updateStatus', $sale->id) }}" style="width: 100%;">
+                                    @csrf
+                                    <select name="shipping_status" class="select-status" onchange="this.form.submit()">
+                                        @if(($sale->shipping_status ?: 'waiting') === 'waiting')
+                                            <option value="waiting" selected disabled hidden>Menunggu Konfirmasi</option>
+                                        @endif
+                                        <option value="confirmed" {{ $sale->shipping_status == 'confirmed' ? 'selected' : '' }}>Konfirmasi Pesanan</option>
+                                        <option value="rejected" {{ $sale->shipping_status == 'rejected' ? 'selected' : '' }}>Tolak Pesanan</option>
+                                        <option value="packing" {{ $sale->shipping_status == 'packing' ? 'selected' : '' }}>Sedang Dikemas</option>
+                                        <option value="shipping" {{ $sale->shipping_status == 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
+                                        <option value="delivered" {{ $sale->shipping_status == 'delivered' ? 'selected' : '' }}>Telah Dikirim</option>
+                                    </select>
+                                </form>
+                            @endif
+
+                            <span style="font-size: 11px; font-weight: 600; color: {{ $sale->payment_status === 'paid' ? '#15803d' : '#b45309' }};">
+                                {{ $sale->payment_status === 'paid' ? 'Lunas' : 'Belum Lunas' }}
+                                @if($sale->tracking_estimate)
+                                    • <span style="color: var(--muted); font-weight: 500;">{{ $sale->tracking_estimate }}</span>
+                                @endif
+                            </span>
+                        </div>
+                    </div>
+                    @empty
+                    <div style="text-align: center; padding: 28px; color: var(--muted); font-size: 13px;">Tidak ada transaksi yang cocok.</div>
+                    @endforelse
                 </div>
 
                 <div class="pagination-wrap">

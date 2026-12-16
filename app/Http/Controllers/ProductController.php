@@ -57,18 +57,39 @@ class ProductController extends Controller
             'unit.in' => 'Satuan jual hanya boleh Pack atau Papan.',
         ]);
 
-        $exists = Product::where('name', $validated['name'])
+        $existing = Product::where('name', $validated['name'])
             ->where('unit', $validated['unit'])
-            ->exists();
+            ->first();
 
-        if ($exists) {
-            return back()->withErrors([
-                'name' => "{$validated['name']} dengan satuan {$validated['unit']} sudah terdaftar. Gunakan menu aksi untuk Edit atau Update.",
-            ])->withInput();
+        $addQty = (float) $validated['stock'];
+
+        if ($existing) {
+            DB::transaction(function () use ($existing, $validated, $addQty) {
+                $locked = Product::lockForUpdate()->findOrFail($existing->id);
+                $locked->stock = (float) $locked->stock + $addQty;
+                $locked->price = $validated['price'];
+                $locked->is_active = true;
+                $locked->save();
+
+                if ($addQty > 0) {
+                    StockMovement::create([
+                        'item_type' => 'product',
+                        'item_id'   => $locked->id,
+                        'type'      => 'in',
+                        'qty'       => $addQty,
+                        'reference' => 'ADJ-' . Carbon::now()->format('YmdHis'),
+                        'date'      => Carbon::today()->toDateString(),
+                        'notes'     => 'Penambahan stok hasil produksi siap jual',
+                    ]);
+                }
+            });
+
+            return redirect()->route('products.index')
+                ->with('success', "Stok {$validated['name']} (" . ucfirst($validated['unit']) . ") berhasil ditambahkan sebanyak {$addQty} {$validated['unit']}!");
         }
 
         $generatedCode = 'TF-' . strtoupper(Str::random(6));
-        $initialStock = (float) $validated['stock'];
+        $initialStock = $addQty;
 
         DB::transaction(function () use ($generatedCode, $validated, $initialStock) {
             $product = Product::create([
@@ -105,7 +126,9 @@ class ProductController extends Controller
         $validated = $request->validate([
             'adjustment_type' => 'required|in:add,reduce,set',
             'amount'          => 'required|numeric|min:0',
-            'notes'           => 'nullable|string|max:255',
+            'notes'           => 'required|string|max:255',
+        ], [
+            'notes.required' => 'Keterangan pengurangan stok wajib diisi.',
         ]);
 
         $amount = (float) $validated['amount'];
@@ -166,6 +189,7 @@ class ProductController extends Controller
             'name'      => 'required|in:Tahu Putih,Tahu Kuning',
             'unit'      => 'required|in:pack,papan',
             'price'     => 'required|numeric|min:0',
+            'add_stock' => 'nullable|numeric|min:0',
             'is_active' => 'nullable|boolean',
         ]);
 
@@ -180,14 +204,38 @@ class ProductController extends Controller
             ]);
         }
 
-        $product->update([
-            'name'      => $validated['name'],
-            'unit'      => $validated['unit'],
-            'price'     => $validated['price'],
-            'is_active' => $request->boolean('is_active', true),
-        ]);
+        $addStock = (float) ($validated['add_stock'] ?? 0);
 
-        return redirect()->route('products.index')->with('success', "Data produk {$product->name} ({$product->unit}) berhasil diperbarui!");
+        DB::transaction(function () use ($product, $validated, $request, $addStock) {
+            $locked = Product::lockForUpdate()->findOrFail($product->id);
+            $newStock = (float) $locked->stock + $addStock;
+
+            $locked->update([
+                'name'      => $validated['name'],
+                'unit'      => $validated['unit'],
+                'price'     => $validated['price'],
+                'stock'     => $newStock,
+                'is_active' => $request->boolean('is_active', true),
+            ]);
+
+            if ($addStock > 0) {
+                StockMovement::create([
+                    'item_type' => 'product',
+                    'item_id'   => $locked->id,
+                    'type'      => 'in',
+                    'qty'       => $addStock,
+                    'reference' => 'ADJ-' . Carbon::now()->format('YmdHis'),
+                    'date'      => Carbon::today()->toDateString(),
+                    'notes'     => 'Penambahan stok hasil produksi siap jual',
+                ]);
+            }
+        });
+
+        $msg = $addStock > 0
+            ? "Data {$validated['name']} (" . ucfirst($validated['unit']) . ") diperbarui & stok bertambah {$addStock} {$validated['unit']}!"
+            : "Data produk {$validated['name']} (" . ucfirst($validated['unit']) . ") berhasil diperbarui!";
+
+        return redirect()->route('products.index')->with('success', $msg);
     }
 
     /**

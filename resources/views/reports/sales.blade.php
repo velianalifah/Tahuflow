@@ -226,6 +226,14 @@
         background: #3b2718 !important; border-color: #3b2718 !important; color: #ebd282 !important;
     }
     .flatpickr-day.today { border-color: #ebd282 !important; }
+    .flatpickr-calendar { font-size: 12px !important; width: 296px !important; padding: 6px 8px 8px !important; margin-top: 6px !important; border-radius: 10px !important; box-shadow: 0 10px 26px rgba(43, 30, 22, 0.14) !important; border: 1px solid var(--border) !important; }
+    .flatpickr-months { margin-bottom: 4px !important; }
+    .flatpickr-days, .dayContainer { width: 100% !important; min-width: 100% !important; max-width: 100% !important; }
+    .flatpickr-current-month { font-size: 13px !important; padding-top: 6px !important; }
+    .flatpickr-monthDropdown-months, .numInput.cur-year { font-size: 13px !important; font-weight: 700 !important; color: #3b2718 !important; }
+    .flatpickr-monthDropdown-months option { font-size: 12px !important; }
+    span.flatpickr-weekday { font-size: 11px !important; color: var(--muted) !important; }
+    .flatpickr-day { font-size: 12px !important; height: 32px !important; line-height: 32px !important; max-width: 36px !important; }
 
     /* Stat cards — hanya 2 (omzet & jumlah transaksi) */
     .stat-row {
@@ -360,6 +368,16 @@
         display: flex; justify-content: flex-end;
     }
 
+    .mob-rep-list { display: none; padding: 12px; flex-direction: column; gap: 10px; }
+    .mob-rep-card {
+        background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+        padding: 12px 13px; display: flex; flex-direction: column; gap: 8px;
+        box-shadow: 0 1px 4px rgba(59, 39, 24, 0.04);
+    }
+    .mob-rep-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mob-rep-cust { font-size: 13px; font-weight: 700; color: var(--text); min-width: 0; }
+    .mob-rep-amt { font-size: 13.5px; font-weight: 800; color: #3b2718; white-space: nowrap; flex-shrink: 0; }
+
     @media (max-width: 1024px) { :root { --sw: 220px; } }
     @media (max-width: 860px) {
         :root { --sw: 0px; }
@@ -371,6 +389,12 @@
         .topbar { padding: 0 14px; }
         .content { padding: 14px 14px 24px; }
         .date-widget { display: none; }
+        .tb-eyebrow { display: none; }
+        .stat { padding: 14px 16px; }
+        .stat-val { font-size: 21px; }
+        .card-head .btn-export { width: 100%; justify-content: center; }
+        .tbl-wrap { display: none; }
+        .mob-rep-list { display: flex; }
     }
 </style>
 @endpush
@@ -416,7 +440,6 @@
                     </div>
                     <button type="submit" class="btn-filter">Terapkan</button>
                 </form>
-                <div class="filter-count"><strong>{{ $totalTransactions }}</strong> transaksi ditemukan</div>
             </div>
 
             {{-- Stats — 2 cards saja, tanpa piutang --}}
@@ -490,6 +513,34 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="mob-rep-list">
+                    @forelse($sales as $sale)
+                    @php
+                        $shipCls = in_array($sale->shipping_status, ['packing', 'shipping', 'delivered'], true)
+                            ? $sale->shipping_status
+                            : 'packing';
+                    @endphp
+                    <div class="mob-rep-card">
+                        <div class="mob-rep-row">
+                            <span class="inv-code">{{ $sale->invoice_no }}</span>
+                            <span style="font-size: 11.5px; color: var(--muted);">{{ \Carbon\Carbon::parse($sale->date)->format('d M Y') }}</span>
+                        </div>
+                        <div class="mob-rep-row">
+                            <span class="mob-rep-cust">{{ $sale->customer ? $sale->customer->name : 'Pelanggan' }}</span>
+                            <span class="mob-rep-amt">Rp {{ number_format($sale->total, 0, ',', '.') }}</span>
+                        </div>
+                        <div>
+                            <span class="status-txt {{ $shipCls }}">
+                                <span class="status-dot"></span>
+                                {{ $sale->shipping_label }}
+                            </span>
+                        </div>
+                    </div>
+                    @empty
+                    <div style="text-align: center; padding: 28px; color: var(--muted); font-size: 13px;">Tidak ada transaksi dalam rentang tanggal ini.</div>
+                    @endforelse
+                </div>
+
                 <div class="pagination-wrap">
                     {{ $sales->links() }}
                 </div>
@@ -502,6 +553,7 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const wrap = document.getElementById('profileWrap');
@@ -510,6 +562,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
 
     const commonOpts = {
+        locale: 'id',
         dateFormat: 'Y-m-d',
         altInput: true,
         altFormat: 'd/m/Y',
