@@ -55,39 +55,58 @@ class Sale extends Model
     }
 
     /**
-     * Otomatis memindahkan pesanan dari "Sedang Dikemas" ke "Dalam Pengiriman"
-     * apabila estimasi waktu kemas 2 jam sudah terlewati.
+     * Otomatis memindahkan pesanan:
+     * 1) "Sedang Dikemas" -> "Dalam Pengiriman" setelah estimasi waktu kemas terlewati.
+     * 2) "Dalam Pengiriman" -> "Terkirim (Diterima)" setelah estimasi waktu pengiriman (2 jam / 4 jam) terlewati.
      */
     public static function syncAutomaticStatuses(): void
     {
         $now = now();
 
-        $dueOrders = static::where('shipping_status', 'packing')
+        $duePacking = static::where('shipping_status', 'packing')
             ->whereNotNull('packing_estimated_at')
             ->where('packing_estimated_at', '<=', $now)
             ->get();
 
-        foreach ($dueOrders as $order) {
+        foreach ($duePacking as $order) {
             $shippedAt = $order->packing_estimated_at->copy();
             $etaHours = $order->deliveryDurationHours();
+            $deliveryEta = $shippedAt->copy()->addHours($etaHours);
 
-            $order->update([
-                'shipping_status' => 'shipping',
-                'status' => 'processing',
-                'shipped_at' => $shippedAt,
-                'delivery_estimated_at' => $shippedAt->copy()->addHours($etaHours),
-            ]);
+            if ($deliveryEta->lte($now)) {
+                $order->update([
+                    'shipping_status' => 'delivered',
+                    'status' => 'completed',
+                    'shipped_at' => $shippedAt,
+                    'delivery_estimated_at' => $deliveryEta,
+                ]);
+            } else {
+                $order->update([
+                    'shipping_status' => 'shipping',
+                    'status' => 'processing',
+                    'shipped_at' => $shippedAt,
+                    'delivery_estimated_at' => $deliveryEta,
+                ]);
+            }
         }
+
+        static::where('shipping_status', 'shipping')
+            ->whereNotNull('delivery_estimated_at')
+            ->where('delivery_estimated_at', '<=', $now)
+            ->update([
+                'shipping_status' => 'delivered',
+                'status' => 'completed',
+            ]);
     }
 
     /**
-     * Cek apakah saat ini berada dalam jam operasional open order daring (07:00 - 15:00 WIB).
+     * Cek apakah saat ini berada dalam jam operasional open order daring (07:00 - 16:00 WIB).
      */
     public static function isOrderOpen(): bool
     {
         $nowWib = now()->timezone('Asia/Jakarta');
         $open = (int) config('tahuflow.order_open_hour', 7);
-        $close = (int) config('tahuflow.order_close_hour', 15);
+        $close = (int) config('tahuflow.order_close_hour', 16);
 
         $hour = (int) $nowWib->format('G');
         $minute = (int) $nowWib->format('i');
@@ -141,6 +160,11 @@ class Sale extends Model
             return "Tiba est {$eta} ({$distance} km)";
         }
 
+        if ($this->shipping_status === 'delivered' && $this->delivery_estimated_at) {
+            $eta = $this->delivery_estimated_at->timezone('Asia/Jakarta')->format('d M, H.i');
+            return "Diterima {$eta} WIB";
+        }
+
         return null;
     }
 
@@ -182,7 +206,7 @@ class Sale extends Model
             'confirmed' => 'Dikonfirmasi Admin',
             'packing' => 'Sedang Dikemas',
             'shipping' => 'Dalam Pengiriman',
-            'delivered' => 'Selesai / Diterima',
+            'delivered' => 'Telah Dikirim',
             'rejected' => 'Ditolak Admin',
             'cancelled' => 'Dibatalkan',
             default => ucfirst($shipping),

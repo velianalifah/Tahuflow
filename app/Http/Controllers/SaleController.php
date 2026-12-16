@@ -78,6 +78,12 @@ class SaleController extends Controller
         $oldShipping = $sale->shipping_status;
         $newShipping = $validated['shipping_status'];
 
+        if (in_array($oldShipping, ['shipping', 'delivered', 'rejected', 'cancelled'], true)) {
+            return back()->withErrors([
+                'shipping_status' => "Status pesanan {$sale->invoice_no} sudah masuk tahap {$sale->shipping_label} dan tidak dapat diubah lagi.",
+            ]);
+        }
+
         // Prevent re-restoring stock if already cancelled/rejected
         $alreadyRestored = in_array($oldShipping, ['rejected', 'cancelled'], true) || $sale->status === 'cancelled';
 

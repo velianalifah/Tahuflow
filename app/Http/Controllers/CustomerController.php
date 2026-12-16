@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -32,6 +33,22 @@ class CustomerController extends Controller
     }
 
     /**
+     * Download PDF recap of all orders for a specific customer.
+     */
+    public function historyPdf(Customer $customer)
+    {
+        $customer->load(['user', 'sales' => function ($q) {
+            $q->with('items.product')->orderBy('date', 'desc')->orderBy('id', 'desc');
+        }]);
+
+        $pdf = Pdf::loadView('customers.history_pdf', compact('customer'))
+            ->setPaper('a4', 'portrait');
+
+        $slug = \Illuminate\Support\Str::slug($customer->name ?: 'pelanggan');
+        return $pdf->download("Riwayat_Pesanan_{$slug}.pdf");
+    }
+
+    /**
      * Admin creates a new customer account (pelanggan).
      */
     public function store(Request $request)
@@ -40,8 +57,8 @@ class CustomerController extends Controller
             'name'     => 'required|string|max:150',
             'email'    => 'required|email|max:150|unique:users,email',
             'password' => 'required|string|min:6',
-            'phone'    => 'nullable|string|max:25',
-            'address'  => 'nullable|string',
+            'phone'    => 'required|string|max:25',
+            'address'  => 'required|string',
         ]);
 
         DB::transaction(function () use ($validated) {
@@ -74,8 +91,8 @@ class CustomerController extends Controller
     {
         $validated = $request->validate([
             'name'         => 'required|string|max:150',
-            'phone'        => 'nullable|string|max:25',
-            'address'      => 'nullable|string',
+            'phone'        => 'required|string|max:25',
+            'address'      => 'required|string',
             'new_password' => 'nullable|string|min:6',
             'is_active'    => 'nullable|boolean',
         ]);
@@ -92,7 +109,7 @@ class CustomerController extends Controller
                     'name'      => $validated['name'],
                     'phone'     => $validated['phone'] ?? null,
                     'address'   => $validated['address'] ?? null,
-                    'is_active' => $request->boolean('is_active', true),
+                    'is_active' => $request->boolean('is_active'),
                 ];
 
                 if (!empty($validated['new_password'])) {

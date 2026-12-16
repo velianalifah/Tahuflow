@@ -8,7 +8,7 @@ return [
 
     // Jam operasional open order daring (WIB)
     'order_open_hour'  => (int) env('ORDER_OPEN_HOUR', 7),
-    'order_close_hour' => (int) env('ORDER_CLOSE_HOUR', 15),
+    'order_close_hour' => (int) env('ORDER_CLOSE_HOUR', 16),
 
     // Nomor WhatsApp resmi pabrik (format internasional tanpa +, contoh: 6281916415213)
     'factory_whatsapp' => env('FACTORY_WHATSAPP', '6281916415213'),

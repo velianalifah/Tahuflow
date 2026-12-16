@@ -113,18 +113,26 @@
     .topbar {
         background: var(--white);
         border-bottom: 1px solid var(--border);
-        padding: 0 24px; height: 56px;
+        padding: 10px 24px; min-height: 64px;
         display: flex; align-items: center; justify-content: space-between;
         gap: 12px; position: sticky; top: 0; z-index: 40; min-width: 0;
         animation: slideInDown 0.4s cubic-bezier(.22,1,.36,1) both;
     }
-    .tb-left { min-width: 0; flex-shrink: 1; }
+    .tb-left { min-width: 0; flex-shrink: 1; display: flex; align-items: center; gap: 12px; }
+    .tb-accent { width: 4px; height: 32px; border-radius: 4px; background: linear-gradient(180deg, #ebd282 0%, #8d6342 100%); flex-shrink: 0; }
+    .tb-title-group { min-width: 0; }
+    .tb-eyebrow { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9e7b24; margin-bottom: 1px; }
     .tb-left h2 {
-        font-size: 15px; font-weight: 700; color: var(--text);
-        letter-spacing: -0.2px; white-space: nowrap;
+        font-size: 16.5px; font-weight: 800; color: #3b2718;
+        letter-spacing: -0.3px; white-space: nowrap;
         overflow: hidden; text-overflow: ellipsis;
     }
-    .tb-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tb-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .date-widget { display: flex; align-items: center; gap: 9px; padding-right: 14px; border-right: 1px solid var(--border); white-space: nowrap; }
+    .date-cal { width: 32px; height: 32px; border-radius: 7px; background: #3b2718; color: #ebd282; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; letter-spacing: -0.5px; flex-shrink: 0; }
+    .date-text { line-height: 1.2; }
+    .date-day { font-size: 11px; font-weight: 700; color: #9e7b24; text-transform: uppercase; letter-spacing: 0.04em; }
+    .date-full { font-size: 12.5px; font-weight: 600; color: #3b2718; }
 
     .btn-export {
         display: inline-flex; align-items: center; gap: 5px;
@@ -220,16 +228,23 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px; margin-bottom: 16px;
     }
+    .stat-item { min-width: 0; opacity: 0; animation: fadeUp 0.55s cubic-bezier(.22,1,.36,1) both; }
+    .stat-item:nth-child(1) { animation-delay: 0.2s; }
+    .stat-item:nth-child(2) { animation-delay: 0.32s; }
     .stat {
+        height: 100%;
         background: var(--white); border: 1px solid var(--border);
         border-radius: 11px; padding: 18px 20px; min-width: 0;
         position: relative; overflow: hidden;
-        opacity: 0; animation: fadeUp 0.55s cubic-bezier(.22,1,.36,1) both;
-        transition: box-shadow .2s, transform .2s;
+        box-shadow: 0 2px 8px rgba(59, 39, 24, 0.03);
+        transition: transform 0.24s cubic-bezier(.22, 1, .36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        cursor: default;
     }
-    .stat:nth-child(1) { animation-delay: 0.28s; }
-    .stat:nth-child(2) { animation-delay: 0.42s; }
-    .stat:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.07); transform: translateY(-2px); }
+    .stat:hover {
+        transform: translateY(-6px) scale(1.015);
+        box-shadow: 0 16px 32px rgba(59, 39, 24, 0.13);
+        border-color: var(--yellow);
+    }
 
     .stat-accent {
         position: absolute; left: 0; top: 0; bottom: 0;
@@ -250,9 +265,18 @@
     .card {
         background: var(--white); border: 1px solid var(--border);
         border-radius: 11px; overflow: hidden; min-width: 0;
-        opacity: 0;
-        animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) 0.55s both;
+        opacity: 0; box-shadow: 0 2px 8px rgba(59, 39, 24, 0.03);
+        animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) 0.45s both;
     }
+    .card-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 16px 22px; border-bottom: 1px solid var(--border);
+        background: #fdfaf5; flex-wrap: wrap; gap: 12px;
+    }
+    .card-title-wrap { display: flex; align-items: center; gap: 11px; }
+    .card-bar-icon { width: 4px; height: 26px; border-radius: 4px; background: linear-gradient(180deg, #ebd282 0%, #7c4d2b 100%); flex-shrink: 0; }
+    .card-head h3 { font-size: 15px; font-weight: 800; color: #3b2718; letter-spacing: -0.2px; }
+    .card-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
     table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -277,6 +301,32 @@
     .tbl tbody tr:hover td {
         background: #fdf9ec;
     }
+    .tbl tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #ebd282; }
+    .inv-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px; font-weight: 700; color: #3b2718;
+        background: #f8f4ec; padding: 4px 8px; border-radius: 5px;
+        border: 1px solid #e8dfd3; display: inline-block;
+    }
+    @keyframes statusBlink {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.38; transform: scale(0.85); }
+    }
+    @keyframes statusRing {
+        0%        { transform: scale(1); opacity: 0.65; }
+        75%, 100% { transform: scale(2.3); opacity: 0; }
+    }
+    .status-txt { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; position: relative; animation: statusBlink 1.5s ease-in-out infinite; }
+    .status-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: statusRing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    .status-txt.paid       { color: #15803d; }
+    .status-txt.paid .status-dot       { background: #16a34a; }
+    .status-txt.packing    { color: #b45309; }
+    .status-txt.packing .status-dot    { background: #d97706; }
+    .status-txt.shipping   { color: #1d4ed8; }
+    .status-txt.shipping .status-dot   { background: #2563eb; }
+    .status-txt.delivered  { color: #15803d; }
+    .status-txt.delivered .status-dot  { background: #16a34a; }
 
     /* Stagger row animation */
     .tbl tbody tr {
@@ -315,6 +365,7 @@
     @media (max-width: 600px) {
         .topbar { padding: 0 14px; }
         .content { padding: 14px 14px 24px; }
+        .date-widget { display: none; }
     }
 </style>
 @endpush
@@ -327,13 +378,20 @@
     <main class="main">
         <header class="topbar">
             <div class="tb-left">
-                <h2>Laporan Penjualan</h2>
+                <div class="tb-accent"></div>
+                <div class="tb-title-group">
+                    <div class="tb-eyebrow">Laporan &amp; Rekapitulasi</div>
+                    <h2>Laporan Penjualan</h2>
+                </div>
             </div>
             <div class="tb-right">
-                <a href="{{ route('reports.sales.export', ['start_date' => $startDate, 'end_date' => $endDate]) }}"
-                   class="btn-export">
-                    Export PDF
-                </a>
+                <div class="date-widget">
+                    <div class="date-cal">{{ \Carbon\Carbon::now()->format('d') }}</div>
+                    <div class="date-text">
+                        <div class="date-day">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd') }}</div>
+                        <div class="date-full">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('MMMM YYYY') }}</div>
+                    </div>
+                </div>
                 @include('partials.profile_dropdown')
             </div>
         </header>
@@ -345,33 +403,51 @@
                 <form class="filter-form" method="GET" action="{{ route('reports.sales') }}">
                     <div class="f-group">
                         <label for="start_date">Dari</label>
-                        <input type="date" id="start_date" name="start_date" class="f-input" value="{{ $startDate }}">
+                        <input type="date" id="start_date" name="start_date" class="f-input" value="{{ $startDate }}" min="{{ $minDate }}" max="{{ $maxDate }}">
                     </div>
                     <div class="f-group">
                         <label for="end_date">Sampai</label>
-                        <input type="date" id="end_date" name="end_date" class="f-input" value="{{ $endDate }}">
+                        <input type="date" id="end_date" name="end_date" class="f-input" value="{{ $endDate }}" min="{{ $minDate }}" max="{{ $maxDate }}">
                     </div>
                     <button type="submit" class="btn-filter">Terapkan</button>
+                    <span style="font-size: 11.5px; color: var(--muted);">Rentang maks. 1 tahun ({{ \Carbon\Carbon::parse($minDate)->format('d/m/Y') }} – {{ \Carbon\Carbon::parse($maxDate)->format('d/m/Y') }})</span>
                 </form>
                 <div class="filter-count"><strong>{{ $totalTransactions }}</strong> transaksi ditemukan</div>
             </div>
 
             {{-- Stats — 2 cards saja, tanpa piutang --}}
             <div class="stat-row">
-                <div class="stat">
-                    <div class="stat-accent yellow"></div>
-                    <div class="stat-label">Total Omzet Penjualan</div>
-                    <div class="stat-val">Rp {{ number_format($totalOmzet, 0, ',', '.') }}</div>
+                <div class="stat-item">
+                    <div class="stat">
+                        <div class="stat-accent yellow"></div>
+                        <div class="stat-label">Total Omzet Penjualan</div>
+                        <div class="stat-val">Rp {{ number_format($totalOmzet, 0, ',', '.') }}</div>
+                    </div>
                 </div>
-                <div class="stat">
-                    <div class="stat-accent blue"></div>
-                    <div class="stat-label">Jumlah Transaksi</div>
-                    <div class="stat-val">{{ $totalTransactions }} <span class="unit">transaksi</span></div>
+                <div class="stat-item">
+                    <div class="stat">
+                        <div class="stat-accent blue"></div>
+                        <div class="stat-label">Jumlah Transaksi</div>
+                        <div class="stat-val">{{ $totalTransactions }} <span class="unit">transaksi</span></div>
+                    </div>
                 </div>
             </div>
 
             {{-- Table --}}
             <div class="card">
+                <div class="card-head">
+                    <div class="card-title-wrap">
+                        <div class="card-bar-icon"></div>
+                        <div>
+                            <h3>Rincian Transaksi Penjualan</h3>
+                            <p>Menampilkan pesanan berstatus Sedang Dikemas, Dalam Pengiriman, dan Telah Dikirim.</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('reports.sales.export', ['start_date' => $startDate, 'end_date' => $endDate]) }}"
+                       class="btn-export">
+                        ⬇ Export PDF
+                    </a>
+                </div>
                 <div class="tbl-wrap">
                     <table class="tbl">
                         <thead>
@@ -381,23 +457,30 @@
                                 <th>Pelanggan</th>
                                 <th>Total (Rp)</th>
                                 <th>Pembayaran</th>
-                                <th>Pengiriman</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($sales as $sale)
+                            @php
+                                $shipCls = in_array($sale->shipping_status, ['packing', 'shipping', 'delivered'], true)
+                                    ? $sale->shipping_status
+                                    : 'packing';
+                            @endphp
                             <tr>
-                                <td><span class="inv">{{ $sale->invoice_no }}</span></td>
+                                <td><span class="inv-code">{{ $sale->invoice_no }}</span></td>
                                 <td>{{ \Carbon\Carbon::parse($sale->date)->format('d M Y') }}</td>
-                                <td>{{ $sale->customer ? $sale->customer->name : 'Pelanggan' }}</td>
+                                <td><strong>{{ $sale->customer ? $sale->customer->name : 'Pelanggan' }}</strong></td>
                                 <td><span class="amount">Rp {{ number_format($sale->total, 0, ',', '.') }}</span></td>
                                 <td>
-                                    <span class="badge {{ $sale->payment_status === 'paid' ? 'paid' : 'partial' }}">
+                                    <span class="status-txt {{ $sale->payment_status === 'paid' ? 'paid' : 'packing' }}">
+                                        <span class="status-dot"></span>
                                         {{ $sale->payment_label }}
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="badge {{ $sale->shipping_status === 'delivered' ? 'paid' : ($sale->shipping_status === 'rejected' || $sale->shipping_status === 'cancelled' ? 'unpaid' : 'partial') }}">
+                                    <span class="status-txt {{ $shipCls }}">
+                                        <span class="status-dot"></span>
                                         {{ $sale->shipping_label }}
                                     </span>
                                 </td>

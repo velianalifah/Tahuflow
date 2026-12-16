@@ -8,12 +8,43 @@ use Illuminate\Support\Carbon;
 
 class ReportController extends Controller
 {
+    private function resolveDateRange(Request $request): array
+    {
+        $minDate = Carbon::today()->subYear()->toDateString();
+        $maxDate = Carbon::today()->toDateString();
+
+        $startDate = $request->query('start_date', Carbon::today()->startOfMonth()->toDateString());
+        $endDate = $request->query('end_date', $maxDate);
+
+        if ($startDate < $minDate) {
+            $startDate = $minDate;
+        }
+        if ($startDate > $maxDate) {
+            $startDate = $maxDate;
+        }
+        if ($endDate < $minDate) {
+            $endDate = $minDate;
+        }
+        if ($endDate > $maxDate) {
+            $endDate = $maxDate;
+        }
+        if ($startDate > $endDate) {
+            $startDate = $endDate;
+        }
+
+        return [$startDate, $endDate, $minDate, $maxDate];
+    }
+
     public function sales(Request $request)
     {
-        $startDate = $request->query('start_date', Carbon::today()->startOfMonth()->toDateString());
-        $endDate = $request->query('end_date', Carbon::today()->toDateString());
+        Sale::syncAutomaticStatuses();
+
+        [$startDate, $endDate, $minDate, $maxDate] = $this->resolveDateRange($request);
+
+        $allowedStatuses = ['packing', 'shipping', 'delivered'];
 
         $query = Sale::with(['customer', 'items.product'])
+            ->whereIn('shipping_status', $allowedStatuses)
             ->whereDate('date', '>=', $startDate)
             ->whereDate('date', '<=', $endDate)
             ->orderBy('date', 'desc')
@@ -21,11 +52,13 @@ class ReportController extends Controller
 
         $sales = $query->paginate(15)->withQueryString();
 
-        $totalOmzet = Sale::whereDate('date', '>=', $startDate)
+        $totalOmzet = Sale::whereIn('shipping_status', $allowedStatuses)
+            ->whereDate('date', '>=', $startDate)
             ->whereDate('date', '<=', $endDate)
             ->sum('total');
 
-        $totalTransactions = Sale::whereDate('date', '>=', $startDate)
+        $totalTransactions = Sale::whereIn('shipping_status', $allowedStatuses)
+            ->whereDate('date', '>=', $startDate)
             ->whereDate('date', '<=', $endDate)
             ->count();
 
@@ -33,6 +66,8 @@ class ReportController extends Controller
             'sales',
             'startDate',
             'endDate',
+            'minDate',
+            'maxDate',
             'totalOmzet',
             'totalTransactions'
         ));
@@ -40,10 +75,12 @@ class ReportController extends Controller
 
     public function exportSales(Request $request)
     {
-        $startDate = $request->query('start_date', Carbon::today()->startOfMonth()->toDateString());
-        $endDate = $request->query('end_date', Carbon::today()->toDateString());
+        Sale::syncAutomaticStatuses();
+
+        [$startDate, $endDate] = $this->resolveDateRange($request);
 
         $sales = Sale::with('customer')
+            ->whereIn('shipping_status', ['packing', 'shipping', 'delivered'])
             ->whereDate('date', '>=', $startDate)
             ->whereDate('date', '<=', $endDate)
             ->orderBy('date', 'desc')
@@ -59,7 +96,7 @@ class ReportController extends Controller
             'startDate',
             'endDate',
             'totalOmzet'
-        ))->setPaper('a4', 'landscape');
+        ))->setPaper('a4', 'portrait');
 
         return $pdf->download($filename);
     }

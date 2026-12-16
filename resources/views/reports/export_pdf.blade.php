@@ -6,19 +6,22 @@
     <title>Laporan Penjualan TahuFlow</title>
     <style>
         @page {
-            margin: 36px 40px 44px 40px;
-            size: A4 landscape;
+            margin: 2cm;
+            size: A4 portrait;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { box-sizing: border-box; }
 
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
-            font-size: 10px;
+            font-size: 9.5px;
             color: #2b1e16;
             line-height: 1.5;
             background: #ffffff;
+            margin: 0;
+            padding: 0;
         }
+        p { margin: 0 0 2px 0; }
 
         /* ══════ HEADER ══════ */
         .header {
@@ -240,8 +243,11 @@
                 <td>{{ $sale->customer ? $sale->customer->name : 'Umum (Walk-in)' }}</td>
                 <td class="r text-bold">Rp {{ number_format($sale->total, 0, ',', '.') }}</td>
                 <td class="c">
-                    <span class="badge {{ $sale->payment_status === 'paid' ? 'badge-paid' : 'badge-partial' }}">
-                        {{ $sale->payment_label }} ({{ $sale->shipping_label }})
+                    @php
+                        $shipClass = $sale->shipping_status === 'delivered' ? 'badge-paid' : 'badge-partial';
+                    @endphp
+                    <span class="badge {{ $shipClass }}">
+                        {{ $sale->shipping_label }}
                     </span>
                 </td>
             </tr>
@@ -258,7 +264,7 @@
     <!-- FOOTER -->
     <div class="page-footer">
         <div class="foot-left">
-            Dicetak pada: {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y — H:i') }} WIB
+            Dicetak pada: {{ \Carbon\Carbon::now()->timezone('Asia/Jakarta')->translatedFormat('l, d F Y — H:i') }} WIB
         </div>
         <div class="foot-right">
             TahuFlow &copy; {{ date('Y') }} &mdash; Laporan digenerate otomatis oleh sistem.

@@ -61,6 +61,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pelanggan', [CustomerController::class, 'index'])->name('customers.index');
         Route::post('/pelanggan/store', [CustomerController::class, 'store'])->name('customers.store');
         Route::post('/pelanggan/{customer}/update', [CustomerController::class, 'update'])->name('customers.update');
+        Route::get('/pelanggan/{customer}/riwayat-pdf', [CustomerController::class, 'historyPdf'])->name('customers.historyPdf');
         Route::delete('/pelanggan/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
 
         // 4. Laporan Penjualan

@@ -66,7 +66,7 @@ class CustomerPortalController extends Controller
         $factoryLng = (float) config('tahuflow.factory_lng', 107.49279861866759);
         $isOrderOpen = Sale::isOrderOpen();
         $openHour = str_pad((string) config('tahuflow.order_open_hour', 7), 2, '0', STR_PAD_LEFT);
-        $closeHour = str_pad((string) config('tahuflow.order_close_hour', 15), 2, '0', STR_PAD_LEFT);
+        $closeHour = str_pad((string) config('tahuflow.order_close_hour', 16), 2, '0', STR_PAD_LEFT);
         $orderHoursLabel = "{$openHour}:00 – {$closeHour}:00 WIB";
 
         return view('pelanggan.order_form', compact(
@@ -88,7 +88,7 @@ class CustomerPortalController extends Controller
     {
         if (!Sale::isOrderOpen()) {
             $openHour = str_pad((string) config('tahuflow.order_open_hour', 7), 2, '0', STR_PAD_LEFT);
-            $closeHour = str_pad((string) config('tahuflow.order_close_hour', 15), 2, '0', STR_PAD_LEFT);
+            $closeHour = str_pad((string) config('tahuflow.order_close_hour', 16), 2, '0', STR_PAD_LEFT);
 
             return back()->withErrors([
                 "Mohon maaf, open order daring hanya dibuka pukul {$openHour}:00 – {$closeHour}:00 WIB. Silakan pesan kembali besok mulai pukul {$openHour}:00 WIB.",

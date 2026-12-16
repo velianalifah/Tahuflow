@@ -202,7 +202,7 @@
                                 <span id="grandTotalText" style="color: #b45309;">Rp 0</span>
                             </div>
                             <button type="submit" class="btn-submit" {{ $isOrderOpen ? '' : 'disabled style=opacity:0.55;cursor:not-allowed;' }}>
-                                {{ $isOrderOpen ? 'Buat Pesanan & Bayar' : 'Open Order Ditutup (07:00–15:00 WIB)' }}
+                                {{ $isOrderOpen ? 'Buat Pesanan & Bayar' : "Open Order Ditutup ({$orderHoursLabel})" }}
                             </button>
                             <p style="font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px;">
                                 Stok akan dicek & dikunci otomatis setelah pesanan dibuat.

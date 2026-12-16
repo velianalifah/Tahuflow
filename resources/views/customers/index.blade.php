@@ -100,7 +100,22 @@
     /* CONTENT */
     .content { padding: 20px 24px 32px; flex: 1; min-width: 0; }
     .stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .stat { background: var(--white); border: 1px solid var(--border); border-radius: 11px; padding: 18px 20px; position: relative; overflow: hidden; animation: fadeUp 0.5s ease both; }
+    .stat-item { min-width: 0; opacity: 0; animation: fadeUp 0.55s cubic-bezier(.22,1,.36,1) both; }
+    .stat-item:nth-child(1) { animation-delay: 0.12s; }
+    .stat-item:nth-child(2) { animation-delay: 0.22s; }
+    .stat-item:nth-child(3) { animation-delay: 0.32s; }
+    .stat {
+        height: 100%; background: var(--white); border: 1px solid var(--border); border-radius: 11px;
+        padding: 18px 20px; position: relative; overflow: hidden; min-width: 0;
+        box-shadow: 0 2px 8px rgba(59, 39, 24, 0.03);
+        transition: transform 0.24s cubic-bezier(.22, 1, .36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        cursor: default;
+    }
+    .stat:hover {
+        transform: translateY(-6px) scale(1.015);
+        box-shadow: 0 16px 32px rgba(59, 39, 24, 0.13);
+        border-color: var(--yellow);
+    }
     .stat-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 11px 0 0 11px; }
     .stat-accent.yellow { background: var(--yellow); }
     .stat-accent.blue   { background: #8d6342; }
@@ -121,16 +136,96 @@
     .tbl thead th { text-align: left; padding: 10px 14px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); background: #f8f4ec; border-bottom: 1px solid var(--border); white-space: nowrap; }
     .tbl tbody td { padding: 12px 14px; border-bottom: 1px solid #efe8dc; color: #4a3728; vertical-align: middle; white-space: nowrap; }
     .tbl tbody tr:hover td { background: #fdf9ec; }
+    .tbl tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #ebd282; }
 
-    .badge-account { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; }
-    .badge-account.active   { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    .badge-account.inactive { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .badge-account.offline  { background: #efe8dc; color: #78675a; border: 1px solid #e5e7eb; }
+    @keyframes statusBlink {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.38; transform: scale(0.85); }
+    }
+    @keyframes statusRing {
+        0%        { transform: scale(1); opacity: 0.65; }
+        75%, 100% { transform: scale(2.3); opacity: 0; }
+    }
+    .status-txt { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; position: relative; animation: statusBlink 1.5s ease-in-out infinite; }
+    .status-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: statusRing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    .status-txt.aktif { color: #15803d; }
+    .status-txt.aktif .status-dot { background: #16a34a; }
+    .status-txt.nonaktif { color: #dc2626; }
+    .status-txt.nonaktif .status-dot { background: #dc2626; }
+    .status-txt.offline { color: #78675a; }
+    .status-txt.offline .status-dot { background: #9ca3af; }
 
-    .btn-sm { padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border); background: var(--white); cursor: pointer; }
+    .btn-edit-menu {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 12px; font-size: 12px; font-weight: 700;
+        border-radius: 7px; border: 1px solid var(--border); background: #fdfaf5;
+        color: #3b2718; cursor: pointer; transition: background .15s, border-color .15s, transform .12s;
+    }
+    .btn-edit-menu:hover, .btn-edit-menu.active { background: var(--yellow); border-color: var(--yellow-dark); transform: translateY(-1px); }
+
+    .act-menu-pop {
+        position: fixed; z-index: 300; min-width: 175px;
+        background: var(--white); border: 1px solid var(--border); border-radius: 10px;
+        box-shadow: 0 12px 28px rgba(43, 30, 22, 0.14); padding: 5px; display: none;
+    }
+    .act-menu-pop.open { display: block; animation: fadeUp .16s ease both; }
+    .act-menu-item {
+        display: flex; align-items: center; gap: 8px; width: 100%;
+        padding: 8px 11px; border: none; background: none; border-radius: 7px;
+        font-family: inherit; font-size: 12.5px; font-weight: 600; color: #3b2718;
+        cursor: pointer; text-align: left; transition: background .12s;
+    }
+    .act-menu-item:hover { background: var(--yellow-bg); }
+    .act-menu-item.danger { color: #dc2626; }
+    .act-menu-item.danger:hover { background: #fef2f2; }
+
+    .btn-sm { padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border); background: var(--white); cursor: pointer; text-decoration: none; color: var(--text); display: inline-flex; align-items: center; gap: 5px; }
     .btn-sm:hover { background: var(--yellow-bg); border-color: var(--yellow); }
     .btn-sm.primary { background: var(--yellow); color: #3b2718; border: none; font-weight: 700; }
     .btn-sm.primary:hover { background: #d4b65e; color: #3b2718; }
+    .btn-sm.danger-solid { background: #dc2626; color: #fff; border: none; font-weight: 700; }
+    .btn-sm.danger-solid:hover { background: #b91c1c; }
+    .del-icon-wrap {
+        width: 44px; height: 44px; border-radius: 10px;
+        background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+        display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+    }
+
+    /* ANIMATED TOGGLE SWITCH */
+    .f-group label.switch-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding: 13px 16px; border-radius: 10px; border: 1px solid var(--border);
+        background: #fdfaf5; cursor: pointer; margin-bottom: 0;
+        transition: border-color .2s, background .2s;
+    }
+    .f-group label.switch-row:hover { border-color: var(--yellow); background: var(--yellow-bg); }
+    .switch-text { flex: 1; font-size: 13px; font-weight: 700; color: #3b2718; line-height: 1.4; }
+    .switch-sub { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+    .toggle-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-slider {
+        position: absolute; inset: 0; border-radius: 999px;
+        background: #d1d5db; transition: background .25s ease, box-shadow .25s ease;
+    }
+    .toggle-slider::before {
+        content: ''; position: absolute; left: 3px; top: 3px;
+        width: 20px; height: 20px; border-radius: 50%; background: #fff;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        transition: transform .3s cubic-bezier(.34, 1.56, .64, 1);
+    }
+    .toggle-switch input:checked + .toggle-slider {
+        background: #16a34a;
+        box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.16);
+    }
+    .toggle-switch input:checked + .toggle-slider::before {
+        transform: translateX(20px);
+    }
+    @keyframes modalPop {
+        from { opacity: 0; transform: scale(0.92) translateY(8px); }
+        to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-overlay.pop.active .modal-box { animation: modalPop .22s cubic-bezier(.22,1,.36,1) both; }
 
     /* MODAL */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
@@ -183,20 +278,26 @@
             @endif
 
             <div class="stat-row">
-                <div class="stat">
-                    <div class="stat-accent yellow"></div>
-                    <div class="stat-label">Total Pelanggan Terdata</div>
-                    <div class="stat-val">{{ $totalCustomers }} <span class="unit">pelanggan</span></div>
+                <div class="stat-item">
+                    <div class="stat">
+                        <div class="stat-accent yellow"></div>
+                        <div class="stat-label">Total Pelanggan Terdata</div>
+                        <div class="stat-val">{{ $totalCustomers }} <span class="unit">pelanggan</span></div>
+                    </div>
                 </div>
-                <div class="stat">
-                    <div class="stat-accent blue"></div>
-                    <div class="stat-label">Akun Login Terdaftar</div>
-                    <div class="stat-val">{{ $registeredAccounts }} <span class="unit">akun</span></div>
+                <div class="stat-item">
+                    <div class="stat">
+                        <div class="stat-accent blue"></div>
+                        <div class="stat-label">Akun Login Terdaftar</div>
+                        <div class="stat-val">{{ $registeredAccounts }} <span class="unit">akun</span></div>
+                    </div>
                 </div>
-                <div class="stat">
-                    <div class="stat-accent green"></div>
-                    <div class="stat-label">Akun Aktif</div>
-                    <div class="stat-val">{{ $activeAccounts }} <span class="unit">aktif</span></div>
+                <div class="stat-item">
+                    <div class="stat">
+                        <div class="stat-accent green"></div>
+                        <div class="stat-label">Akun Aktif</div>
+                        <div class="stat-val">{{ $activeAccounts }} <span class="unit">aktif</span></div>
+                    </div>
                 </div>
             </div>
 
@@ -218,17 +319,13 @@
                                 <th>No</th>
                                 <th>Nama & Kontak</th>
                                 <th>Email Login</th>
-                                <th>Riwayat Belanja</th>
                                 <th>Status Akun</th>
-                                <th style="text-align: right;">Aksi</th>
+                                <th style="text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($customers as $idx => $c)
                             @php
-                                $ordersCount = $c->sales->count();
-                                $totalSpent = $c->sales->whereNotIn('shipping_status', ['rejected', 'cancelled'])->sum('total');
-                                $lastOrder = $c->sales->first();
                                 $ordersSummary = $c->sales->map(fn ($s) => [
                                     'invoice_no' => $s->invoice_no,
                                     'date'       => \Carbon\Carbon::parse($s->date)->format('d M Y'),
@@ -236,6 +333,7 @@
                                     'payment'    => $s->payment_label,
                                     'shipping'   => $s->shipping_label,
                                 ]);
+                                $isActive = $c->user ? (bool) $c->user->is_active : false;
                             @endphp
                             <tr>
                                 <td>{{ $idx + 1 }}</td>
@@ -243,47 +341,37 @@
                                     <strong style="color: var(--text);">{{ $c->name }}</strong>
                                     <div style="font-size: 11.5px; color: var(--muted);">{{ $c->phone ?? 'Tanpa No. HP' }}</div>
                                     @if($c->address)
-                                        <div style="font-size: 11px; color: var(--muted); max-width: 210px; white-space: normal;">{{ $c->address }}</div>
+                                        <div style="font-size: 11px; color: var(--muted); max-width: 240px; white-space: normal;">{{ $c->address }}</div>
                                     @endif
                                 </td>
                                 <td>{{ $c->user ? $c->user->email : ($c->email ?? '-') }}</td>
                                 <td>
-                                    <strong>{{ $ordersCount }} pesanan</strong>
-                                    <div style="font-size: 11.5px; color: #15803d; font-weight: 600;">Total: Rp {{ number_format($totalSpent, 0, ',', '.') }}</div>
-                                    @if($lastOrder)
-                                        <div style="font-size: 11px; color: var(--muted);">Terakhir: {{ \Carbon\Carbon::parse($lastOrder->date)->format('d M Y') }}</div>
-                                    @endif
-                                </td>
-                                <td>
                                     @if($c->user)
-                                        @if($c->user->is_active)
-                                            <span class="badge-account active">Aktif</span>
-                                        @else
-                                            <span class="badge-account inactive">Nonaktif</span>
-                                        @endif
+                                        <span class="status-txt {{ $isActive ? 'aktif' : 'nonaktif' }}">
+                                            <span class="status-dot"></span>
+                                            {{ $isActive ? 'Aktif' : 'Nonaktif' }}
+                                        </span>
                                     @else
-                                        <span class="badge-account offline">Belum Ada Akun</span>
+                                        <span class="status-txt offline">
+                                            <span class="status-dot"></span>
+                                            Belum Ada Akun
+                                        </span>
                                     @endif
                                 </td>
-                                <td style="text-align: right;">
-                                    <button type="button" class="btn-sm"
-                                        onclick='openHistoryModal("{{ addslashes($c->name) }}", @json($ordersSummary))'>
-                                        Riwayat ({{ $ordersCount }})
+                                <td style="text-align: center;">
+                                    <button type="button" class="btn-edit-menu"
+                                        onclick='toggleCustMenu(event, this, @json($c), {{ $c->user ? ($c->user->is_active ? "true" : "false") : "true" }}, @json($ordersSummary))'>
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 20h9"></path>
+                                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                                        </svg>
+                                        Edit
                                     </button>
-                                    <button type="button" class="btn-sm primary"
-                                        onclick='openEditCustomerModal(@json($c), {{ $c->user ? ($c->user->is_active ? "true" : "false") : "true" }})'>
-                                        Edit Akun
-                                    </button>
-                                    <form method="POST" action="{{ route('customers.destroy', $c->id) }}" style="display:inline;" onsubmit="return confirm('Hapus akun pelanggan {{ $c->name }}?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-sm" style="color:#b91c1c; border-color:#fca5a5;">Hapus</button>
-                                    </form>
                                 </td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" style="text-align: center; padding: 36px; color: var(--muted);">Belum ada pelanggan terdaftar.</td>
+                                <td colspan="5" style="text-align: center; padding: 36px; color: var(--muted);">Belum ada pelanggan terdaftar.</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -319,12 +407,12 @@
                 </div>
             </div>
             <div class="f-group">
-                <label>Nomor Telepon / WhatsApp (Opsional)</label>
-                <input type="text" name="phone" class="f-input" placeholder="Masukkan No Telp Pelanggan">
+                <label>Nomor Telepon / WhatsApp</label>
+                <input type="text" name="phone" class="f-input" placeholder="Masukkan No Telp Pelanggan" required>
             </div>
             <div class="f-group">
-                <label>Alamat Pengiriman (Opsional)</label>
-                <textarea name="address" class="f-input" rows="2" placeholder="Masukkan alamat usaha pelanggan"></textarea>
+                <label>Alamat Pengiriman</label>
+                <textarea name="address" class="f-input" rows="2" placeholder="Masukkan alamat usaha pelanggan" required></textarea>
             </div>
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
                 <button type="button" class="btn-sm" onclick="closeModal('customerModal')">Batal</button>
@@ -349,11 +437,11 @@
             </div>
             <div class="f-group">
                 <label>Nomor Telepon / WhatsApp</label>
-                <input type="text" name="phone" id="ecPhone" class="f-input">
+                <input type="text" name="phone" id="ecPhone" class="f-input" required>
             </div>
             <div class="f-group">
                 <label>Alamat Pengiriman</label>
-                <textarea name="address" id="ecAddress" class="f-input" rows="2"></textarea>
+                <textarea name="address" id="ecAddress" class="f-input" rows="2" required></textarea>
             </div>
             <div class="f-group">
                 <label>Reset Kata Sandi Baru (Kosongkan jika tidak ingin mengubah)</label>
@@ -363,9 +451,15 @@
                 </div>
             </div>
             <div class="f-group">
-                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                    <input type="checkbox" name="is_active" id="ecActive" value="1">
-                    <span>Akun Aktif (Pelanggan diizinkan login & memesan)</span>
+                <label class="switch-row" for="ecActive">
+                    <span class="switch-text">
+                        <span id="ecActiveTitle">Akun Aktif</span>
+                        <span class="switch-sub" id="ecActiveSub">Pelanggan diizinkan login &amp; memesan</span>
+                    </span>
+                    <span class="toggle-switch">
+                        <input type="checkbox" name="is_active" id="ecActive" value="1" onclick="return handleActiveSwitchClick(event)">
+                        <span class="toggle-slider"></span>
+                    </span>
                 </label>
             </div>
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
@@ -378,42 +472,221 @@
 
 {{-- MODAL RIWAYAT PESANAN PELANGGAN --}}
 <div class="modal-overlay" id="historyModal">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width: 600px;">
         <div class="modal-head">
             <h3 id="historyTitle">Riwayat Pesanan</h3>
-            <button class="close-btn" onclick="closeModal('historyModal')">&times;</button>
         </div>
         <div id="historyBody"></div>
-        <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 18px;">
+            <a id="historyPdfBtn" href="#" class="btn-sm primary">⬇ Unduh PDF</a>
             <button type="button" class="btn-sm" onclick="closeModal('historyModal')">Tutup</button>
         </div>
     </div>
 </div>
+
+{{-- MODAL KONFIRMASI NONAKTIFKAN AKUN --}}
+<div class="modal-overlay pop" id="deactivateConfirmModal" style="z-index: 1100;">
+    <div class="modal-box" style="max-width: 390px;">
+        <div class="del-icon-wrap" style="background: #fffbeb; border-color: #fde68a; color: #d97706;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        </div>
+        <div class="modal-head" style="margin-bottom: 8px;">
+            <h3>Nonaktifkan Akun Pelanggan?</h3>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.55;">
+            Apakah Anda yakin ingin menonaktifkan akun pelanggan <strong id="deactivateCustomerLabel" style="color: var(--text);"></strong>? Pelanggan ini tidak akan bisa login maupun memesan tahu.
+        </p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px;">
+            <button type="button" class="btn-sm" onclick="cancelDeactivateSwitch()">Batal</button>
+            <button type="button" class="btn-sm danger-solid" onclick="confirmDeactivateSwitch()">Ya, Nonaktifkan</button>
+        </div>
+    </div>
+</div>
+
+{{-- MODAL KONFIRMASI HAPUS AKUN PELANGGAN --}}
+<div class="modal-overlay" id="deleteCustomerModal">
+    <div class="modal-box" style="max-width: 400px;">
+        <div class="del-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+        </div>
+        <div class="modal-head" style="margin-bottom: 8px;">
+            <h3>Konfirmasi Hapus Akun</h3>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.55;">
+            Apakah Anda yakin ingin menghapus akun pelanggan <strong id="deleteCustomerLabel" style="color: var(--text);"></strong>? Data akun login pelanggan ini akan dihapus.
+        </p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px;">
+            <button type="button" class="btn-sm" onclick="closeModal('deleteCustomerModal')">Batal</button>
+            <button type="button" class="btn-sm danger-solid" onclick="confirmCustDelete()">Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
+{{-- DROPDOWN AKSI PELANGGAN --}}
+<div class="act-menu-pop" id="custActionMenu">
+    <button type="button" class="act-menu-item" onclick="handleCustHistory()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        Riwayat Pesanan
+    </button>
+    <button type="button" class="act-menu-item" onclick="handleCustEdit()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        Edit Akun
+    </button>
+    <button type="button" class="act-menu-item danger" onclick="handleCustDelete()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+        Hapus
+    </button>
+</div>
+<form id="deleteCustomerForm" method="POST" action="" style="display: none;">
+    @csrf
+    @method('DELETE')
+</form>
 @endsection
 
 @push('scripts')
 <script>
+let activeCustData = null;
+let activeCustIsActive = true;
+let activeCustOrders = [];
+let activeCustBtn = null;
+
 document.addEventListener("DOMContentLoaded", function () {
     const wrap = document.getElementById('profileWrap');
     const btn  = document.getElementById('profileBtn');
     btn.addEventListener('click', e => { e.stopPropagation(); wrap.classList.toggle('open'); });
-    document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
+    document.addEventListener('click', e => {
+        if (!wrap.contains(e.target)) wrap.classList.remove('open');
+        const menu = document.getElementById('custActionMenu');
+        if (menu && !menu.contains(e.target) && (!activeCustBtn || !activeCustBtn.contains(e.target))) {
+            closeCustMenu();
+        }
+    });
+    window.addEventListener('scroll', closeCustMenu, true);
 });
+
+function toggleCustMenu(e, btnEl, cust, isActive, orders) {
+    e.stopPropagation();
+    const menu = document.getElementById('custActionMenu');
+    const isSame = activeCustBtn === btnEl && menu.classList.contains('open');
+    closeCustMenu();
+    if (isSame) return;
+
+    activeCustData = cust;
+    activeCustIsActive = isActive;
+    activeCustOrders = orders;
+    activeCustBtn = btnEl;
+    btnEl.classList.add('active');
+
+    menu.classList.add('open');
+    const rect = btnEl.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    let top = rect.bottom + 6;
+    if (top + menuRect.height > window.innerHeight - 12) {
+        top = rect.top - menuRect.height - 6;
+    }
+    let left = rect.right - menuRect.width;
+    if (left < 12) left = 12;
+
+    menu.style.top = top + 'px';
+    menu.style.left = left + 'px';
+}
+
+function closeCustMenu() {
+    const menu = document.getElementById('custActionMenu');
+    if (menu) menu.classList.remove('open');
+    if (activeCustBtn) activeCustBtn.classList.remove('active');
+    activeCustBtn = null;
+}
+
+function handleCustHistory() {
+    if (!activeCustData) return;
+    const c = activeCustData;
+    const orders = activeCustOrders;
+    closeCustMenu();
+    openHistoryModal(c.id, c.name, orders);
+}
+
+function handleCustEdit() {
+    if (!activeCustData) return;
+    const c = activeCustData;
+    const isAct = activeCustIsActive;
+    closeCustMenu();
+    openEditCustomerModal(c, isAct);
+}
+
+function handleCustDelete() {
+    if (!activeCustData) return;
+    const c = activeCustData;
+    closeCustMenu();
+    document.getElementById('deleteCustomerLabel').innerText = c.name;
+    document.getElementById('deleteCustomerForm').action = '/pelanggan/' + c.id;
+    openModal('deleteCustomerModal');
+}
+
+function confirmCustDelete() {
+    document.getElementById('deleteCustomerForm').submit();
+}
 
 function openModal(id) { document.getElementById(id).classList.add('active'); }
 function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function syncActiveSwitchLabel() {
+    const isChecked = document.getElementById('ecActive').checked;
+    document.getElementById('ecActiveTitle').innerText = isChecked ? 'Akun Aktif' : 'Akun Nonaktif';
+    document.getElementById('ecActiveSub').innerText = isChecked
+        ? 'Pelanggan diizinkan login & memesan'
+        : 'Pelanggan tidak dapat login & memesan';
+}
+
+function handleActiveSwitchClick(e) {
+    const cb = document.getElementById('ecActive');
+    // Saat user menggeser dari Aktif (ON) ke Nonaktif (OFF), tahan dulu & tampilkan popup konfirmasi
+    if (!cb.checked) {
+        e.preventDefault();
+        cb.checked = true;
+        document.getElementById('deactivateCustomerLabel').innerText = document.getElementById('ecName').value || 'ini';
+        openModal('deactivateConfirmModal');
+        return false;
+    }
+    syncActiveSwitchLabel();
+    return true;
+}
+
+function confirmDeactivateSwitch() {
+    document.getElementById('ecActive').checked = false;
+    syncActiveSwitchLabel();
+    closeModal('deactivateConfirmModal');
+}
+
+function cancelDeactivateSwitch() {
+    document.getElementById('ecActive').checked = true;
+    syncActiveSwitchLabel();
+    closeModal('deactivateConfirmModal');
+}
 
 function openEditCustomerModal(c, isActive) {
     document.getElementById('ecName').value = c.name || '';
     document.getElementById('ecPhone').value = c.phone || '';
     document.getElementById('ecAddress').value = c.address || '';
     document.getElementById('ecActive').checked = !!isActive;
+    syncActiveSwitchLabel();
     document.getElementById('editCustomerForm').action = '/pelanggan/' + c.id + '/update';
     openModal('editCustomerModal');
 }
 
-function openHistoryModal(name, orders) {
-    document.getElementById('historyTitle').innerText = 'Riwayat Transaksi: ' + name;
+function openHistoryModal(customerId, name, orders) {
+    document.getElementById('historyTitle').innerText = 'Riwayat Pesanan: ' + name;
+    document.getElementById('historyPdfBtn').href = '/pelanggan/' + customerId + '/riwayat-pdf';
     const body = document.getElementById('historyBody');
 
     if (!orders || orders.length === 0) {

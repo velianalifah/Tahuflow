@@ -182,9 +182,8 @@
                                 <th>Pelanggan & Alamat</th>
                                 <th>Detail Produk</th>
                                 <th>Total & Transfer Bank</th>
-                                <th>Status Pengiriman</th>
-                                <th>Kelola Konfirmasi & Pengiriman</th>
-                                <th style="text-align: right;">Invoice</th>
+                                <th>Status Pesanan</th>
+                                <th style="text-align: center;">Invoice</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -202,17 +201,17 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td style="white-space: normal; max-width: 240px;">
+                                <td style="white-space: nowrap;">
                                     @foreach($sale->items as $it)
                                         @php
                                             $pName = $it->product ? $it->product->name : 'Tahu';
                                             $pUnit = $it->product ? $it->product->unit : '';
                                             $isKuning = stripos($pName, 'kuning') !== false;
                                         @endphp
-                                        <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font-size: 12.5px;">
-                                            <span style="width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; {{ $isKuning ? 'background:#ebd282;border:1.5px solid #b8942e;' : 'background:#f5efe2;border:1.5px solid #c5b49b;' }}"></span>
-                                            <strong style="color: var(--text);">{{ $pName }}</strong>
-                                            <span style="background: #f8f4ec; border: 1px solid #e8dfd3; color: #5c3d24; font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 5px;">{{ number_format($it->qty, 0, ',', '.') }}{{ $pUnit ? ' ' . $pUnit : '' }}</span>
+                                        <div style="display: flex; align-items: center; gap: 7px; margin-bottom: {{ $loop->last ? '0' : '5px' }}; font-size: 12.5px; white-space: nowrap;">
+                                            <span style="width: 9px; height: 9px; border-radius: 2.5px; flex-shrink: 0; {{ $isKuning ? 'background:#ebd282;border:1.5px solid #b8942e;' : 'background:#f5efe2;border:1.5px solid #c5b49b;' }}"></span>
+                                            <span style="font-weight: 700; color: var(--text);">{{ $pName }}</span>
+                                            <span style="color: var(--muted); font-size: 12px;">({{ number_format($it->qty, 0, ',', '.') }}{{ $pUnit ? ' ' . $pUnit : '' }})</span>
                                         </div>
                                     @endforeach
                                 </td>
@@ -225,33 +224,36 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="badge-status {{ $sale->shipping_status ?: 'waiting' }}">
-                                        {{ $sale->shipping_label }}
-                                    </span>
+                                    @if(in_array($sale->shipping_status, ['shipping', 'delivered', 'rejected', 'cancelled'], true))
+                                        <span class="badge-status {{ $sale->shipping_status ?: 'waiting' }}">
+                                            {{ $sale->shipping_label }}
+                                        </span>
+                                    @else
+                                        <form method="POST" action="{{ route('sales.updateStatus', $sale->id) }}" style="display: inline-block;">
+                                            @csrf
+                                            <select name="shipping_status" class="select-status" onchange="this.form.submit()">
+                                                @if(($sale->shipping_status ?: 'waiting') === 'waiting')
+                                                    <option value="waiting" selected disabled hidden>Menunggu Konfirmasi</option>
+                                                @endif
+                                                <option value="confirmed" {{ $sale->shipping_status == 'confirmed' ? 'selected' : '' }}>Konfirmasi Pesanan</option>
+                                                <option value="rejected" {{ $sale->shipping_status == 'rejected' ? 'selected' : '' }}>Tolak Pesanan</option>
+                                                <option value="packing" {{ $sale->shipping_status == 'packing' ? 'selected' : '' }}>Sedang Dikemas</option>
+                                                <option value="shipping" {{ $sale->shipping_status == 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
+                                                <option value="delivered" {{ $sale->shipping_status == 'delivered' ? 'selected' : '' }}>Telah Dikirim</option>
+                                            </select>
+                                        </form>
+                                    @endif
+
                                     @if($sale->tracking_estimate)
-                                        <div style="font-size: 11px; color: var(--muted); max-width: 190px; white-space: normal; margin-top: 3px;">
+                                        <div style="font-size: 11px; color: var(--muted); max-width: 210px; white-space: normal; margin-top: 4px;">
                                             {{ $sale->tracking_estimate }}
                                         </div>
                                     @endif
                                     @if($sale->rejection_reason && $sale->shipping_status === 'rejected')
-                                        <div style="font-size: 11px; color: #b91c1c; max-width: 160px; white-space: normal; margin-top: 2px;">
+                                        <div style="font-size: 11px; color: #b91c1c; max-width: 190px; white-space: normal; margin-top: 2px;">
                                             Alasan: {{ $sale->rejection_reason }}
                                         </div>
                                     @endif
-                                </td>
-                                <td>
-                                    <form method="POST" action="{{ route('sales.updateStatus', $sale->id) }}" style="display: inline-block;">
-                                        @csrf
-                                        <select name="shipping_status" class="select-status" onchange="this.form.submit()">
-                                            <option value="waiting" {{ $sale->shipping_status == 'waiting' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
-                                            <option value="confirmed" {{ $sale->shipping_status == 'confirmed' ? 'selected' : '' }}>Dikonfirmasi (Otomatis Dikemas 2 Jam)</option>
-                                            <option value="packing" {{ $sale->shipping_status == 'packing' ? 'selected' : '' }}>Sedang Dikemas</option>
-                                            <option value="shipping" {{ $sale->shipping_status == 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
-                                            <option value="delivered" {{ $sale->shipping_status == 'delivered' ? 'selected' : '' }}>Selesai / Diterima</option>
-                                            <option value="rejected" {{ $sale->shipping_status == 'rejected' ? 'selected' : '' }}>Tolak Pesanan (Stok Kembali)</option>
-                                            <option value="cancelled" {{ $sale->shipping_status == 'cancelled' ? 'selected' : '' }}>Batalkan (Stok Kembali)</option>
-                                        </select>
-                                    </form>
                                 </td>
                                 <td style="text-align: center;">
                                     <a href="{{ route('sales.invoice', $sale->id) }}" target="_blank" class="btn-action-sm">Lihat</a>
@@ -259,7 +261,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="7" style="text-align: center; padding: 36px; color: var(--muted);">Tidak ada transaksi yang cocok.</td>
+                                <td colspan="6" style="text-align: center; padding: 36px; color: var(--muted);">Tidak ada transaksi yang cocok.</td>
                             </tr>
                             @endforelse
                         </tbody>
