@@ -331,57 +331,115 @@
     }
 
     /* ─────────────── RESPONSIVE ─────────────── */
-    .mob-brand { display: none; }
+    .mob-hero { display: none; }
 
     @media (max-width: 720px) {
-        body { overflow-y: auto; }
-        .page { flex-direction: column; min-height: 100vh; }
+        body { overflow-y: auto; background: #faf7f2; }
+        .page { flex-direction: column; min-height: 100vh; min-height: 100dvh; background: #faf7f2; }
         .left { display: none; }
         .right {
             flex: 1;
-            padding: 20px 16px 28px;
+            padding: 0 0 max(32px, env(safe-area-inset-bottom));
             flex-direction: column;
-            justify-content: center;
-            background: linear-gradient(180deg, #3b2718 0%, #3b2718 190px, #faf7f2 190px, #faf7f2 100%);
-        }
-        .mob-brand {
-            display: flex;
+            justify-content: flex-start;
             align-items: center;
-            gap: 11px;
-            margin-bottom: 18px;
+            background: #faf7f2;
+        }
+        .mob-hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
             width: 100%;
-            max-width: 380px;
-            animation: fadeUp 0.45s cubic-bezier(.22,1,.36,1) both;
+            padding: 48px 24px 74px;
+            background: linear-gradient(155deg, #3b2718 0%, #2a1b10 100%);
+            border-radius: 0 0 30px 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 26px rgba(59, 39, 24, 0.16);
+            animation: fadeIn 0.45s ease both;
+        }
+        .mob-hero::before {
+            content: '';
+            position: absolute;
+            width: 220px; height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(235, 210, 130, 0.18) 0%, transparent 70%);
+            top: -70px; right: -50px;
+            pointer-events: none;
+        }
+        .mob-hero::after {
+            content: '';
+            position: absolute;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(235, 210, 130, 0.10) 0%, transparent 70%);
+            bottom: -50px; left: -40px;
+            pointer-events: none;
         }
         .mob-brand-logo {
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
             object-fit: cover;
-            border: 2px solid rgba(235,210,130,0.45);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+            border: 2px solid rgba(235, 210, 130, 0.55);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+            margin-bottom: 12px;
+            position: relative; z-index: 2;
+            animation: floatLogo 4s ease-in-out 0.6s infinite;
         }
         .mob-brand-name {
-            font-size: 18px;
+            font-size: 22px;
             font-weight: 800;
             color: #ffffff;
-            letter-spacing: -0.3px;
+            letter-spacing: -0.4px;
+            position: relative; z-index: 2;
         }
         .mob-brand-name span { color: #ebd282; }
+        .mob-brand-pill {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(235, 210, 130, 0.14);
+            border: 1px solid rgba(235, 210, 130, 0.32);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #ebd282;
+            position: relative; z-index: 2;
+        }
         .mob-brand-sub {
-            font-size: 11.5px;
-            color: rgba(255,255,255,0.65);
-            margin-top: 1px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.68);
+            margin-top: 8px;
+            max-width: 260px;
+            line-height: 1.45;
+            position: relative; z-index: 2;
         }
         .form-box {
-            max-width: 380px;
+            width: calc(100% - 32px);
+            max-width: 382px;
+            margin-top: -42px;
+            position: relative; z-index: 5;
             background: #ffffff;
-            border: 1px solid #e8dfd3;
-            border-radius: 16px;
-            padding: 24px 20px 20px;
-            box-shadow: 0 14px 34px rgba(59, 39, 24, 0.10);
+            border: 1px solid #ece3d5;
+            border-radius: 20px;
+            padding: 26px 22px 22px;
+            box-shadow: 0 18px 40px rgba(59, 39, 24, 0.11);
         }
-        .form-heading h2 { font-size: 20px; }
+        .form-heading { margin-bottom: 18px; }
+        .form-heading h2 { font-size: 19px; color: #3b2718; }
+        .form-heading p { font-size: 12.5px; }
+        .field input { height: 44px; border-radius: 10px; font-size: 13.5px; }
+        .btn-submit {
+            height: 44px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ebd282 0%, #dfc065 100%);
+            box-shadow: 0 6px 16px rgba(212, 175, 55, 0.28);
+            font-size: 14px;
+        }
         .form-foot { margin-top: 16px; color: #9ca3af; }
     }
 </style>
@@ -414,12 +472,11 @@
 
     {{-- RIGHT --}}
     <div class="right">
-        <div class="mob-brand">
+        <div class="mob-hero">
             <img src="{{ asset('images/tahu-logo.jpg') }}" alt="TahuFlow Logo" class="mob-brand-logo">
-            <div>
-                <div class="mob-brand-name">Tahu<span>Flow</span></div>
-                <div class="mob-brand-sub">Pabrik Tahu ADR</div>
-            </div>
+            <div class="mob-brand-name">Tahu<span>Flow</span></div>
+            <div class="mob-brand-pill">Pabrik Tahu ADR</div>
+            <div class="mob-brand-sub">Kelola operasional &amp; pemesanan tahu segar dalam satu genggaman.</div>
         </div>
         <div class="form-box">
             <div class="form-heading">

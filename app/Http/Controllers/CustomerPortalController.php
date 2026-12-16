@@ -86,15 +86,6 @@ class CustomerPortalController extends Controller
      */
     public function placeOrder(Request $request)
     {
-        if (!Sale::isOrderOpen()) {
-            $openHour = str_pad((string) config('tahuflow.order_open_hour', 7), 2, '0', STR_PAD_LEFT);
-            $closeHour = str_pad((string) config('tahuflow.order_close_hour', 16), 2, '0', STR_PAD_LEFT);
-
-            return back()->withErrors([
-                "Mohon maaf, open order daring hanya dibuka pukul {$openHour}:00 – {$closeHour}:00 WIB. Silakan pesan kembali besok mulai pukul {$openHour}:00 WIB.",
-            ])->withInput();
-        }
-
         $validated = $request->validate([
             'items'              => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
@@ -103,10 +94,11 @@ class CustomerPortalController extends Controller
             'delivery_address'   => 'required|string|max:500',
             'latitude'           => 'required|numeric|between:-90,90',
             'longitude'          => 'required|numeric|between:-180,180',
-            'notes'              => 'nullable|string|max:255',
+            'notes'              => 'required|string|max:255',
         ], [
             'latitude.required'  => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
             'longitude.required' => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
+            'notes.required'     => 'Patokan alamat pengiriman wajib diisi.',
         ]);
 
         $factoryLat = (float) config('tahuflow.factory_lat', -6.9310779644242);

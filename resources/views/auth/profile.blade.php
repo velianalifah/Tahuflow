@@ -95,7 +95,7 @@
 
     .bottom-actions {
         margin-top: 20px;
-        display: flex;
+        display: none;
         justify-content: flex-start;
     }
     .btn-back-brown {
@@ -120,6 +120,8 @@
         .sidebar { display: none; }
         .main { margin-left: 0; }
         .grid-2 { grid-template-columns: 1fr; }
+        .bottom-actions { display: flex; margin-top: 14px; }
+        .btn-back-brown { padding: 7px 13px; font-size: 12px; border-radius: 7px; }
     }
 </style>
 @endpush

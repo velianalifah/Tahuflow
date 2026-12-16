@@ -129,8 +129,34 @@
     .badge-status.delivered, .badge-status.paid { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
     .badge-status.rejected, .badge-status.cancelled { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
+    .mob-ord-list { display: none; padding: 12px; flex-direction: column; gap: 10px; }
+    .mob-ord-card {
+        background: #fdfaf5; border: 1px solid var(--border); border-radius: 10px;
+        padding: 12px 13px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .mob-ord-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
     @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } .stat-row { grid-template-columns: 1fr; } }
-    @media (max-width: 600px) { .date-widget { display: none; } }
+    @media (max-width: 600px) {
+        .date-widget { display: none; }
+        .welcome-hero { padding: 16px; margin-bottom: 14px; border-radius: 11px; }
+        .welcome-hero h1 { font-size: 16.5px; line-height: 1.3; margin-bottom: 5px; }
+        .welcome-hero p { font-size: 12px; }
+        .stat-row { grid-template-columns: 1fr 1fr !important; gap: 10px !important; margin-bottom: 16px; }
+        .stat { padding: 13px 14px; }
+        .stat-label { font-size: 10px; margin-bottom: 4px; }
+        .stat-val { font-size: 20px; }
+        .stat-val .unit { font-size: 12px; }
+        .section-title { font-size: 14.5px; margin-bottom: 10px; }
+        .product-grid { grid-template-columns: 1fr; gap: 10px; margin-bottom: 18px; }
+        .product-card { padding: 14px; }
+        .p-head { margin-bottom: 8px; }
+        .p-price { font-size: 16px; }
+        .p-stock { margin-bottom: 10px; }
+        .card-head h3 { font-size: 13.5px; }
+        .tbl-wrap { display: none; }
+        .mob-ord-list { display: flex; }
+    }
 </style>
 @endpush
 
@@ -287,6 +313,43 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+                <div class="mob-ord-list">
+                    @forelse($recentOrders as $order)
+                    <div class="mob-ord-card">
+                        <div class="mob-ord-row">
+                            <div>
+                                <div style="font-size: 12.5px; font-weight: 800; color: var(--text);">{{ $order->invoice_no }}</div>
+                                <div style="font-size: 11px; color: var(--muted);">{{ \Carbon\Carbon::parse($order->date)->format('d M Y') }}</div>
+                            </div>
+                            <strong style="font-size: 13.5px; color: #3b2718;">Rp {{ number_format($order->total, 0, ',', '.') }}</strong>
+                        </div>
+                        <div class="mob-ord-row" style="flex-wrap: wrap;">
+                            <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                <span class="badge-status {{ $order->payment_status === 'paid' ? 'paid' : 'unpaid' }}">
+                                    {{ $order->payment_status === 'paid' ? 'Lunas' : 'Belum Lunas' }}
+                                </span>
+                                <span class="badge-status {{ $order->shipping_status ?: 'waiting' }}">
+                                    {{ $order->shipping_label }}
+                                </span>
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                @if($order->payment_status !== 'paid' && !in_array($order->shipping_status, ['cancelled', 'rejected']))
+                                    <a href="{{ route('pelanggan.payment', $order->id) }}" style="padding: 4px 9px; background: var(--yellow); color: #3b2718; border-radius: 5px; text-decoration: none; font-size: 11.5px; font-weight: 700;">
+                                        Bayar
+                                    </a>
+                                @endif
+                                <a href="{{ route('pelanggan.invoice', $order->id) }}" target="_blank" style="padding: 4px 9px; border: 1px solid var(--border); background: #fff; border-radius: 5px; text-decoration: none; font-size: 11.5px; font-weight: 600; color: var(--text);">
+                                    Invoice
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div style="text-align: center; padding: 24px; color: var(--muted); font-size: 12.5px;">
+                        Anda belum memiliki riwayat pesanan.
+                    </div>
+                    @endforelse
                 </div>
             </div>
         </div>

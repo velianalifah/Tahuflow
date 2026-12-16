@@ -45,13 +45,20 @@ class Sale extends Model
 
     /**
      * Estimasi durasi pengiriman (jam) berdasarkan radius jarak dari pabrik:
-     * - Radius <= 5 km  -> 2 jam
-     * - Radius > 5 km   -> 4 jam (sekitar 10 km)
+     * - 1–5 km   (<= 5 km)   -> 1 jam
+     * - 5–10 km  (<= 10 km)  -> 2 jam
+     * - 10–15 km (> 10 km)   -> 3 jam
      */
     public function deliveryDurationHours(): int
     {
         $distance = (float) ($this->distance_km ?? 5);
-        return $distance <= 5 ? 2 : 4;
+        if ($distance <= 5) {
+            return 1;
+        }
+        if ($distance <= 10) {
+            return 2;
+        }
+        return 3;
     }
 
     /**
@@ -122,23 +129,41 @@ class Sale extends Model
     }
 
     /**
-     * Hitung waktu selesai dikemas / mulai pengiriman otomatis:
-     * - Radius <= 5 km : +2 jam di hari yang sama
-     * - Radius > 5 km  : dijadwalkan besok mulai pukul 07:00 WIB (est. kirim 4 jam)
+     * Hitung waktu selesai dikemas (30 menit) / estimasi mulai pengiriman otomatis:
+     * - Jam operasional (07:00 - 15:00 WIB, last pengiriman kurir 15:00)
+     *   & estimasi tiba (waktu konfirmasi + 30 menit kemas + durasi kirim) <= 16:00 WIB : dikirim hari yang sama
+     * - Lewat jam 15:00 WIB atau estimasi tiba melebihi jam kerja (16:00 WIB) : dikirim besok mulai 07:00 WIB
      */
     public function packingEstimateFrom(\Illuminate\Support\Carbon $confirmedAt): \Illuminate\Support\Carbon
     {
-        $distance = (float) ($this->distance_km ?? 5);
-        if ($distance <= 5) {
-            return $confirmedAt->copy()->addHours(2);
+        $openHour = (int) config('tahuflow.order_open_hour', 7);
+        $closeHour = (int) config('tahuflow.order_close_hour', 16);
+        $lastDispatchHour = 15;
+
+        $confirmedWib = $confirmedAt->copy()->timezone('Asia/Jakarta');
+        $durationHours = $this->deliveryDurationHours();
+
+        $openLimit = $confirmedWib->copy()->setTime($openHour, 0, 0);
+        $lastDispatchLimit = $confirmedWib->copy()->setTime($lastDispatchHour, 0, 0);
+        $closeLimit = $confirmedWib->copy()->setTime($closeHour, 0, 0);
+
+        $packingDoneWib = $confirmedWib->copy()->addMinutes(30);
+        $estimatedArrivalWib = $packingDoneWib->copy()->addHours($durationHours);
+
+        if (
+            $confirmedWib->gte($openLimit)
+            && $packingDoneWib->lte($lastDispatchLimit)
+            && $estimatedArrivalWib->lte($closeLimit)
+        ) {
+            return $packingDoneWib->copy()->utc();
         }
 
-        $openHour = (int) config('tahuflow.order_open_hour', 7);
-        return $confirmedAt->copy()
-            ->timezone('Asia/Jakarta')
-            ->addDay()
-            ->setTime($openHour, 0, 0)
-            ->utc();
+        // Jika masih dini hari (< 07:00 WIB), kirim pagi hari ini jam 07:00; selain itu besok jam 07:00
+        $targetDay = $confirmedWib->lt($openLimit)
+            ? $confirmedWib->copy()
+            : $confirmedWib->copy()->addDay();
+
+        return $targetDay->setTime($openHour, 0, 0)->utc();
     }
 
     /**
@@ -147,11 +172,12 @@ class Sale extends Model
     public function getTrackingEstimateAttribute(): ?string
     {
         if ($this->shipping_status === 'packing' && $this->packing_estimated_at) {
-            $etaWib = $this->packing_estimated_at->timezone('Asia/Jakarta');
-            if ((float) ($this->distance_km ?? 5) > 5) {
-                return "Dikirim besok est " . $etaWib->format('H.i');
+            $etaWib = $this->packing_estimated_at->copy()->timezone('Asia/Jakarta');
+            $nowWib = now()->timezone('Asia/Jakarta');
+            if ($etaWib->isSameDay($nowWib)) {
+                return "Dikirim hari ini est " . $etaWib->format('H.i');
             }
-            return "Dikirim hari ini est " . $etaWib->format('H.i');
+            return "Dikirim besok est " . $etaWib->format('H.i');
         }
 
         if ($this->shipping_status === 'shipping' && $this->delivery_estimated_at) {

@@ -124,7 +124,18 @@
     .btn-action-sm.danger { color: #b91c1c; border-color: #fca5a5; }
     .btn-action-sm.danger:hover { background: #fef2f2; }
 
-    .select-status { padding: 4px 7px; font-size: 11.5px; font-weight: 600; border-radius: 5px; border: 1px solid var(--border); background: var(--white); outline: none; }
+    /* KONFIRMASI PESANAN (CENTANG & SILANG) */
+    .confirm-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn-icon-act {
+        width: 28px; height: 28px; border-radius: 7px; border: 1px solid transparent;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: transform .12s, box-shadow .15s, background .15s;
+    }
+    .btn-icon-act:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1); }
+    .btn-icon-act.approve { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .btn-icon-act.approve:hover { background: #bbf7d0; }
+    .btn-icon-act.reject { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+    .btn-icon-act.reject:hover { background: #fecaca; }
 
     .pagination-wrap { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
     .tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
@@ -259,24 +270,21 @@
                                     </div>
                                 </td>
                                 <td>
-                                    @if(in_array($sale->shipping_status, ['shipping', 'delivered', 'rejected', 'cancelled'], true))
-                                        <span class="badge-status {{ $sale->shipping_status ?: 'waiting' }}">
+                                    @php $curSt = $sale->shipping_status ?: 'waiting'; @endphp
+                                    @if($curSt === 'waiting')
+                                        <div class="confirm-actions">
+                                            <span class="badge-status waiting">{{ $sale->shipping_label }}</span>
+                                            <button type="button" class="btn-icon-act approve" title="Konfirmasi Pesanan" onclick="submitStatusDirect({{ $sale->id }}, 'confirmed')">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                            </button>
+                                            <button type="button" class="btn-icon-act reject" title="Tolak Pesanan" onclick="submitStatusDirect({{ $sale->id }}, 'rejected', '{{ $sale->invoice_no }}')">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                            </button>
+                                        </div>
+                                    @else
+                                        <span class="badge-status {{ $curSt }}">
                                             {{ $sale->shipping_label }}
                                         </span>
-                                    @else
-                                        <form method="POST" action="{{ route('sales.updateStatus', $sale->id) }}" style="display: inline-block;">
-                                            @csrf
-                                            <select name="shipping_status" class="select-status" onchange="this.form.submit()">
-                                                @if(($sale->shipping_status ?: 'waiting') === 'waiting')
-                                                    <option value="waiting" selected disabled hidden>Menunggu Konfirmasi</option>
-                                                @endif
-                                                <option value="confirmed" {{ $sale->shipping_status == 'confirmed' ? 'selected' : '' }}>Konfirmasi Pesanan</option>
-                                                <option value="rejected" {{ $sale->shipping_status == 'rejected' ? 'selected' : '' }}>Tolak Pesanan</option>
-                                                <option value="packing" {{ $sale->shipping_status == 'packing' ? 'selected' : '' }}>Sedang Dikemas</option>
-                                                <option value="shipping" {{ $sale->shipping_status == 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
-                                                <option value="delivered" {{ $sale->shipping_status == 'delivered' ? 'selected' : '' }}>Telah Dikirim</option>
-                                            </select>
-                                        </form>
                                     @endif
 
                                     @if($sale->tracking_estimate)
@@ -340,22 +348,19 @@
                         </div>
 
                         <div class="mob-sale-foot">
-                            @if(in_array($sale->shipping_status, ['shipping', 'delivered', 'rejected', 'cancelled'], true))
-                                <span class="badge-status {{ $sale->shipping_status ?: 'waiting' }}">{{ $sale->shipping_label }}</span>
+                            @php $curSt = $sale->shipping_status ?: 'waiting'; @endphp
+                            @if($curSt === 'waiting')
+                                <div class="confirm-actions">
+                                    <span class="badge-status waiting">{{ $sale->shipping_label }}</span>
+                                    <button type="button" class="btn-icon-act approve" title="Konfirmasi Pesanan" onclick="submitStatusDirect({{ $sale->id }}, 'confirmed')">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    </button>
+                                    <button type="button" class="btn-icon-act reject" title="Tolak Pesanan" onclick="submitStatusDirect({{ $sale->id }}, 'rejected', '{{ $sale->invoice_no }}')">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                    </button>
+                                </div>
                             @else
-                                <form method="POST" action="{{ route('sales.updateStatus', $sale->id) }}" style="width: 100%;">
-                                    @csrf
-                                    <select name="shipping_status" class="select-status" onchange="this.form.submit()">
-                                        @if(($sale->shipping_status ?: 'waiting') === 'waiting')
-                                            <option value="waiting" selected disabled hidden>Menunggu Konfirmasi</option>
-                                        @endif
-                                        <option value="confirmed" {{ $sale->shipping_status == 'confirmed' ? 'selected' : '' }}>Konfirmasi Pesanan</option>
-                                        <option value="rejected" {{ $sale->shipping_status == 'rejected' ? 'selected' : '' }}>Tolak Pesanan</option>
-                                        <option value="packing" {{ $sale->shipping_status == 'packing' ? 'selected' : '' }}>Sedang Dikemas</option>
-                                        <option value="shipping" {{ $sale->shipping_status == 'shipping' ? 'selected' : '' }}>Dalam Pengiriman</option>
-                                        <option value="delivered" {{ $sale->shipping_status == 'delivered' ? 'selected' : '' }}>Telah Dikirim</option>
-                                    </select>
-                                </form>
+                                <span class="badge-status {{ $curSt }}">{{ $sale->shipping_label }}</span>
                             @endif
 
                             <span style="font-size: 11px; font-weight: 600; color: {{ $sale->payment_status === 'paid' ? '#15803d' : '#b45309' }};">
@@ -378,6 +383,10 @@
         </div>
     </main>
 </div>
+<form id="statusUpdateForm" method="POST" action="" style="display: none;">
+    @csrf
+    <input type="hidden" name="shipping_status" id="statusUpdateInput" value="">
+</form>
 @endsection
 
 @push('scripts')
@@ -388,5 +397,15 @@ document.addEventListener("DOMContentLoaded", function () {
     btn.addEventListener('click', e => { e.stopPropagation(); wrap.classList.toggle('open'); });
     document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
 });
+
+function submitStatusDirect(saleId, newStatus, invoiceNo = '') {
+    if (newStatus === 'rejected' && !confirm('Tolak pesanan ' + invoiceNo + '?')) {
+        return;
+    }
+    const form = document.getElementById('statusUpdateForm');
+    form.action = '/transaksi/' + saleId + '/status';
+    document.getElementById('statusUpdateInput').value = newStatus;
+    form.submit();
+}
 </script>
 @endpush

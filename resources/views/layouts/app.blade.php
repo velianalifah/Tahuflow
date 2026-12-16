@@ -55,6 +55,16 @@
             color: #16a34a;
         }
 
+        @keyframes tahuLogoFloat {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50%      { transform: translateY(-3px) rotate(2deg); }
+        }
+        .s-logo,
+        .mob-drawer .s-logo {
+            animation: tahuLogoFloat 3.6s ease-in-out infinite;
+            will-change: transform;
+        }
+
         .pwd-wrap {
             position: relative;
             display: flex;
@@ -262,13 +272,17 @@
                 gap: 8px !important;
             }
             .tb-left {
+                display: flex !important;
+                align-items: center !important;
                 gap: 9px !important;
+                min-width: 0;
             }
             .tb-accent {
                 height: 24px !important;
+                flex-shrink: 0;
             }
             .tb-eyebrow {
-                font-size: 9px !important;
+                display: none !important;
             }
             .tb-left h2 {
                 font-size: 14px !important;
@@ -326,6 +340,59 @@
                 width: 100%;
             }
         }
+
+        /* ADMIN INCOMING ORDER POPUP NOTIF (CENTER MODAL) */
+        @keyframes toastPop {
+            from { opacity: 0; transform: scale(0.92) translateY(10px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .admin-order-toast {
+            position: fixed;
+            inset: 0;
+            background: rgba(43, 30, 22, 0.45);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1050;
+        }
+        .admin-order-toast.show { display: flex; }
+        .aot-box {
+            width: 100%;
+            max-width: 380px;
+            background: #ffffff;
+            border: 1.5px solid #ebd282;
+            border-radius: 15px;
+            box-shadow: 0 20px 44px rgba(59, 39, 24, 0.24);
+            padding: 20px;
+            animation: toastPop 0.25s cubic-bezier(.22, 1, .36, 1) both;
+        }
+        .aot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .aot-badge-wrap { display: flex; align-items: center; gap: 11px; min-width: 0; }
+        .aot-icon {
+            width: 40px; height: 40px; border-radius: 11px;
+            background: #fdf9ec; border: 1px solid #ebd282; color: #3b2718;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .aot-title { font-size: 14.5px; font-weight: 800; color: #3b2718; line-height: 1.3; }
+        .aot-desc { font-size: 12.5px; color: #78675a; margin-top: 4px; line-height: 1.45; }
+        .aot-close {
+            background: none; border: none; color: #78675a; font-size: 20px; line-height: 1;
+            width: 28px; height: 28px; border-radius: 7px; cursor: pointer; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background .15s, color .15s;
+        }
+        .aot-close:hover { background: #f8f4ec; color: #3b2718; }
+        .aot-actions { margin-top: 16px; display: flex; justify-content: flex-end; }
+        .aot-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 16px; border-radius: 8px;
+            background: #ebd282; color: #3b2718; font-size: 13px; font-weight: 700;
+            text-decoration: none; transition: background .15s, transform .12s;
+        }
+        .aot-btn:hover { background: #d4b65e; transform: translateY(-1px); }
     </style>
 </head>
 <body>
@@ -334,6 +401,48 @@
         <form id="mobLogoutForm" method="POST" action="{{ route('logout') }}" style="display: none;">
             @csrf
         </form>
+
+        @if(Auth::user()->role === 'admin' && !request()->routeIs('sales.*'))
+            @php
+                $waitingOrdersCount = \App\Models\Sale::where('type', 'online')
+                    ->where('shipping_status', 'waiting')
+                    ->count();
+                $latestWaitingOrder = $waitingOrdersCount > 0
+                    ? \App\Models\Sale::with('customer')
+                        ->where('type', 'online')
+                        ->where('shipping_status', 'waiting')
+                        ->orderBy('id', 'desc')
+                        ->first()
+                    : null;
+            @endphp
+            @if($waitingOrdersCount > 0)
+                <div class="admin-order-toast" id="adminOrderToast" data-count="{{ $waitingOrdersCount }}">
+                    <div class="aot-box">
+                        <div class="aot-head">
+                            <div class="aot-badge-wrap">
+                                <div class="aot-icon">🔔</div>
+                                <div>
+                                    <div class="aot-title">Ada {{ $waitingOrdersCount }} Pesanan Masuk!</div>
+                                    <div class="aot-desc">
+                                        @if($latestWaitingOrder)
+                                            Terbaru: <strong>{{ $latestWaitingOrder->customer ? $latestWaitingOrder->customer->name : $latestWaitingOrder->invoice_no }}</strong> menunggu konfirmasi Anda.
+                                        @else
+                                            Pesanan baru menunggu konfirmasi Anda.
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="aot-close" onclick="dismissAdminOrderToast()" aria-label="Tutup">&times;</button>
+                        </div>
+                        <div class="aot-actions">
+                            <a href="{{ route('sales.index', ['shipping_status' => 'waiting']) }}" class="aot-btn">
+                                Lihat Sekarang →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        @endif
     @endauth
     <script>
         function togglePassword(inputId, btn) {
@@ -411,7 +520,7 @@
                         <div class="msp-avatar">${initials}</div>
                         <div class="msp-info">
                             <div class="msp-name"></div>
-                            <div class="msp-role">★ ${userRole}</div>
+                            <div class="msp-role">${userRole}</div>
                         </div>
                     </div>
                     <div class="msp-actions">
@@ -434,7 +543,22 @@
                 sidebar.appendChild(profEl);
             }
             @endauth
+
+            const toast = document.getElementById('adminOrderToast');
+            if (toast) {
+                const count = toast.getAttribute('data-count');
+                if (sessionStorage.getItem('tahuflow_dismissed_orders') !== count) {
+                    toast.classList.add('show');
+                }
+            }
         });
+
+        function dismissAdminOrderToast() {
+            const toast = document.getElementById('adminOrderToast');
+            if (!toast) return;
+            sessionStorage.setItem('tahuflow_dismissed_orders', toast.getAttribute('data-count'));
+            toast.classList.remove('show');
+        }
     </script>
     @stack('scripts')
 </body>
