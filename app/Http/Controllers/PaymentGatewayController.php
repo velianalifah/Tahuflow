@@ -14,12 +14,24 @@ class PaymentGatewayController extends Controller
 
     public function webhook(Request $request): JsonResponse
     {
-        $payload = $request->validate([
-            'gateway_reference' => 'required|string',
-            'invoice_no'        => 'required|string',
-            'status'            => 'required|in:settlement,failed,expired',
-            'signature'         => 'required|string',
-        ]);
+        if ($request->has('order_id') && $request->has('signature_key')) {
+            $payload = $request->validate([
+                'order_id'           => 'required|string',
+                'status_code'        => 'required|string',
+                'gross_amount'       => 'required|string',
+                'signature_key'      => 'required|string',
+                'transaction_status' => 'required|string',
+                'fraud_status'       => 'nullable|string',
+            ]);
+        } else {
+            $payload = $request->validate([
+                'gateway_reference' => 'required|string',
+                'invoice_no'        => 'required|string',
+                'status'            => 'required|in:settlement,failed,expired',
+                'signature'         => 'required|string',
+                'amount'            => 'nullable|numeric',
+            ]);
+        }
 
         $result = $this->gateway->handleWebhook($payload);
 
@@ -31,10 +43,11 @@ class PaymentGatewayController extends Controller
         }
 
         return response()->json([
-            'success'        => true,
-            'message'        => $result['message'],
-            'invoice_no'     => $result['sale']->invoice_no,
-            'payment_status' => $result['sale']->payment_status,
+            'success'           => true,
+            'already_processed' => (bool) ($result['already_processed'] ?? false),
+            'message'           => $result['message'],
+            'invoice_no'        => $result['sale']->invoice_no,
+            'payment_status'    => $result['sale']->payment_status,
         ]);
     }
 }

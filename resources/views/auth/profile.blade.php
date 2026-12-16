@@ -45,7 +45,10 @@
     .s-link { display: flex; align-items: center; justify-content: space-between; padding: 8.5px 12px; border-radius: 8px; color: rgba(255,255,255,0.68); text-decoration: none; font-size: 13px; font-weight: 500; margin-bottom: 2px; transition: background .15s, color .15s; }
     .s-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
     .s-link.active { background: var(--yellow); color: #3b2718; font-weight: 700; }
+    .s-link-logout { color: rgba(254, 202, 202, 0.85); }
+    .s-link-logout:hover { background: rgba(220, 38, 38, 0.22); color: #ffffff; }
     .s-badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 20px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.65); }
+    .s-link.active .s-badge { background: rgba(0,0,0,0.12); color: #3b2718; }
     .s-badge.red { background: #fee2e2; color: #b91c1c; }
 
     /* MAIN */
@@ -129,23 +132,7 @@
 @section('content')
 <div class="wrap">
     @if(in_array($user->role, ['pelanggan', 'user']))
-        <aside class="sidebar">
-            <div class="s-brand">
-                <img src="{{ asset('images/tahu-logo.jpg') }}" alt="TahuFlow" class="s-logo">
-                <div>
-                    <h1>Tahu<span>Flow</span></h1>
-                    <div style="font-size: 10px; color: rgba(255,255,255,0.45);">Pabrik Tahu ADR</div>
-                </div>
-            </div>
-            <nav class="s-nav">
-                <div class="s-label">Menu Pelanggan</div>
-                <a href="{{ route('pelanggan.dashboard') }}" class="s-link">Katalog & Beranda</a>
-                <a href="{{ route('pelanggan.orderForm') }}" class="s-link">Pesan Tahu Daring</a>
-                <a href="{{ route('pelanggan.orders') }}" class="s-link">Pesanan & Pengiriman</a>
-                <div class="s-label">Akun</div>
-                <a href="{{ route('profile.edit') }}" class="s-link active">Edit Profil</a>
-            </nav>
-        </aside>
+        @include('partials.pelanggan_sidebar')
     @else
         @include('partials.admin_sidebar')
     @endif

@@ -484,6 +484,10 @@
                 <p>Masukkan akun Anda untuk mengakses dasbor.</p>
             </div>
 
+            @if (session('success'))
+                <div class="alert alert-success" style="margin-bottom: 18px;">{{ session('success') }}</div>
+            @endif
+
             @if ($errors->any())
                 <div class="err-box">{{ $errors->first() }}</div>
             @endif

@@ -20,7 +20,7 @@ class CheckRole
             return redirect()->route('login');
         }
 
-        if ($user->is_active === false) {
+        if (!$user->is_active) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

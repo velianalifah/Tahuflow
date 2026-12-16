@@ -98,7 +98,7 @@
                 <img src="{{ asset('images/tahu-logo.jpg') }}" alt="TahuFlow" class="brand-logo">
                 <div>
                     <div class="brand-title">Tahu<span>Flow</span></div>
-                    <div class="brand-sub">Sistem Pemesanan Tahu Segar Pabrik</div>
+                    <div class="brand-sub">Pabrik Tahu ADR — Sistem Penjualan Daring &amp; Pengelolaan Stok</div>
                 </div>
             </div>
             <div class="inv-badge">
@@ -111,19 +111,25 @@
         <div class="meta-grid">
             <div class="meta-col">
                 <h4>Pemesan:</h4>
-                <p><strong>{{ $sale->customer ? $sale->customer->name : Auth::user()->name }}</strong></p>
+                <p><strong>{{ $sale->customer ? $sale->customer->name : ($sale->user ? $sale->user->name : Auth::user()->name) }}</strong></p>
                 @if($sale->customer && $sale->customer->phone)
                     <p>No. Telepon / WA: {{ $sale->customer->phone }}</p>
+                @elseif($sale->user && $sale->user->phone)
+                    <p>No. Telepon / WA: {{ $sale->user->phone }}</p>
+                @endif
+                <p style="margin-top: 4px;">Metode Pengambilan: <strong>{{ $sale->pickup_label }}</strong></p>
+                @if($sale->needed_date)
+                    <p>Tanggal Kebutuhan: <strong>{{ $sale->needed_date->translatedFormat('d F Y') }}</strong></p>
                 @endif
                 @if($sale->delivery_address)
-                    <p style="margin-top: 4px; color: #4a3728;">Alamat Pengiriman:<br>{{ $sale->delivery_address }}</p>
+                    <p style="margin-top: 4px; color: #4a3728;">{{ $sale->is_pickup ? 'Lokasi Pengambilan:' : 'Alamat Pengiriman:' }}<br>{{ $sale->delivery_address }}</p>
                 @endif
             </div>
             <div class="meta-col" style="text-align: right;">
-                <h4>Pembayaran & Pengiriman:</h4>
-                <p>Metode: <strong>Transfer Bank {{ $sale->bank_code ? "({$sale->bank_code} VA)" : '' }}</strong></p>
+                <h4>Pembayaran &amp; Pengiriman:</h4>
+                <p>Metode: <strong>Transfer Bank {{ $sale->bank_code ? "({$sale->bank_code} VA)" : '(Virtual Account)' }}</strong></p>
                 <p style="margin-top: 2px;">Pembayaran: <strong style="color: {{ $sale->payment_status === 'paid' ? '#15803d' : '#92400e' }};">{{ $sale->payment_label }}</strong></p>
-                <p style="margin-top: 2px;">Pengiriman: <strong>{{ $sale->shipping_label }}</strong></p>
+                <p style="margin-top: 2px;">Status Pesanan: <strong>{{ $sale->customer_shipping_label }}</strong></p>
                 @if($sale->payment_gateway_ref)
                     <p style="font-size: 11px; color: #78675a; margin-top: 2px;">Ref Gateway: {{ $sale->payment_gateway_ref }}</p>
                 @endif

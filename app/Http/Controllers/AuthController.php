@@ -18,7 +18,11 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email'    => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
+        ], [
+            'email.required'    => 'Email wajib diisi.',
+            'email.email'       => 'Format email tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
@@ -36,11 +40,21 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            if ($user->role === 'pelanggan' || $user->role === 'user') {
-                return redirect()->intended(route('pelanggan.dashboard'));
+            $intended = session()->pull('url.intended');
+            $intendedPath = $intended ? (parse_url($intended, PHP_URL_PATH) ?? '') : '';
+
+            if (in_array($user->role, ['pelanggan', 'user'], true)) {
+                if ($intended && (str_starts_with($intendedPath, '/pelanggan') || in_array($intendedPath, ['/profil', '/ubah-sandi'], true))) {
+                    return redirect()->to($intended);
+                }
+                return redirect()->route('pelanggan.dashboard');
             }
 
-            return redirect()->intended(route('dashboard'));
+            if ($intended && !str_starts_with($intendedPath, '/pelanggan')) {
+                return redirect()->to($intended);
+            }
+
+            return redirect()->route('dashboard');
         }
 
         return back()->withErrors([
@@ -53,7 +67,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/login');
+        return redirect()->route('login')->with('success', 'Anda telah keluar dari sistem.');
     }
 
     public function showProfile()

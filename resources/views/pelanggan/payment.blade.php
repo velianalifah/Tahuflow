@@ -1,163 +1,184 @@
-@extends('layouts.app')
+@extends('layouts.pelanggan')
 
 @section('title', 'Pembayaran Transfer Bank — TahuFlow')
+@section('page-eyebrow', 'Pembayaran Pesanan')
+@section('page-title', 'Transfer Bank Virtual Account')
 
-@push('styles')
+@section('topbar-actions')
+    <a href="{{ route('pelanggan.orderDetail', $sale->id) }}" class="btn-back">← Detail Pesanan</a>
+@endsection
+
+@push('pelanggan-styles')
 <style>
-    :root {
-        --sw: 240px;
-        --yellow: #ebd282;
-        --yellow-bg: #fdf9ec;
-        --yellow-dark: #d4b65e;
-        --bg: #faf7f2;
-        --white: #ffffff;
-        --border: #e8dfd3;
-        --text: #2b1e16;
-        --muted: #78675a;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; }
-
-    .wrap { display: flex; min-height: 100vh; }
-    .sidebar { width: var(--sw); min-width: var(--sw); background: #3b2718; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
-    .s-brand { display: flex; align-items: center; gap: 11px; padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); }
-    .s-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; border: 2px solid rgba(235,210,130,0.4); }
-    .s-brand h1 { font-size: 15.5px; font-weight: 800; color: #fff; }
-    .s-brand h1 span { color: var(--yellow); }
-    .s-nav { padding: 10px 12px 24px; flex: 1; }
-    .s-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(255,255,255,0.28); padding: 16px 10px 6px; }
-    .s-link { display: flex; align-items: center; padding: 9px 12px; border-radius: 8px; color: rgba(255,255,255,0.68); text-decoration: none; font-size: 13px; font-weight: 500; margin-bottom: 3px; }
-    .s-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
-    .s-link.active { background: var(--yellow); color: #3b2718; font-weight: 700; }
-
-    .main { margin-left: var(--sw); flex: 1; display: flex; flex-direction: column; }
-    .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
-    .tb-left h2 { font-size: 15px; font-weight: 700; }
-    .btn-back { padding: 6px 12px; font-size: 12.5px; font-weight: 600; border-radius: 7px; border: 1px solid var(--border); background: var(--white); text-decoration: none; color: var(--text); }
-
-    .content { padding: 24px; max-width: 780px; width: 100%; margin: 0 auto; }
+    .pg-wrap { max-width: 780px; width: 100%; margin: 0 auto; }
     .pg-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 26px; box-shadow: 0 8px 24px rgba(0,0,0,0.04); }
     .va-box { background: #3b2718; color: #fff; border-radius: 12px; padding: 20px 22px; margin: 18px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
-    .va-num { font-family: monospace; font-size: 22px; font-weight: 800; letter-spacing: 1px; color: var(--yellow); margin-top: 4px; }
-    .btn-pay { padding: 11px 18px; border-radius: 8px; border: none; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .va-num-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+    .va-num { font-family: monospace; font-size: 22px; font-weight: 800; letter-spacing: 1px; color: var(--yellow); word-break: break-all; }
+    .btn-copy-va {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 5px 11px; border-radius: 7px;
+        background: rgba(235, 210, 130, 0.16); border: 1px solid rgba(235, 210, 130, 0.55);
+        color: #ebd282; font-size: 12px; font-weight: 700; font-family: inherit;
+        cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+    }
+    .btn-copy-va:hover { background: #ebd282; color: #3b2718; border-color: #ebd282; }
+    .btn-copy-va.copied { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+    .btn-pay { padding: 10px 16px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
     .btn-pay.success { background: #16a34a; color: #fff; }
     .btn-pay.success:hover { background: #15803d; }
     .btn-pay.fail { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .btn-pay.fail:hover { background: #fecaca; }
-
-    @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } }
+    .btn-pay.warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
 </style>
 @endpush
 
-@section('content')
-<div class="wrap">
-    <aside class="sidebar">
-        <div class="s-brand">
-            <img src="{{ asset('images/tahu-logo.jpg') }}" alt="TahuFlow" class="s-logo">
-            <h1>Tahu<span>Flow</span></h1>
-        </div>
-        <nav class="s-nav">
-            <div class="s-label">Menu Pelanggan</div>
-            <a href="{{ route('pelanggan.dashboard') }}" class="s-link">Dashboard</a>
-            <a href="{{ route('pelanggan.orderForm') }}" class="s-link">Pesan Tahu</a>
-            <a href="{{ route('pelanggan.orders') }}" class="s-link active">Pesanan & Pengiriman</a>
-        </nav>
-    </aside>
+@section('pelanggan-content')
+    <div class="pg-wrap">
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="alert alert-danger">{{ $errors->first() }}</div>
+        @endif
 
-    <main class="main">
-        <header class="topbar">
-            <div class="tb-left">
-                <h2>Payment Gateway — Transfer Bank (Sandbox)</h2>
-            </div>
-            <div>
-                <a href="{{ route('pelanggan.orders') }}" class="btn-back">Lihat Daftar Pesanan</a>
-            </div>
-        </header>
-
-        <div class="content">
-            @if(session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
-            @endif
-            @if($errors->any())
-                <div class="alert alert-danger">{{ $errors->first() }}</div>
-            @endif
-
-            <div class="pg-card">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
-                    <div>
-                        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted);">Invoice Pesanan</span>
-                        <h3 style="font-size: 20px; font-weight: 800; margin-top: 2px;">{{ $sale->invoice_no }}</h3>
-                        <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;">
-                            Ref Gateway: <span style="font-family: monospace;">{{ $sale->payment_gateway_ref ?? '-' }}</span>
-                        </p>
-                    </div>
-                    <div style="text-align: right;">
-                        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted);">Total Tagihan</span>
-                        <div style="font-size: 24px; font-weight: 800; color: #9e7b24;">Rp {{ number_format($sale->total, 0, ',', '.') }}</div>
-                    </div>
+        <div class="pg-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted);">Invoice Pesanan</span>
+                    <h3 style="font-size: 20px; font-weight: 800; margin-top: 2px;">{{ $sale->invoice_no }}</h3>
+                    <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;">
+                        Ref Gateway: <span style="font-family: monospace;">{{ $sale->payment_gateway_ref ?? '-' }}</span>
+                    </p>
                 </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted);">Total Tagihan</span>
+                    <div style="font-size: 24px; font-weight: 800; color: #9e7b24;">Rp {{ number_format($sale->total, 0, ',', '.') }}</div>
+                </div>
+            </div>
 
+            @if($sale->payment_gateway_ref)
                 <div class="va-box">
                     <div>
                         <div style="font-size: 11.5px; color: rgba(255,255,255,0.65);">
-                            Metode: {{ $banks[$sale->bank_code] ?? ($sale->bank_code . ' Virtual Account') }}
+                            Kanal Pembayaran: {{ $banks[$sale->bank_code] ?? ($sale->bank_code . ' Virtual Account') }}
                         </div>
-                        <div class="va-num">{{ $sale->va_number }}</div>
-                        <div style="font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 4px;">
-                            Mode Sandbox Payment Gateway — callback divalidasi dengan HMAC-SHA256 signature.
+                        <div class="va-num-row">
+                            <div class="va-num" id="vaNumberText">{{ $sale->va_number }}</div>
+                            @if($sale->va_number)
+                                <button type="button" class="btn-copy-va" id="copyVaBtn" onclick="copyVaNumber()" aria-label="Salin Nomor Virtual Account">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                    <span id="copyVaLabel">Salin</span>
+                                </button>
+                            @endif
                         </div>
-                    </div>
-                    <div>
-                        @if($sale->payment_status === 'paid')
-                            <span style="background: #dcfce7; color: #15803d; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 12.5px;">
-                                ✓ LUNAS
-                            </span>
-                        @else
-                            <span style="background: #fef3c7; color: #92400e; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 12.5px;">
-                                ⏳ MENUNGGU TRANSFER
-                            </span>
+                        @if($sale->bank_code === 'MANDIRI')
+                            <div style="font-size: 11px; color: rgba(235,210,130,0.9); margin-top: 3px;">
+                                Format Mandiri Bill: Biller Code - Bill Key
+                            </div>
                         @endif
                     </div>
-                </div>
-
-                <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">Rincian Produk Dipesan</h4>
-                <div style="border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; font-size: 13px;">
-                    @foreach($sale->items as $it)
-                        <div style="display: flex; justify-content: space-between; padding: 4px 0;">
-                            <span>{{ $it->product ? $it->product->name : 'Tahu' }} × {{ number_format($it->qty, 0) }}</span>
-                            <strong>Rp {{ number_format($it->subtotal, 0, ',', '.') }}</strong>
-                        </div>
-                    @endforeach
-                </div>
-
-                @if($sale->payment_status !== 'paid')
-                    <div style="background: var(--yellow-bg); border: 1px solid rgba(235,210,130,0.4); border-radius: 10px; padding: 16px;">
-                        <strong style="font-size: 13px; display: block; margin-bottom: 6px;">Simulasi Pembayaran Transfer Bank (Mode Sandbox)</strong>
-                        <p style="font-size: 12px; color: #4b5563; margin-bottom: 14px;">
-                            Klik tombol di bawah untuk mensimulasikan callback webhook Payment Gateway Transfer Bank tanpa dana sungguhan.
-                        </p>
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                            <form method="POST" action="{{ route('pelanggan.simulatePayment', $sale->id) }}">
-                                @csrf
-                                <input type="hidden" name="action" value="settlement">
-                                <button type="submit" class="btn-pay success">✓ Simulasikan Transfer Berhasil (Lunas)</button>
-                            </form>
-                            <form method="POST" action="{{ route('pelanggan.simulatePayment', $sale->id) }}">
-                                @csrf
-                                <input type="hidden" name="action" value="failed">
-                                <button type="submit" class="btn-pay fail">Simulasikan Gagal</button>
-                            </form>
-                        </div>
+                    <div>
+                        <span class="badge-status {{ $sale->payment_status ?: 'unpaid' }}" style="font-size: 12.5px; padding: 6px 12px;">
+                            {{ $sale->payment_label }}
+                        </span>
                     </div>
-                @else
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <a href="{{ route('pelanggan.invoicePdf', $sale->id) }}" class="btn-pay success" style="text-decoration: none;">⬇ Unduh Invoice PDF</a>
-                        <a href="{{ route('pelanggan.orders') }}" class="btn-back" style="padding: 11px 16px;">Pantau Status Pengiriman →</a>
+                </div>
+            @else
+                <div style="margin: 18px 0; padding: 16px; border-radius: 10px; background: var(--yellow-bg); border: 1px solid #ebd282; font-size: 13px; color: #4a3728;">
+                    Transaksi Virtual Account belum dibuat untuk pesanan ini. Silakan pilih bank melalui halaman Detail Pesanan setelah pesanan dikonfirmasi Admin.
+                </div>
+            @endif
+
+            <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">Rincian Produk Dipesan</h4>
+            <div style="border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; font-size: 13px;">
+                @foreach($sale->items as $it)
+                    <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+                        <span>{{ $it->product ? $it->product->name : 'Produk Tahu' }} × {{ number_format($it->qty, 0, ',', '.') }} {{ $it->product ? $it->product->unit : '' }}</span>
+                        <strong>Rp {{ number_format($it->subtotal, 0, ',', '.') }}</strong>
                     </div>
-                @endif
+                @endforeach
             </div>
+
+            @if($sale->payment_status === 'paid')
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{{ route('pelanggan.invoicePdf', $sale->id) }}" class="btn-pay success">⬇ Unduh Invoice PDF</a>
+                    <a href="{{ route('pelanggan.orderDetail', $sale->id) }}" class="btn-back" style="padding: 10px 16px;">Kembali ke Detail Pesanan →</a>
+                </div>
+            @elseif(!$isMidtransConfigured && $gatewayMode === 'sandbox' && $sale->payment_gateway_ref && !in_array($sale->shipping_status, ['cancelled', 'rejected'], true))
+                <div style="background: var(--yellow-bg); border: 1px solid rgba(235,210,130,0.65); border-radius: 10px; padding: 16px;">
+                    <strong style="font-size: 13px; display: block; margin-bottom: 5px; color: #3b2718;">
+                        Pengujian Callback Gateway (Mode Sandbox — Bukan Pembayaran Nyata)
+                    </strong>
+                    <p style="font-size: 12px; color: #4b5563; margin-bottom: 12px; line-height: 1.5;">
+                        Kredensial gateway produksi belum dikonfigurasi. Panel di bawah mengirim webhook HMAC-SHA256 sandbox untuk menguji pembaruan status pembayaran (`settlement`, `failed`, `expired`) tanpa transaksi dana sungguhan.
+                    </p>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <form method="POST" action="{{ route('pelanggan.simulatePayment', $sale->id) }}">
+                            @csrf
+                            <input type="hidden" name="action" value="settlement">
+                            <button type="submit" class="btn-pay success">Uji Webhook: Lunas (Settlement)</button>
+                        </form>
+                        <form method="POST" action="{{ route('pelanggan.simulatePayment', $sale->id) }}">
+                            @csrf
+                            <input type="hidden" name="action" value="failed">
+                            <button type="submit" class="btn-pay fail">Uji Webhook: Gagal</button>
+                        </form>
+                        <form method="POST" action="{{ route('pelanggan.simulatePayment', $sale->id) }}">
+                            @csrf
+                            <input type="hidden" name="action" value="expired">
+                            <button type="submit" class="btn-pay warn">Uji Webhook: Kedaluwarsa</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
         </div>
-    </main>
-</div>
+    </div>
 @endsection
+
+@push('pelanggan-scripts')
+<script>
+function copyVaNumber() {
+    const vaEl = document.getElementById('vaNumberText');
+    const btn = document.getElementById('copyVaBtn');
+    const lbl = document.getElementById('copyVaLabel');
+    if (!vaEl || !btn || !lbl) return;
+
+    const text = vaEl.innerText.trim();
+    if (!text) return;
+
+    function markCopied() {
+        btn.classList.add('copied');
+        lbl.innerText = 'Tersalin ✓';
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            lbl.innerText = 'Salin';
+        }, 2000);
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text));
+    } else {
+        fallbackCopy(text);
+    }
+
+    function fallbackCopy(val) {
+        const tmp = document.createElement('textarea');
+        tmp.value = val;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        try {
+            document.execCommand('copy');
+            markCopied();
+        } finally {
+            document.body.removeChild(tmp);
+        }
+    }
+}
+</script>
+@endpush

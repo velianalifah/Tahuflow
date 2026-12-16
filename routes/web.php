@@ -72,11 +72,15 @@ Route::middleware('auth')->group(function () {
     // ─── PELANGGAN (CUSTOMER) ROUTES ───
     Route::middleware('role:pelanggan')->prefix('pelanggan')->name('pelanggan.')->group(function () {
         Route::get('/dashboard', [CustomerPortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/katalog', [CustomerPortalController::class, 'catalog'])->name('catalog');
         Route::get('/pesan', [CustomerPortalController::class, 'orderForm'])->name('orderForm');
         Route::post('/pesan', [CustomerPortalController::class, 'placeOrder'])->name('placeOrder');
-        Route::get('/pembayaran/{sale}', [CustomerPortalController::class, 'paymentPage'])->name('payment');
-        Route::post('/pembayaran/{sale}/simulasi', [CustomerPortalController::class, 'simulatePayment'])->name('simulatePayment');
         Route::get('/pesanan', [CustomerPortalController::class, 'myOrders'])->name('orders');
+        Route::get('/pesanan/{sale}', [CustomerPortalController::class, 'orderDetail'])->name('orderDetail');
+        Route::post('/pesanan/{sale}/bayar', [CustomerPortalController::class, 'initiatePayment'])->name('pay');
+        Route::get('/pembayaran/{sale}', [CustomerPortalController::class, 'paymentPage'])->name('payment');
+        Route::post('/pembayaran/{sale}/cek-status', [CustomerPortalController::class, 'checkPaymentStatus'])->name('checkPaymentStatus');
+        Route::post('/pembayaran/{sale}/simulasi', [CustomerPortalController::class, 'simulatePayment'])->name('simulatePayment');
         Route::post('/pesanan/{sale}/batal', [CustomerPortalController::class, 'cancelOrder'])->name('cancelOrder');
         Route::get('/pesanan/{sale}/invoice', [CustomerPortalController::class, 'invoice'])->name('invoice');
         Route::get('/pesanan/{sale}/invoice-pdf', [CustomerPortalController::class, 'invoicePdf'])->name('invoicePdf');

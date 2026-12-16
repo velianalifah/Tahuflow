@@ -21,44 +21,101 @@ class CustomerPortalController extends Controller
     ) {}
 
     /**
-     * Pelanggan Dashboard & Katalog Produk.
+     * Pelanggan Dashboard: greeting, real order summaries, and customer account info.
      */
     public function dashboard()
     {
         Sale::syncAutomaticStatuses();
 
         $user = Auth::user();
-        $products = Product::where('is_active', true)->orderBy('id', 'asc')->get();
+        $ordersBase = Sale::where('user_id', $user->id);
 
-        $recentOrders = Sale::with('items.product')
-            ->where('user_id', $user->id)
-            ->orderBy('id', 'desc')
-            ->take(5)
-            ->get();
+        $totalOrdersCount = (clone $ordersBase)->count();
 
-        $activeOrdersCount = Sale::where('user_id', $user->id)
-            ->whereIn('shipping_status', ['waiting', 'confirmed', 'packing', 'shipping'])
+        $waitingConfirmationCount = (clone $ordersBase)
+            ->where('shipping_status', 'waiting')
             ->count();
 
-        $completedOrdersCount = Sale::where('user_id', $user->id)
+        $waitingPaymentCount = (clone $ordersBase)
+            ->whereIn('payment_status', ['unpaid', 'failed', 'expired'])
+            ->whereNotIn('shipping_status', ['cancelled', 'rejected'])
+            ->count();
+
+        $processingOrShippingCount = (clone $ordersBase)
+            ->where(function ($q) {
+                $q->where('shipping_status', 'shipping')
+                    ->orWhere(function ($sub) {
+                        $sub->whereIn('shipping_status', ['confirmed', 'packing'])
+                            ->where('payment_status', 'paid');
+                    });
+            })
+            ->count();
+
+        $completedOrdersCount = (clone $ordersBase)
             ->where('shipping_status', 'delivered')
             ->count();
 
+        $cancelledOrRejectedCount = (clone $ordersBase)
+            ->whereIn('shipping_status', ['cancelled', 'rejected'])
+            ->count();
+
+        $totalSpent = (float) (clone $ordersBase)
+            ->where('payment_status', 'paid')
+            ->whereNotIn('shipping_status', ['cancelled', 'rejected'])
+            ->sum('total');
+
+        $latestOrder = Sale::where('user_id', $user->id)
+            ->orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
+            ->first();
+
         return view('pelanggan.dashboard', compact(
-            'products',
-            'recentOrders',
-            'activeOrdersCount',
+            'user',
+            'totalOrdersCount',
+            'waitingConfirmationCount',
+            'waitingPaymentCount',
+            'processingOrShippingCount',
             'completedOrdersCount',
-            'user'
+            'cancelledOrRejectedCount',
+            'totalSpent',
+            'latestOrder'
         ));
     }
 
     /**
-     * Show online order form for customer.
+     * UC-07: Katalog Produk Aktif Pelanggan.
      */
-    public function orderForm()
+    public function catalog(Request $request)
     {
-        $products = Product::where('is_active', true)->where('stock', '>', 0)->orderBy('id', 'asc')->get();
+        $jenis = $request->query('jenis');
+        $search = trim((string) $request->query('search', ''));
+
+        $query = Product::where('is_active', true)->orderBy('id', 'asc');
+
+        if (in_array($jenis, ['Tahu Putih', 'Tahu Kuning'], true)) {
+            $query->where('name', 'like', "%{$jenis}%");
+        }
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        $products = $query->get();
+
+        return view('pelanggan.catalog', compact('products', 'jenis', 'search'));
+    }
+
+    /**
+     * UC-11: Show online order form for customer.
+     */
+    public function orderForm(Request $request)
+    {
+        $products = Product::where('is_active', true)
+            ->where('stock', '>', 0)
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $selectedProductId = (int) $request->query('product_id', 0);
         $user = Auth::user();
         $banks = PaymentGatewayService::SUPPORTED_BANKS;
         $factoryName = config('tahuflow.factory_name', 'Pabrik Tahu ADR');
@@ -68,47 +125,78 @@ class CustomerPortalController extends Controller
         $openHour = str_pad((string) config('tahuflow.order_open_hour', 7), 2, '0', STR_PAD_LEFT);
         $closeHour = str_pad((string) config('tahuflow.order_close_hour', 16), 2, '0', STR_PAD_LEFT);
         $orderHoursLabel = "{$openHour}:00 – {$closeHour}:00 WIB";
+        $defaultNeededDate = Carbon::now('Asia/Jakarta')->toDateString();
 
         return view('pelanggan.order_form', compact(
             'products',
+            'selectedProductId',
             'user',
             'banks',
             'factoryName',
             'factoryLat',
             'factoryLng',
             'isOrderOpen',
-            'orderHoursLabel'
+            'orderHoursLabel',
+            'defaultNeededDate'
         ));
     }
 
     /**
-     * Store new online order with automatic stock check, deduction, stock movement log, and Sandbox VA creation.
+     * UC-11: Store new online order with backend stock validation, transaction lock, needed date, and pickup method.
      */
     public function placeOrder(Request $request)
     {
+        if (!Sale::isOrderOpen()) {
+            $openHour = str_pad((string) config('tahuflow.order_open_hour', 7), 2, '0', STR_PAD_LEFT);
+            $closeHour = str_pad((string) config('tahuflow.order_close_hour', 16), 2, '0', STR_PAD_LEFT);
+
+            return back()->withErrors([
+                "Mohon maaf, open order daring hanya dibuka pukul {$openHour}:00 – {$closeHour}:00 WIB. Silakan pesan kembali besok mulai pukul {$openHour}:00 WIB.",
+            ])->withInput();
+        }
+
+        $todayJakarta = Carbon::now('Asia/Jakarta')->toDateString();
+
         $validated = $request->validate([
             'items'              => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.qty'        => 'required|numeric|min:1',
-            'bank_code'          => 'required|in:BCA,BNI,BRI,MANDIRI',
-            'delivery_address'   => 'required|string|max:500',
-            'latitude'           => 'required|numeric|between:-90,90',
-            'longitude'          => 'required|numeric|between:-180,180',
-            'notes'              => 'required|string|max:255',
+            'needed_date'        => "required|date|after_or_equal:{$todayJakarta}",
+            'pickup_method'      => 'required|in:pickup,delivery',
+            'delivery_address'   => 'required_if:pickup_method,delivery|nullable|string|max:500',
+            'latitude'           => 'required_if:pickup_method,delivery|nullable|numeric|between:-90,90',
+            'longitude'          => 'required_if:pickup_method,delivery|nullable|numeric|between:-180,180',
+            'notes'              => 'nullable|string|max:255',
         ], [
-            'latitude.required'  => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
-            'longitude.required' => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
-            'notes.required'     => 'Patokan alamat pengiriman wajib diisi.',
+            'items.required'               => 'Pilih minimal 1 produk tahu untuk dipesan.',
+            'items.*.product_id.required'  => 'Produk tahu wajib dipilih.',
+            'items.*.product_id.exists'    => 'Produk yang dipilih tidak ditemukan.',
+            'items.*.qty.required'         => 'Jumlah pembelian wajib diisi.',
+            'items.*.qty.min'              => 'Jumlah pembelian minimal 1.',
+            'needed_date.required'         => 'Tanggal kebutuhan wajib diisi.',
+            'needed_date.after_or_equal'   => 'Tanggal kebutuhan tidak boleh sebelum hari ini.',
+            'pickup_method.required'       => 'Metode pengambilan wajib dipilih.',
+            'pickup_method.in'             => 'Metode pengambilan harus Ambil Sendiri atau Diantar.',
+            'delivery_address.required_if' => 'Alamat lengkap pengiriman wajib diisi untuk metode Diantar.',
+            'latitude.required_if'         => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
+            'longitude.required_if'        => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
         ]);
 
+        $isPickup = $validated['pickup_method'] === 'pickup';
         $factoryLat = (float) config('tahuflow.factory_lat', -6.9310779644242);
         $factoryLng = (float) config('tahuflow.factory_lng', 107.49279861866759);
-        $distanceKm = Sale::calculateDistanceKm(
-            $factoryLat,
-            $factoryLng,
-            (float) $validated['latitude'],
-            (float) $validated['longitude']
-        );
+
+        $distanceKm = 0.0;
+        $latitude = null;
+        $longitude = null;
+        $deliveryAddress = 'Ambil Sendiri di ' . config('tahuflow.factory_name', 'Pabrik Tahu ADR');
+
+        if (!$isPickup) {
+            $latitude = (float) $validated['latitude'];
+            $longitude = (float) $validated['longitude'];
+            $deliveryAddress = trim((string) $validated['delivery_address']);
+            $distanceKm = Sale::calculateDistanceKm($factoryLat, $factoryLng, $latitude, $longitude);
+        }
 
         $user = Auth::user();
 
@@ -119,7 +207,7 @@ class CustomerPortalController extends Controller
                 'name'    => $user->name,
                 'email'   => $user->email,
                 'phone'   => $user->phone,
-                'address' => $validated['delivery_address'],
+                'address' => $isPickup ? ($user->address ?: $deliveryAddress) : $deliveryAddress,
             ]);
         }
 
@@ -132,17 +220,21 @@ class CustomerPortalController extends Controller
         }
 
         try {
-            $sale = DB::transaction(function () use ($groupedItems, $validated, $user, $customer, $distanceKm) {
+            $sale = DB::transaction(function () use ($groupedItems, $validated, $user, $customer, $distanceKm, $latitude, $longitude, $deliveryAddress) {
                 $date = Carbon::today();
                 $dateStr = $date->format('Ymd');
                 $countToday = Sale::whereDate('date', $date)->count() + 1;
-                $invoiceNo = 'INV-' . $dateStr . '-' . str_pad($countToday, 3, '0', STR_PAD_LEFT) . '-' . rand(10, 99);
+                $invoiceNo = 'INV-' . $dateStr . '-' . str_pad((string) $countToday, 3, '0', STR_PAD_LEFT) . '-' . rand(10, 99);
 
                 $total = 0;
                 $itemsData = [];
 
                 foreach ($groupedItems as $productId => $qty) {
-                    $product = Product::where('is_active', true)->lockForUpdate()->findOrFail($productId);
+                    $product = Product::lockForUpdate()->findOrFail($productId);
+
+                    if (!$product->is_active) {
+                        throw new \RuntimeException("Produk {$product->name} sedang tidak aktif dan tidak dapat dipesan.");
+                    }
 
                     if ((float) $product->stock < $qty) {
                         throw new \RuntimeException("Mohon maaf, stok {$product->name} tersisa {$product->stock} {$product->unit}.");
@@ -164,17 +256,20 @@ class CustomerPortalController extends Controller
                 $sale = Sale::create([
                     'invoice_no'       => $invoiceNo,
                     'date'             => $date,
+                    'needed_date'      => $validated['needed_date'],
                     'customer_id'      => $customer->id,
                     'user_id'          => $user->id,
                     'type'             => 'online',
+                    'pickup_method'    => $validated['pickup_method'],
                     'total'            => $total,
                     'paid_amount'      => 0,
                     'status'           => 'pending',
                     'payment_status'   => 'unpaid',
                     'shipping_status'  => 'waiting',
-                    'delivery_address' => $validated['delivery_address'],
-                    'latitude'         => (float) $validated['latitude'],
-                    'longitude'        => (float) $validated['longitude'],
+                    'stock_restored'   => false,
+                    'delivery_address' => $deliveryAddress,
+                    'latitude'         => $latitude,
+                    'longitude'        => $longitude,
                     'distance_km'      => $distanceKm,
                     'notes'            => $validated['notes'] ?? 'Pesanan Daring Pelanggan',
                 ]);
@@ -199,20 +294,110 @@ class CustomerPortalController extends Controller
                     ]);
                 }
 
-                $this->gateway->createBankTransfer($sale, $validated['bank_code']);
-
                 return $sale;
             });
         } catch (\RuntimeException $e) {
             return back()->withErrors([$e->getMessage()])->withInput();
         }
 
-        return redirect()->route('pelanggan.payment', $sale->id)
-            ->with('success', "Pesanan {$sale->invoice_no} berhasil dibuat! Silakan selesaikan pembayaran Transfer Bank.");
+        return redirect()->route('pelanggan.orderDetail', $sale->id)
+            ->with('success', "Pesanan {$sale->invoice_no} berhasil dibuat dengan status Menunggu Konfirmasi Admin.");
     }
 
     /**
-     * Show Sandbox Bank Transfer Payment Gateway page for an order.
+     * Customer orders list.
+     */
+    public function myOrders()
+    {
+        Sale::syncAutomaticStatuses();
+
+        $user = Auth::user();
+        $orders = Sale::with(['items.product'])
+            ->where('user_id', $user->id)
+            ->orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate(10);
+
+        return view('pelanggan.my_orders', compact('orders'));
+    }
+
+    /**
+     * UC-18 & Detail Pesanan: Show single order detail, payment trigger, cancel action, and chronological tracking.
+     */
+    public function orderDetail(Sale $sale)
+    {
+        if ($sale->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses ke detail pesanan ini.');
+        }
+
+        Sale::syncAutomaticStatuses();
+        $sale->refresh();
+        $sale->load(['customer', 'items.product', 'payments']);
+
+        $banks = PaymentGatewayService::SUPPORTED_BANKS;
+        $statusHistory = $sale->status_history;
+
+        return view('pelanggan.order_detail', compact('sale', 'banks', 'statusHistory'));
+    }
+
+    /**
+     * UC-15: Initiate Virtual Account payment transaction via Payment Gateway after order confirmation.
+     */
+    public function initiatePayment(Request $request, Sale $sale)
+    {
+        if ($sale->user_id !== Auth::id()) {
+            abort(403, 'Akses pembayaran tidak diizinkan.');
+        }
+
+        if (in_array($sale->shipping_status, ['cancelled', 'rejected'], true)) {
+            return back()->withErrors(['Pesanan yang dibatalkan atau ditolak tidak dapat dibayar.']);
+        }
+
+        if ($sale->shipping_status === 'waiting') {
+            return back()->withErrors(['Pesanan masih menunggu konfirmasi Admin sebelum pembayaran VA dapat dibuat.']);
+        }
+
+        if ($sale->payment_status === 'paid') {
+            return redirect()->route('pelanggan.payment', $sale->id)
+                ->with('success', "Tagihan {$sale->invoice_no} sudah lunas.");
+        }
+
+        $validated = $request->validate([
+            'bank_code' => 'required|in:BCA,BNI,BRI,MANDIRI',
+        ], [
+            'bank_code.required' => 'Pilih bank Virtual Account terlebih dahulu.',
+            'bank_code.in'       => 'Bank yang dipilih tidak didukung.',
+        ]);
+
+        $needsNewTransaction = !$sale->payment_gateway_ref
+            || $sale->bank_code !== $validated['bank_code']
+            || in_array($sale->payment_status, ['failed', 'expired'], true);
+
+        if ($needsNewTransaction) {
+            try {
+                DB::transaction(function () use ($sale, $validated) {
+                    $locked = Sale::lockForUpdate()->findOrFail($sale->id);
+                    if ($locked->payment_status === 'paid') {
+                        return;
+                    }
+
+                    $locked->update([
+                        'payment_status' => 'unpaid',
+                    ]);
+
+                    $this->gateway->createBankTransfer($locked, $validated['bank_code']);
+                });
+            } catch (\Throwable $e) {
+                return back()->withErrors(['Gagal memproses permintaan pembayaran: ' . $e->getMessage()]);
+            }
+        }
+
+        return redirect()->route('pelanggan.payment', $sale->id)
+            ->with('success', 'Informasi pembayaran Virtual Account berhasil dibuat.');
+    }
+
+    /**
+     * UC-15: Show Bank Transfer Virtual Account payment page.
      */
     public function paymentPage(Sale $sale)
     {
@@ -222,12 +407,32 @@ class CustomerPortalController extends Controller
 
         $sale->load(['items.product', 'payments']);
         $banks = PaymentGatewayService::SUPPORTED_BANKS;
+        $gatewayMode = config('tahuflow.payment_gateway_mode', 'sandbox');
+        $isMidtransConfigured = $this->gateway->isMidtransConfigured();
 
-        return view('pelanggan.payment', compact('sale', 'banks'));
+        return view('pelanggan.payment', compact('sale', 'banks', 'gatewayMode', 'isMidtransConfigured'));
     }
 
     /**
-     * Trigger Sandbox payment callback with valid HMAC signature.
+     * UC-15: Sync live payment status from Midtrans API (helpful when testing locally without webhook tunnel).
+     */
+    public function checkPaymentStatus(Sale $sale)
+    {
+        if ($sale->user_id !== Auth::id()) {
+            abort(403, 'Akses pembayaran tidak diizinkan.');
+        }
+
+        $result = $this->gateway->syncMidtransStatus($sale);
+
+        if (!$result['ok']) {
+            return back()->withErrors([$result['message']]);
+        }
+
+        return back()->with('success', $result['message']);
+    }
+
+    /**
+     * UC-15 (Sandbox mode only): Trigger Sandbox payment callback with valid HMAC signature.
      */
     public function simulatePayment(Request $request, Sale $sale)
     {
@@ -235,8 +440,16 @@ class CustomerPortalController extends Controller
             abort(403, 'Akses tidak diizinkan.');
         }
 
+        if (config('tahuflow.payment_gateway_mode', 'sandbox') !== 'sandbox') {
+            abort(403, 'Simulasi callback hanya tersedia pada mode Sandbox.');
+        }
+
+        if (in_array($sale->shipping_status, ['cancelled', 'rejected'], true)) {
+            return back()->withErrors(['Pesanan yang dibatalkan atau ditolak tidak dapat diproses pembayarannya.']);
+        }
+
         $validated = $request->validate([
-            'action' => 'required|in:settlement,failed',
+            'action' => 'required|in:settlement,failed,expired',
         ]);
 
         if (!$sale->payment_gateway_ref) {
@@ -255,6 +468,7 @@ class CustomerPortalController extends Controller
         $result = $this->gateway->handleWebhook([
             'gateway_reference' => $sale->payment_gateway_ref,
             'invoice_no'        => $sale->invoice_no,
+            'amount'            => (float) $sale->total,
             'status'            => $status,
             'signature'         => $signature,
         ]);
@@ -263,30 +477,18 @@ class CustomerPortalController extends Controller
             return back()->withErrors([$result['message']]);
         }
 
-        return redirect()->route('pelanggan.orders')
-            ->with('success', $status === 'settlement'
-                ? "Pembayaran Transfer Bank untuk {$sale->invoice_no} berhasil diverifikasi! Pesanan menunggu konfirmasi Admin."
-                : "Simulasi pembayaran {$sale->invoice_no} ditandai gagal.");
+        $message = match ($status) {
+            'settlement' => "Callback Sandbox: Pembayaran untuk {$sale->invoice_no} diverifikasi lunas.",
+            'failed'     => "Callback Sandbox: Pembayaran {$sale->invoice_no} ditandai gagal.",
+            'expired'    => "Callback Sandbox: Virtual Account {$sale->invoice_no} ditandai kedaluwarsa.",
+        };
+
+        return redirect()->route('pelanggan.orderDetail', $sale->id)
+            ->with('success', $message);
     }
 
     /**
-     * Customer orders list & delivery tracking.
-     */
-    public function myOrders()
-    {
-        Sale::syncAutomaticStatuses();
-
-        $user = Auth::user();
-        $orders = Sale::with(['items.product'])
-            ->where('user_id', $user->id)
-            ->orderBy('id', 'desc')
-            ->paginate(10);
-
-        return view('pelanggan.my_orders', compact('orders'));
-    }
-
-    /**
-     * Allow customer to cancel order while still waiting confirmation, restoring stock automatically.
+     * UC-14: Cancel order before shipping, restoring stock once and handling paid status separately.
      */
     public function cancelOrder(Sale $sale)
     {
@@ -294,41 +496,63 @@ class CustomerPortalController extends Controller
             abort(403, 'Akses pembatalan tidak diizinkan.');
         }
 
-        if ($sale->shipping_status !== 'waiting') {
-            return back()->withErrors(['Pesanan yang sudah dikonfirmasi/diproses Admin tidak dapat dibatalkan.']);
+        if (in_array($sale->shipping_status, ['shipping', 'delivered', 'cancelled', 'rejected'], true)) {
+            return back()->withErrors([
+                'Pesanan yang sudah dikirim, selesai, ditolak, atau dibatalkan tidak dapat dibatalkan.',
+            ]);
         }
 
         DB::transaction(function () use ($sale) {
             $locked = Sale::with('items')->lockForUpdate()->findOrFail($sale->id);
 
-            foreach ($locked->items as $item) {
-                $product = Product::lockForUpdate()->find($item->product_id);
-                if ($product) {
-                    $product->increment('stock', $item->qty);
+            if (in_array($locked->shipping_status, ['shipping', 'delivered', 'cancelled', 'rejected'], true)) {
+                return;
+            }
 
-                    StockMovement::create([
-                        'item_type' => 'product',
-                        'item_id'   => $product->id,
-                        'type'      => 'in',
-                        'qty'       => $item->qty,
-                        'reference' => 'CANCEL-' . $locked->invoice_no,
-                        'date'      => Carbon::today()->toDateString(),
-                        'notes'     => 'Pengembalian stok otomatis (pesanan dibatalkan Pelanggan)',
-                    ]);
+            // Restore stock at most once for this order
+            if (!$locked->stock_restored) {
+                foreach ($locked->items as $item) {
+                    $product = Product::lockForUpdate()->find($item->product_id);
+                    if ($product) {
+                        $product->increment('stock', $item->qty);
+
+                        StockMovement::create([
+                            'item_type' => 'product',
+                            'item_id'   => $product->id,
+                            'type'      => 'in',
+                            'qty'       => $item->qty,
+                            'reference' => 'CANCEL-' . $locked->invoice_no,
+                            'date'      => Carbon::today()->toDateString(),
+                            'notes'     => 'Pengembalian stok otomatis (pesanan dibatalkan Pelanggan)',
+                        ]);
+                    }
                 }
             }
 
-            $locked->update([
+            $updateData = [
                 'shipping_status' => 'cancelled',
                 'status'          => 'cancelled',
-            ]);
+                'stock_restored'  => true,
+                'cancelled_at'    => Carbon::now(),
+            ];
+
+            if ($locked->payment_status === 'paid') {
+                $updateData['refund_status'] = 'pending';
+            }
+
+            $locked->update($updateData);
         });
 
-        return back()->with('success', "Pesanan {$sale->invoice_no} berhasil dibatalkan dan stok produk telah dikembalikan.");
+        $fresh = $sale->fresh();
+        $msg = $fresh->payment_status === 'paid'
+            ? "Pesanan {$sale->invoice_no} berhasil dibatalkan dan stok dikembalikan. Karena pesanan sudah dibayar, pengembalian dana akan ditangani secara terpisah."
+            : "Pesanan {$sale->invoice_no} berhasil dibatalkan dan stok produk telah dikembalikan.";
+
+        return back()->with('success', $msg);
     }
 
     /**
-     * Customer view HTML invoice.
+     * UC-16: Customer view HTML invoice.
      */
     public function invoice(Sale $sale)
     {
@@ -336,12 +560,12 @@ class CustomerPortalController extends Controller
             abort(403, 'Akses invoice tidak diizinkan.');
         }
 
-        $sale->load(['customer', 'items.product', 'payments']);
+        $sale->load(['customer', 'user', 'items.product', 'payments']);
         return view('pelanggan.invoice', compact('sale'));
     }
 
     /**
-     * Customer download official PDF invoice via DomPDF.
+     * UC-16: Customer download official PDF invoice via DomPDF.
      */
     public function invoicePdf(Sale $sale)
     {
@@ -349,9 +573,9 @@ class CustomerPortalController extends Controller
             abort(403, 'Akses invoice tidak diizinkan.');
         }
 
-        $sale->load(['customer', 'items.product', 'payments']);
+        $sale->load(['customer', 'user', 'items.product', 'payments']);
 
-        $pdf = Pdf::loadView('sales.invoice_pdf', compact('sale'))
+        $pdf = Pdf::loadView('pelanggan.invoice_pdf', compact('sale'))
             ->setPaper('a4', 'portrait');
 
         return $pdf->download('Invoice_' . $sale->invoice_no . '.pdf');

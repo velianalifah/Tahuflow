@@ -19,10 +19,16 @@ return new class extends Migration
             }
         });
 
-        try {
-            DB::statement("ALTER TABLE users MODIFY COLUMN role VARCHAR(30) DEFAULT 'pelanggan'");
-        } catch (\Throwable $e) {
-            // fallback if not mysql or already modified
+        if (DB::getDriverName() === 'sqlite') {
+            Schema::table('users', function (Blueprint $table) {
+                $table->string('role', 30)->default('pelanggan')->change();
+            });
+        } else {
+            try {
+                DB::statement("ALTER TABLE users MODIFY COLUMN role VARCHAR(30) DEFAULT 'pelanggan'");
+            } catch (\Throwable $e) {
+                // fallback if not mysql or already modified
+            }
         }
 
         // 2. Add user_id to customers table
@@ -45,10 +51,16 @@ return new class extends Migration
             }
         });
 
-        try {
-            DB::statement("ALTER TABLE sales MODIFY COLUMN status VARCHAR(30) DEFAULT 'completed'");
-        } catch (\Throwable $e) {
-            // fallback
+        if (DB::getDriverName() === 'sqlite') {
+            Schema::table('sales', function (Blueprint $table) {
+                $table->string('status', 30)->default('completed')->change();
+            });
+        } else {
+            try {
+                DB::statement("ALTER TABLE sales MODIFY COLUMN status VARCHAR(30) DEFAULT 'completed'");
+            } catch (\Throwable $e) {
+                // fallback
+            }
         }
     }
 
