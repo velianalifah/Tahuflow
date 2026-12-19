@@ -166,6 +166,7 @@ class CustomerPortalController extends Controller
             'delivery_address'   => 'required_if:pickup_method,delivery|nullable|string|max:500',
             'latitude'           => 'required_if:pickup_method,delivery|nullable|numeric|between:-90,90',
             'longitude'          => 'required_if:pickup_method,delivery|nullable|numeric|between:-180,180',
+            'bank_code'          => 'required|in:BCA,BNI,BRI,MANDIRI',
             'notes'              => 'nullable|string|max:255',
         ], [
             'items.required'               => 'Pilih minimal 1 produk tahu untuk dipesan.',
@@ -180,6 +181,8 @@ class CustomerPortalController extends Controller
             'delivery_address.required_if' => 'Alamat lengkap pengiriman wajib diisi untuk metode Diantar.',
             'latitude.required_if'         => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
             'longitude.required_if'        => 'Silakan tentukan pin lokasi pengiriman pada peta terlebih dahulu.',
+            'bank_code.required'           => 'Pilih bank pembayaran Virtual Account terlebih dahulu.',
+            'bank_code.in'                 => 'Bank pembayaran yang dipilih tidak didukung.',
         ]);
 
         $isPickup = $validated['pickup_method'] === 'pickup';
@@ -265,6 +268,7 @@ class CustomerPortalController extends Controller
                     'paid_amount'      => 0,
                     'status'           => 'pending',
                     'payment_status'   => 'unpaid',
+                    'bank_code'        => $validated['bank_code'],
                     'shipping_status'  => 'waiting',
                     'stock_restored'   => false,
                     'delivery_address' => $deliveryAddress,
@@ -567,6 +571,10 @@ class CustomerPortalController extends Controller
         if ($sale->payment_status === 'paid') {
             return redirect()->route('pelanggan.payment', $sale->id)
                 ->with('success', "Tagihan {$sale->invoice_no} sudah lunas.");
+        }
+
+        if (!$request->filled('bank_code') && !empty($sale->bank_code)) {
+            $request->merge(['bank_code' => $sale->bank_code]);
         }
 
         $validated = $request->validate([

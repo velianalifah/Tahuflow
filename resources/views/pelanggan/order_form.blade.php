@@ -92,6 +92,7 @@
             ['product_id' => $selectedProductId ?: '', 'qty' => 1],
         ]);
         $oldPickup = old('pickup_method', 'delivery');
+        $oldBank = old('bank_code', 'BCA');
     @endphp
 
     <form method="POST" action="{{ route('pelanggan.placeOrder') }}">
@@ -194,6 +195,21 @@
                         <input type="text" id="notes" name="notes" class="f-input" value="{{ old('notes') }}" placeholder="Contoh: Diambil/kirim pagi jam 08.00">
                     </div>
                 </div>
+
+                <div class="card">
+                    <div class="card-title">3. Bank Pembayaran Virtual Account</div>
+                    <div class="pickup-options">
+                        @foreach($banks as $code => $label)
+                            <label class="pickup-opt bank-opt {{ $oldBank === $code ? 'active' : '' }}" data-bank-card="{{ $code }}">
+                                <input type="radio" name="bank_code" value="{{ $code }}" data-bank-label="{{ $label }}" {{ $oldBank === $code ? 'checked' : '' }} onchange="syncBankSummary()">
+                                <div>
+                                    <div class="pickup-opt-title">{{ $code }} Virtual Account</div>
+                                    <div class="pickup-opt-desc">{{ $label }}</div>
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
             </div>
 
             <div>
@@ -202,6 +218,7 @@
                     <div class="sum-row"><span>Pemesan:</span><strong>{{ $user->name }}</strong></div>
                     <div class="sum-row"><span>Tanggal Kebutuhan:</span><strong id="sumNeededDate">{{ old('needed_date', $defaultNeededDate) }}</strong></div>
                     <div class="sum-row"><span>Metode Pengambilan:</span><strong id="sumPickupMethod">{{ $oldPickup === 'pickup' ? 'Ambil Sendiri' : 'Diantar' }}</strong></div>
+                    <div class="sum-row"><span>Bank Pembayaran:</span><strong id="sumBank">{{ $banks[$oldBank] ?? ($oldBank . ' Virtual Account') }}</strong></div>
                     <div class="sum-row" id="sumDistanceRow"><span>Jarak Pengiriman:</span><strong id="sumDistance">-</strong></div>
                     <div class="sum-row" id="sumEtaRow"><span>Est. Pengiriman:</span><strong id="sumEta">-</strong></div>
                     <div class="sum-row total">
@@ -432,24 +449,74 @@ const productOptions = `
     @endforeach
 `;
 
-function addItemRow() {
+function addItemRow(initialProductId = '', initialQty = 1) {
     const container = document.getElementById('itemsContainer');
     const rowId = rowCount++;
     container.insertAdjacentHTML('beforeend', `
         <div class="item-row" id="row-${rowId}">
             <div><select name="items[${rowId}][product_id]" class="f-input product-select" required onchange="calculateTotal()">${productOptions}</select></div>
-            <div><input type="number" min="1" step="1" name="items[${rowId}][qty]" class="f-input qty-input" value="1" required oninput="calculateTotal()"></div>
+            <div><input type="number" min="1" step="1" name="items[${rowId}][qty]" class="f-input qty-input" value="${initialQty}" required oninput="calculateTotal()"></div>
             <div style="font-weight: 700; text-align: right; font-size: 13.5px;" class="row-subtotal">Rp 0</div>
             <div style="text-align: center;"><button type="button" class="btn-remove" onclick="removeRow(${rowId})">&times;</button></div>
         </div>
     `);
+    if (initialProductId) {
+        const sel = document.querySelector('#row-' + rowId + ' .product-select');
+        if (sel) sel.value = String(initialProductId);
+    }
     calculateTotal();
+}
+
+function hydrateCartFromCatalog() {
+    const hasOldItems = {{ old('items') ? 'true' : 'false' }};
+    const hasSelectedProduct = {{ $selectedProductId > 0 ? 'true' : 'false' }};
+    if (hasOldItems || hasSelectedProduct) return;
+
+    try {
+        const raw = localStorage.getItem('tahuflow_cart');
+        const cart = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(cart) || cart.length === 0) return;
+
+        const container = document.getElementById('itemsContainer');
+        if (!container) return;
+
+        const validItems = cart.filter(it => Number(it.product_id) > 0 && Number(it.qty) > 0);
+        if (validItems.length === 0) return;
+
+        container.innerHTML = '';
+        rowCount = 0;
+        validItems.forEach(it => addItemRow(it.product_id, it.qty));
+    } catch (e) {
+        // Ignore invalid localStorage state
+    }
+}
+
+function syncOrderFormToCatalogCart() {
+    try {
+        if (!localStorage.getItem('tahuflow_cart')) return;
+        const items = [];
+        document.querySelectorAll('.item-row').forEach(r => {
+            const pid = Number(r.querySelector('.product-select')?.value || 0);
+            const qty = Number(r.querySelector('.qty-input')?.value || 0);
+            if (pid > 0 && qty > 0) {
+                items.push({ product_id: pid, qty: qty });
+            }
+        });
+        if (items.length === 0) {
+            localStorage.removeItem('tahuflow_cart');
+        } else {
+            localStorage.setItem('tahuflow_cart', JSON.stringify(items));
+        }
+    } catch (e) {
+        // Ignore storage errors
+    }
 }
 
 function removeRow(id) {
     if (document.querySelectorAll('.item-row').length > 1) {
         document.getElementById('row-' + id).remove();
         calculateTotal();
+        syncOrderFormToCatalogCart();
     } else {
         alert('Minimal harus ada 1 produk tahu yang dipesan.');
     }
@@ -467,12 +534,38 @@ function calculateTotal() {
         if (price > 0 && qty > 0) grandTotal += sub;
     });
     document.getElementById('grandTotalText').innerText = 'Rp ' + grandTotal.toLocaleString('id-ID');
+    syncOrderFormToCatalogCart();
+}
+
+function syncBankSummary() {
+    const selected = document.querySelector('input[name="bank_code"]:checked');
+    document.querySelectorAll('.bank-opt').forEach(el => {
+        const code = el.getAttribute('data-bank-card');
+        el.classList.toggle('active', Boolean(selected && selected.value === code));
+    });
+    const sumBank = document.getElementById('sumBank');
+    if (sumBank && selected) {
+        sumBank.innerText = selected.getAttribute('data-bank-label') || (selected.value + ' Virtual Account');
+    }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+    hydrateCartFromCatalog();
     calculateTotal();
     initDeliveryMap();
     togglePickupMethod();
+    syncBankSummary();
+
+    const orderForm = document.querySelector('form[action="{{ route('pelanggan.placeOrder') }}"]');
+    if (orderForm) {
+        orderForm.addEventListener('submit', function () {
+            try {
+                localStorage.removeItem('tahuflow_cart');
+            } catch (e) {
+                // Ignore storage errors
+            }
+        });
+    }
 
     const neededInput = document.getElementById('needed_date');
     if (neededInput) {

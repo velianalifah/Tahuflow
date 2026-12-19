@@ -98,7 +98,21 @@
     .progress-line-fill {
         height: 100%;
         background: #3b2718;
-        transition: width .3s ease;
+        transition: width .45s cubic-bezier(.22, 1, .36, 1);
+    }
+    .progress-line-fill.flowing {
+        background: repeating-linear-gradient(90deg, #3b2718 0 12px, #d4b65e 12px 20px);
+        background-size: 20px 100%;
+        animation: trackLineFlow 0.85s linear infinite;
+    }
+    @keyframes trackLineFlow {
+        from { background-position: 0 0; }
+        to   { background-position: 20px 0; }
+    }
+    @keyframes stepPulseRing {
+        0%   { box-shadow: 0 0 0 0 rgba(212, 182, 94, 0.55); }
+        70%  { box-shadow: 0 0 0 10px rgba(212, 182, 94, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(212, 182, 94, 0); }
     }
     .p-step {
         position: relative;
@@ -120,6 +134,7 @@
         background: #f8f4ec;
         border: 1.5px solid #d6c7b2;
         color: #9c8f84;
+        transition: background .25s, border-color .25s, transform .25s;
     }
     .p-step.passed .p-circle {
         background: #16a34a;
@@ -130,6 +145,116 @@
         background: var(--yellow);
         border: 2px solid #3b2718;
         color: #3b2718;
+        animation: stepPulseRing 1.7s infinite;
+    }
+
+    /* INTERACTIVE STAGE ANIMATION STRIP */
+    .anim-stage-bar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 22px;
+        border-top: 1px solid #f0e9dd;
+        background: linear-gradient(90deg, #fdfaf5 0%, #ffffff 100%);
+    }
+    .anim-stage-visual {
+        width: 84px;
+        height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 9px;
+        background: #faf7f2;
+        border: 1px solid #efe8dc;
+        overflow: hidden;
+    }
+    .anim-stage-text { min-width: 0; flex: 1; }
+    .anim-stage-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #3b2718;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .anim-stage-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+        line-height: 1.4;
+    }
+
+    /* SVG Keyframes (Tofu Packing, Truck Shipping, Done Pop) */
+    @keyframes tofuDrop1 {
+        0%, 10%   { transform: translateY(-10px); opacity: 0; }
+        30%, 78%  { transform: translateY(3px); opacity: 1; }
+        90%, 100% { transform: translateY(3px); opacity: 0; }
+    }
+    @keyframes tofuDrop2 {
+        0%, 22%   { transform: translateY(-11px); opacity: 0; }
+        42%, 78%  { transform: translateY(3px); opacity: 1; }
+        90%, 100% { transform: translateY(3px); opacity: 0; }
+    }
+    @keyframes tofuDrop3 {
+        0%, 34%   { transform: translateY(-12px); opacity: 0; }
+        54%, 78%  { transform: translateY(3px); opacity: 1; }
+        90%, 100% { transform: translateY(3px); opacity: 0; }
+    }
+    @keyframes boxBounce {
+        0%, 50%, 100% { transform: translateY(0); }
+        58% { transform: translateY(2px); }
+    }
+    @keyframes truckDrive {
+        0%, 100% { transform: translate(0, 0); }
+        25%      { transform: translate(1.5px, -1.5px); }
+        50%      { transform: translate(0, 0); }
+        75%      { transform: translate(-1.5px, -1px); }
+    }
+    @keyframes wheelSpin {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+    }
+    @keyframes roadMove {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-18px); }
+    }
+    @keyframes windStreak {
+        0%, 100% { opacity: 0.35; transform: translateX(0); }
+        50%      { opacity: 0.95; transform: translateX(-4px); }
+    }
+    @keyframes donePop {
+        0%   { transform: scale(0.8); }
+        60%  { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+    @keyframes courierPing {
+        0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+        70%  { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    .svg-tofu-1 { animation: tofuDrop1 2.4s ease-in-out infinite; }
+    .svg-tofu-2 { animation: tofuDrop2 2.4s ease-in-out infinite; }
+    .svg-tofu-3 { animation: tofuDrop3 2.4s ease-in-out infinite; }
+    .svg-box-body { animation: boxBounce 2.4s ease-in-out infinite; }
+    .svg-truck-wrap { animation: truckDrive 1.1s ease-in-out infinite; }
+    .svg-wheel { transform-box: fill-box; transform-origin: center; animation: wheelSpin 0.8s linear infinite; }
+    .svg-road { animation: roadMove 0.7s linear infinite; }
+    .svg-wind { animation: windStreak 0.9s ease-in-out infinite; }
+    .svg-done-pop { animation: donePop 0.5s cubic-bezier(.22, 1, .36, 1) both; }
+    .map-courier-pin {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #2563eb;
+        border: 2.5px solid #ffffff;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        animation: courierPing 1.6s infinite;
     }
     .p-step-label {
         margin-top: 8px;
@@ -575,7 +700,7 @@
             <div class="progress-stages-wrap">
                 <div class="progress-track">
                     <div class="progress-line-bg">
-                        <div class="progress-line-fill" id="progressLineFill" style="width: {{ $fillPercent }}%;"></div>
+                        <div class="progress-line-fill {{ in_array($deliveryStage, [1, 2], true) ? 'flowing' : '' }}" id="progressLineFill" style="width: {{ $fillPercent }}%;"></div>
                     </div>
 
                     {{-- Tahap 1: Dikemas --}}
@@ -624,6 +749,15 @@
                 <div class="eta-lbl">Estimasi Tiba</div>
                 <div class="eta-val" id="etaVal">{{ $etaDisplay }}</div>
                 <div class="eta-countdown" id="etaCountdown" style="{{ $etaIso ? '' : 'display: none;' }}"></div>
+            </div>
+        </div>
+
+        {{-- ANIMASI TAHAPAN INTERAKTIF --}}
+        <div class="anim-stage-bar" id="animStageBar">
+            <div class="anim-stage-visual" id="animStageVisual"></div>
+            <div class="anim-stage-text">
+                <div class="anim-stage-title" id="animStageTitle">{{ $sale->customer_shipping_label }}</div>
+                <div class="anim-stage-sub" id="animStageSub">Memuat status pelacakan...</div>
             </div>
         </div>
     </div>
@@ -816,7 +950,112 @@ const TRACK_STATUS_URL = @json(route('pelanggan.trackStatus', $sale->id));
 const TRACK_INVOICE_NO = @json($sale->invoice_no);
 let currentEtaIso = @json($etaIso);
 let currentShippingStatus = @json($sale->shipping_status ?: 'waiting');
+let currentDeliveryStage = {{ (int) $deliveryStage }};
+let currentIsPickup = {{ $sale->is_pickup ? 'true' : 'false' }};
+let shippedAtMs = {{ $sale->shipped_at ? $sale->shipped_at->valueOf() : 'null' }};
 let trackingPollTimer = null;
+
+const SVG_STAGE_PACKING = `
+<svg width="76" height="50" viewBox="0 0 64 46" fill="none">
+    <rect class="svg-tofu-1" x="18" y="11" width="13" height="11" rx="2" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+    <rect class="svg-tofu-2" x="33" y="10" width="13" height="11" rx="2" fill="#fde68a" stroke="#b45309" stroke-width="1.4"/>
+    <rect class="svg-tofu-3" x="25" y="8" width="14" height="11" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <g class="svg-box-body">
+        <path d="M15 23L21 17.5H43L49 23Z" fill="#925e28"/>
+        <path d="M15 23L9 17.5L18.5 15.5L21 17.5" fill="#d49b57" stroke="#854d0e" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M49 23L55 17.5L45.5 15.5L43 17.5" fill="#d49b57" stroke="#854d0e" stroke-width="1.2" stroke-linejoin="round"/>
+        <rect x="15" y="23" width="34" height="19" rx="2.5" fill="#c08a4b" stroke="#854d0e" stroke-width="1.4"/>
+        <path d="M15 27.5H49" stroke="#925e28" stroke-width="1.2"/>
+        <rect x="26.5" y="31" width="11" height="4.5" rx="1" fill="#fde68a" opacity="0.88"/>
+    </g>
+</svg>`;
+
+const SVG_STAGE_SHIPPING = `
+<svg width="78" height="48" viewBox="0 0 68 46" fill="none">
+    <line x1="2" y1="39" x2="66" y2="39" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+    <g class="svg-road">
+        <line x1="4" y1="42" x2="14" y2="42" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="22" y1="42" x2="32" y2="42" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="40" y1="42" x2="50" y2="42" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="58" y1="42" x2="68" y2="42" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <g class="svg-truck-wrap">
+        <g class="svg-wind">
+            <line x1="4" y1="16" x2="11" y2="16" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="6" y1="22" x2="12" y2="22" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+        <g>
+            <rect x="13" y="11" width="26" height="19" rx="2.5" fill="#ebd282" stroke="#3b2718" stroke-width="1.5"/>
+            <rect x="17" y="16" width="10" height="4" rx="1" fill="#3b2718" opacity="0.22"/>
+            <path d="M39 16H49.5L55 22.5V30H39V16Z" fill="#ffffff" stroke="#1e40af" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M41.5 18.5H48L52 23H41.5V18.5Z" fill="#60a5fa"/>
+            <rect x="53" y="25" width="2.5" height="2.5" rx="0.8" fill="#fbbf24"/>
+        </g>
+        <g class="svg-wheel">
+            <circle cx="22" cy="32.5" r="4.6" fill="#1e293b" stroke="#ffffff" stroke-width="1.5"/>
+            <line x1="22" y1="29" x2="22" y2="36" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="18.5" y1="32.5" x2="25.5" y2="32.5" stroke="#94a3b8" stroke-width="1.2"/>
+        </g>
+        <g class="svg-wheel">
+            <circle cx="47" cy="32.5" r="4.6" fill="#1e293b" stroke="#ffffff" stroke-width="1.5"/>
+            <line x1="47" y1="29" x2="47" y2="36" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="43.5" y1="32.5" x2="50.5" y2="32.5" stroke="#94a3b8" stroke-width="1.2"/>
+        </g>
+    </g>
+</svg>`;
+
+const SVG_STAGE_DONE = `
+<svg class="svg-done-pop" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10" fill="#dcfce7"></circle>
+    <polyline points="8 12.5 11 15.5 16.5 9.5"></polyline>
+</svg>`;
+
+const SVG_STAGE_WAIT = `
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9.5" fill="#fef9c3"></circle>
+    <polyline points="12 7 12 12 15.5 14"></polyline>
+</svg>`;
+
+const SVG_STAGE_BAD = `
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9.5" fill="#fee2e2"></circle>
+    <line x1="15" y1="9" x2="9" y2="15"></line>
+    <line x1="9" y1="9" x2="15" y2="15"></line>
+</svg>`;
+
+function renderAnimStage(stage, status, isPickup, estimateText) {
+    const visualEl = document.getElementById('animStageVisual');
+    const titleEl = document.getElementById('animStageTitle');
+    const subEl = document.getElementById('animStageSub');
+    if (!visualEl || !titleEl || !subEl) return;
+
+    if (status === 'cancelled' || status === 'rejected') {
+        visualEl.innerHTML = SVG_STAGE_BAD;
+        titleEl.textContent = status === 'rejected' ? 'Pesanan Ditolak' : 'Pesanan Dibatalkan';
+        subEl.textContent = 'Proses pengiriman dihentikan.';
+        return;
+    }
+
+    if (stage >= 3) {
+        visualEl.innerHTML = SVG_STAGE_DONE;
+        titleEl.textContent = isPickup ? 'Pesanan Telah Diambil' : 'Pesanan Telah Tiba / Selesai';
+        subEl.textContent = estimateText || 'Terima kasih telah memesan di Pabrik Tahu ADR.';
+    } else if (stage === 2) {
+        visualEl.innerHTML = isPickup ? SVG_STAGE_DONE : SVG_STAGE_SHIPPING;
+        titleEl.textContent = isPickup ? 'Pesanan Siap Diambil di Pabrik' : 'Kurir Sedang Dalam Perjalanan';
+        subEl.textContent = estimateText || (isPickup ? 'Silakan ambil pesanan Anda di Pabrik Tahu ADR.' : 'Tahu segar sedang diantar menuju lokasi Anda.');
+    } else if (stage === 1) {
+        visualEl.innerHTML = SVG_STAGE_PACKING;
+        titleEl.textContent = isPickup ? 'Pesanan Sedang Disiapkan' : 'Pesanan Sedang Dikemas';
+        subEl.textContent = estimateText || 'Tim Pabrik Tahu ADR sedang menyiapkan pesanan Anda.';
+    } else {
+        visualEl.innerHTML = SVG_STAGE_WAIT;
+        titleEl.textContent = status === 'waiting' ? 'Menunggu Konfirmasi Admin' : 'Menunggu Pembayaran';
+        subEl.textContent = status === 'waiting'
+            ? 'Pesanan akan diproses setelah dikonfirmasi oleh Admin.'
+            : 'Selesaikan pembayaran agar pesanan segera dikemas.';
+    }
+}
 
 const ICON_CHECK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 const ICON_BOX = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>';
@@ -890,6 +1129,13 @@ function applyTrackingPayload(data) {
     const fill = document.getElementById('progressLineFill');
     if (fill) {
         fill.style.width = data.delivery_stage >= 3 ? '100%' : (data.delivery_stage === 2 ? '50%' : '0%');
+        fill.classList.toggle('flowing', data.delivery_stage === 1 || data.delivery_stage === 2);
+    }
+
+    currentDeliveryStage = data.delivery_stage;
+    renderAnimStage(data.delivery_stage, data.shipping_status, data.is_pickup, data.tracking_estimate);
+    if (typeof updateCourierMarkerOnMap === 'function') {
+        updateCourierMarkerOnMap();
     }
 
     const stageConfigs = [
@@ -1002,6 +1248,12 @@ async function pollTrackingStatus() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+    renderAnimStage(
+        currentDeliveryStage,
+        currentShippingStatus,
+        currentIsPickup,
+        @json($sale->tracking_estimate)
+    );
     updateEtaCountdown();
     setInterval(updateEtaCountdown, 1000);
 
@@ -1024,7 +1276,44 @@ const TRACK_DEST_LAT = {{ $hasCoords ? (float) $sale->latitude : $factoryLat }};
 const TRACK_DEST_LNG = {{ $hasCoords ? (float) $sale->longitude : $factoryLng }};
 const TRACK_DEST_ADDR = @json($sale->delivery_address ?: 'Tujuan Pelanggan');
 
-let trackingMap, trackingBounds;
+let trackingMap, trackingBounds, courierMarker;
+
+function updateCourierMarkerOnMap() {
+    if (!trackingMap || !TRACK_HAS_DEST || typeof L === 'undefined') return;
+
+    if (currentDeliveryStage !== 2) {
+        if (courierMarker) {
+            trackingMap.removeLayer(courierMarker);
+            courierMarker = null;
+        }
+        return;
+    }
+
+    let progress = 0.55;
+    if (shippedAtMs && currentEtaIso) {
+        const etaMs = new Date(currentEtaIso).getTime();
+        if (etaMs > shippedAtMs) {
+            progress = Math.min(0.92, Math.max(0.12, (Date.now() - shippedAtMs) / (etaMs - shippedAtMs)));
+        }
+    }
+
+    const curLat = TRACK_FACTORY_LAT + (TRACK_DEST_LAT - TRACK_FACTORY_LAT) * progress;
+    const curLng = TRACK_FACTORY_LNG + (TRACK_DEST_LNG - TRACK_FACTORY_LNG) * progress;
+
+    if (!courierMarker) {
+        const courierIcon = L.divIcon({
+            html: '<div class="map-courier-pin" title="Kurir Dalam Perjalanan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></div>',
+            className: '',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+        });
+        courierMarker = L.marker([curLat, curLng], { icon: courierIcon })
+            .bindPopup('<strong>Kurir Dalam Perjalanan</strong><br>Menuju lokasi pelanggan')
+            .addTo(trackingMap);
+    } else {
+        courierMarker.setLatLng([curLat, curLng]);
+    }
+}
 
 function initTrackingMap() {
     if (typeof L === 'undefined') return;
@@ -1077,6 +1366,7 @@ function initTrackingMap() {
             [TRACK_DEST_LAT, TRACK_DEST_LNG]
         );
         trackingMap.fitBounds(trackingBounds, { padding: [42, 42], maxZoom: 15 });
+        updateCourierMarkerOnMap();
     }
 }
 

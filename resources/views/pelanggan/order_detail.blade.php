@@ -371,18 +371,25 @@
                     @elseif(!in_array($sale->shipping_status, ['cancelled', 'rejected'], true))
                         <form method="POST" action="{{ route('pelanggan.pay', $sale->id) }}">
                             @csrf
-                            <label for="bank_code" style="display:block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: #4a3728;">
-                                Pilih Bank Virtual Account
-                            </label>
-                            <select name="bank_code" id="bank_code" class="f-input" required>
-                                @foreach($banks as $code => $label)
-                                    <option value="{{ $code }}" {{ ($sale->bank_code ?: 'BCA') === $code ? 'selected' : '' }}>
-                                        {{ $label }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            @if(!empty($sale->bank_code))
+                                <input type="hidden" name="bank_code" value="{{ $sale->bank_code }}">
+                                <div class="notice-box info" style="margin-bottom: 10px;">
+                                    Bank Pembayaran: <strong>{{ $banks[$sale->bank_code] ?? ($sale->bank_code . ' Virtual Account') }}</strong>
+                                </div>
+                            @else
+                                <label for="bank_code" style="display:block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: #4a3728;">
+                                    Pilih Bank Virtual Account
+                                </label>
+                                <select name="bank_code" id="bank_code" class="f-input" required>
+                                    @foreach($banks as $code => $label)
+                                        <option value="{{ $code }}" {{ $code === 'BCA' ? 'selected' : '' }}>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @endif
                             <button type="submit" class="btn-block btn-gold" style="margin-bottom: 10px;">
-                                {{ $sale->payment_gateway_ref ? 'Buat / Perbarui Virtual Account' : 'Bayar via Virtual Account' }}
+                                {{ $sale->payment_gateway_ref ? 'Lihat / Perbarui Virtual Account' : 'Bayar via Virtual Account' }}
                             </button>
                         </form>
 
