@@ -523,7 +523,7 @@
 
                 <div class="row-opts">
                     <label class="check-label">
-                        <input type="checkbox" name="remember" checked>
+                        <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
                         Ingat saya
                     </label>
                 </div>

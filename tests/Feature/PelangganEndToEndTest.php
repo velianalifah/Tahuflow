@@ -594,11 +594,151 @@ class PelangganEndToEndTest extends TestCase
 
         // Cross-customer protection: intruder gets 403 on every endpoint
         $this->actingAs($intruder)->get(route('pelanggan.orderDetail', $deliverySale->id))->assertForbidden();
+        $this->actingAs($intruder)->get(route('pelanggan.track', $deliverySale->id))->assertForbidden();
         $this->actingAs($intruder)->post(route('pelanggan.pay', $deliverySale->id), ['bank_code' => 'BCA'])->assertForbidden();
         $this->actingAs($intruder)->get(route('pelanggan.payment', $deliverySale->id))->assertForbidden();
         $this->actingAs($intruder)->post(route('pelanggan.cancelOrder', $pickupSale->id))->assertForbidden();
         $this->actingAs($intruder)->get(route('pelanggan.invoice', $deliverySale->id))->assertForbidden();
         $this->actingAs($intruder)->get(route('pelanggan.invoicePdf', $deliverySale->id))->assertForbidden();
+    }
+
+    public function test_lacak_pengiriman_page_renders_database_data_security_and_fallbacks(): void
+    {
+        $owner = User::factory()->create(['name' => 'Pelanggan Lacak', 'role' => 'pelanggan', 'is_active' => true]);
+        $intruder = User::factory()->create(['role' => 'pelanggan', 'is_active' => true]);
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+
+        $product = Product::create([
+            'code'      => 'TH-TRK-01',
+            'name'      => 'Tahu Kuning',
+            'unit'      => 'papan',
+            'price'     => 35000,
+            'stock'     => 25,
+            'is_active' => true,
+        ]);
+
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
+
+        // 1. Order in shipping with courier info
+        $this->actingAs($owner)->post(route('pelanggan.placeOrder'), [
+            'items'            => [['product_id' => $product->id, 'qty' => 2]],
+            'needed_date'      => $today,
+            'pickup_method'    => 'delivery',
+            'delivery_address' => 'Jl. Cihampelas No. 50, Bandung',
+            'latitude'         => -6.9000,
+            'longitude'        => 107.6000,
+        ]);
+        $shippingSale = Sale::latest('id')->first();
+        $shippingSale->update([
+            'payment_status'  => 'paid',
+            'paid_amount'     => $shippingSale->total,
+            'paid_at'         => now()->subHours(2),
+            'confirmed_at'    => now()->subHours(3),
+            'shipped_at'      => now()->subMinutes(20),
+            'shipping_status' => 'shipping',
+            'status'          => 'processing',
+            'distance_km'     => 4.2,
+            'courier_name'    => 'Kang Dadang',
+            'courier_phone'   => '081299887766',
+            'shipping_notes'  => 'Kurir sedang menuju lokasi tujuan.',
+        ]);
+
+        // 2. Order still waiting without courier info (must show "Belum ditentukan", not fake data)
+        $this->actingAs($owner)->post(route('pelanggan.placeOrder'), [
+            'items'            => [['product_id' => $product->id, 'qty' => 1]],
+            'needed_date'      => $today,
+            'pickup_method'    => 'delivery',
+            'delivery_address' => 'Jl. Dago No. 12, Bandung',
+            'latitude'         => -6.8850,
+            'longitude'        => 107.6150,
+        ]);
+        $waitingSale = Sale::latest('id')->first();
+        $waitingSale->update([
+            'distance_km' => null,
+            'latitude'    => null,
+            'longitude'   => null,
+        ]);
+
+        // Guest & Admin & Intruder access restrictions
+        $this->post(route('logout'));
+        $this->get(route('pelanggan.track', $shippingSale->id))->assertRedirect(route('login'));
+        $this->actingAs($admin)->get(route('pelanggan.track', $shippingSale->id))->assertForbidden();
+        $this->actingAs($intruder)->get(route('pelanggan.track', $shippingSale->id))->assertForbidden();
+
+        // Owner sees full tracking info with GPS Leaflet map & single topbar back button
+        $shippingResponse = $this->actingAs($owner)->get(route('pelanggan.track', $shippingSale->id));
+        $shippingResponse->assertOk()
+            ->assertViewIs('pelanggan.track')
+            ->assertViewHas('deliveryStage', 2)
+            ->assertSee('Lacak Pengiriman')
+            ->assertSee('Kembali ke Detail Pesanan')
+            ->assertDontSee('track-back-link')
+            ->assertSee('Peta Rute Pengiriman')
+            ->assertSee('trackingMap')
+            ->assertSee('Pabrik Tahu ADR')
+            ->assertSee('4,2 km')
+            ->assertSee('Riwayat Perubahan Status')
+            ->assertSee('Pesanan Dibuat')
+            ->assertSee('Dikonfirmasi')
+            ->assertSee('Dikemas')
+            ->assertSee('Dalam Perjalanan')
+            ->assertSee('Tiba / Selesai')
+            ->assertSee('Kang Dadang')
+            ->assertSee('081299887766')
+            ->assertSee('Kurir sedang menuju lokasi tujuan.')
+            ->assertSee($shippingSale->invoice_no)
+            ->assertSee('Unduh Invoice PDF')
+            ->assertSee(route('pelanggan.invoicePdf', $shippingSale->id), false);
+
+        // Waiting order without courier/GPS must show "Belum ditentukan" and fallback notice
+        $this->actingAs($owner)
+            ->get(route('pelanggan.track', $waitingSale->id))
+            ->assertOk()
+            ->assertViewHas('deliveryStage', 0)
+            ->assertSee('Belum ditentukan')
+            ->assertSee('Lokasi GPS tujuan belum tersedia')
+            ->assertSee('Jarak pengiriman belum tersedia')
+            ->assertSee('Pesanan belum diproses untuk pengiriman')
+            ->assertSee('pelangganLiveTime')
+            ->assertSee('liveSyncText');
+
+        // Real-time JSON endpoint security & payload
+        $this->post(route('logout'));
+        $this->get(route('pelanggan.trackStatus', $shippingSale->id))->assertRedirect(route('login'));
+        $this->actingAs($admin)->getJson(route('pelanggan.trackStatus', $shippingSale->id))->assertForbidden();
+        $this->actingAs($intruder)->getJson(route('pelanggan.trackStatus', $shippingSale->id))->assertForbidden();
+
+        $this->actingAs($owner)
+            ->getJson(route('pelanggan.trackStatus', $shippingSale->id))
+            ->assertOk()
+            ->assertJson([
+                'shipping_status' => 'shipping',
+                'delivery_stage'  => 2,
+                'courier_name'    => 'Kang Dadang',
+                'courier_phone'   => '081299887766',
+                'is_pickup'       => false,
+            ])
+            ->assertJsonStructure([
+                'shipping_status',
+                'status_label',
+                'status_badge_class',
+                'delivery_stage',
+                'eta_display',
+                'server_time_wib',
+                'timeline' => [
+                    ['key', 'title', 'description', 'time_formatted', 'state'],
+                ],
+            ]);
+
+        // Auto-syncs status when delivery_estimated_at has passed
+        $shippingSale->update(['delivery_estimated_at' => now()->subMinute()]);
+        $this->actingAs($owner)
+            ->getJson(route('pelanggan.trackStatus', $shippingSale->id))
+            ->assertOk()
+            ->assertJson([
+                'shipping_status' => 'delivered',
+                'delivery_stage'  => 3,
+            ]);
     }
 
     public function test_midtrans_core_api_charge_sha512_webhook_and_status_sync(): void

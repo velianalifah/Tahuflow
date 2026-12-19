@@ -28,7 +28,7 @@
         <a href="{{ route('pelanggan.orderForm') }}" class="s-link {{ request()->routeIs('pelanggan.orderForm') ? 'active' : '' }}">
             <span>Buat Pesanan</span>
         </a>
-        <a href="{{ route('pelanggan.orders') }}" class="s-link {{ request()->routeIs('pelanggan.orders', 'pelanggan.orderDetail', 'pelanggan.payment') ? 'active' : '' }}">
+        <a href="{{ route('pelanggan.orders') }}" class="s-link {{ request()->routeIs('pelanggan.orders', 'pelanggan.orderDetail', 'pelanggan.track', 'pelanggan.payment') ? 'active' : '' }}">
             <span>Riwayat Pesanan</span>
             @if($sidebarActiveOrdersCount > 0)
                 <span class="s-badge">{{ $sidebarActiveOrdersCount }}</span>

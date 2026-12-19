@@ -559,6 +559,73 @@
             sessionStorage.setItem('tahuflow_dismissed_orders', toast.getAttribute('data-count'));
             toast.classList.remove('show');
         }
+
+        // Global real-time WIB clock & date for every .date-widget across the entire web app
+        document.addEventListener('DOMContentLoaded', function () {
+            const widgets = document.querySelectorAll('.date-widget');
+            if (!widgets.length) return;
+
+            const serverNowMs = {{ \Carbon\Carbon::now('Asia/Jakarta')->valueOf() }};
+            const clockOffsetMs = serverNowMs - Date.now();
+
+            const dayFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit' });
+            const weekdayFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long' });
+            const monthYearFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', month: 'long', year: 'numeric' });
+            const timeFmt = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+
+            widgets.forEach(function (widget) {
+                const fullEl = widget.querySelector('.date-full');
+                if (!fullEl) return;
+
+                if (!fullEl.querySelector('[data-live-time], #pelangganLiveTime')) {
+                    const monthSpan = document.createElement('span');
+                    monthSpan.setAttribute('data-live-date', '');
+                    monthSpan.textContent = monthYearFmt.format(new Date(Date.now() + clockOffsetMs));
+
+                    const sep = document.createTextNode(' • ');
+
+                    const timeSpan = document.createElement('span');
+                    timeSpan.setAttribute('data-live-time', '');
+
+                    const tz = document.createTextNode(' WIB');
+
+                    fullEl.textContent = '';
+                    fullEl.appendChild(monthSpan);
+                    fullEl.appendChild(sep);
+                    fullEl.appendChild(timeSpan);
+                    fullEl.appendChild(tz);
+                }
+            });
+
+            function updateAllLiveClocks() {
+                const now = new Date(Date.now() + clockOffsetMs);
+                const dayStr = dayFmt.format(now);
+                const weekdayStr = weekdayFmt.format(now);
+                const monthYearStr = monthYearFmt.format(now);
+                const timeStr = timeFmt.format(now).replace(/\./g, ':');
+
+                widgets.forEach(function (widget) {
+                    const calEl = widget.querySelector('.date-cal');
+                    const weekdayEl = widget.querySelector('.date-day');
+                    const dateSpan = widget.querySelector('[data-live-date], #pelangganClockDate');
+                    const timeSpan = widget.querySelector('[data-live-time], #pelangganLiveTime');
+
+                    if (calEl) calEl.textContent = dayStr;
+                    if (weekdayEl) weekdayEl.textContent = weekdayStr;
+                    if (dateSpan) dateSpan.textContent = monthYearStr;
+                    if (timeSpan) timeSpan.textContent = timeStr;
+                });
+            }
+
+            updateAllLiveClocks();
+            setInterval(updateAllLiveClocks, 1000);
+        });
     </script>
     @stack('scripts')
 </body>

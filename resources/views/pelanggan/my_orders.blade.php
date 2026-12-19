@@ -97,6 +97,7 @@
                         </td>
                         <td style="text-align: right;">
                             <a href="{{ route('pelanggan.orderDetail', $order->id) }}" class="btn-action-sm detail">Detail</a>
+                            <a href="{{ route('pelanggan.track', $order->id) }}" class="btn-action-sm">Lacak</a>
 
                             @if($order->payment_status !== 'paid' && !in_array($order->shipping_status, ['waiting', 'cancelled', 'rejected'], true) && $order->payment_gateway_ref)
                                 <a href="{{ route('pelanggan.payment', $order->id) }}" class="btn-action-sm pay">Bayar VA</a>

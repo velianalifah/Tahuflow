@@ -341,6 +341,213 @@ class CustomerPortalController extends Controller
     }
 
     /**
+     * UC-18: Dedicated delivery & shipment tracking page for customer's own order.
+     */
+    public function trackShipping(Sale $sale)
+    {
+        if ($sale->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses ke pelacakan pesanan ini.');
+        }
+
+        $tracking = $this->buildTrackingPayload($sale);
+        $factoryName = config('tahuflow.factory_name', 'Pabrik Tahu ADR');
+        $factoryLat = (float) config('tahuflow.factory_lat', -6.9310779644242);
+        $factoryLng = (float) config('tahuflow.factory_lng', 107.49279861866759);
+
+        return view('pelanggan.track', [
+            'sale'              => $tracking['sale'],
+            'deliveryStage'     => $tracking['delivery_stage'],
+            'isTerminalBad'     => $tracking['is_terminal_bad'],
+            'timelineSteps'     => $tracking['timeline_steps'],
+            'activeTimelineKey' => $tracking['active_timeline_key'],
+            'etaDisplay'        => $tracking['eta_display'],
+            'etaIso'            => $tracking['eta_iso'],
+            'factoryName'       => $factoryName,
+            'factoryLat'        => $factoryLat,
+            'factoryLng'        => $factoryLng,
+        ]);
+    }
+
+    /**
+     * UC-18: Real-time JSON endpoint for live delivery tracking polling.
+     */
+    public function trackStatusJson(Sale $sale)
+    {
+        if ($sale->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses ke pelacakan pesanan ini.');
+        }
+
+        $tracking = $this->buildTrackingPayload($sale);
+        $freshSale = $tracking['sale'];
+
+        return response()->json([
+            'shipping_status'     => $freshSale->shipping_status ?: 'waiting',
+            'status_label'        => $freshSale->customer_shipping_label,
+            'status_badge_class'  => $freshSale->customer_shipping_badge_class,
+            'payment_status'      => $freshSale->payment_status ?: 'unpaid',
+            'delivery_stage'      => $tracking['delivery_stage'],
+            'is_terminal_bad'     => $tracking['is_terminal_bad'],
+            'is_pickup'           => $freshSale->is_pickup,
+            'eta_display'         => $tracking['eta_display'],
+            'eta_iso'             => $tracking['eta_iso'],
+            'courier_name'        => $freshSale->is_pickup ? 'Tidak diperlukan (Ambil Sendiri)' : ($freshSale->courier_name ?: 'Belum ditentukan'),
+            'courier_phone'       => $freshSale->is_pickup ? '-' : ($freshSale->courier_phone ?: 'Belum ditentukan'),
+            'shipping_notes'      => $freshSale->shipping_notes ?: ($freshSale->notes ?: 'Belum ditentukan'),
+            'tracking_estimate'   => $freshSale->tracking_estimate,
+            'server_time_wib'     => now()->timezone('Asia/Jakarta')->format('H:i:s') . ' WIB',
+            'active_timeline_key' => $tracking['active_timeline_key'],
+            'timeline'            => array_map(function ($step) use ($tracking) {
+                $state = '';
+                if (!empty($step['is_bad'])) {
+                    $state = 'bad';
+                } elseif ($step['key'] === $tracking['active_timeline_key']) {
+                    $state = 'active';
+                } elseif ($step['reached']) {
+                    $state = 'passed';
+                }
+
+                return [
+                    'key'            => $step['key'],
+                    'title'          => $step['title'],
+                    'description'    => $step['description'],
+                    'time_formatted' => !empty($step['time'])
+                        ? $step['time']->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB'
+                        : 'Belum diproses',
+                    'state'          => $state,
+                ];
+            }, $tracking['timeline_steps']),
+        ]);
+    }
+
+    /**
+     * Build synchronized tracking payload from database for both SSR and real-time polling.
+     *
+     * @return array<string, mixed>
+     */
+    protected function buildTrackingPayload(Sale $sale): array
+    {
+        Sale::syncAutomaticStatuses();
+        $sale->refresh();
+        $sale->load(['customer', 'user', 'items.product', 'payments']);
+
+        $shipping = $sale->shipping_status ?: 'waiting';
+        $isPaid = $sale->payment_status === 'paid';
+        $isTerminalBad = in_array($shipping, ['cancelled', 'rejected'], true);
+
+        $deliveryStage = 0;
+        if ($shipping === 'delivered') {
+            $deliveryStage = 3;
+        } elseif ($shipping === 'shipping') {
+            $deliveryStage = 2;
+        } elseif (in_array($shipping, ['confirmed', 'packing'], true) && $isPaid) {
+            $deliveryStage = 1;
+        }
+
+        $packedAt = ($isPaid || in_array($shipping, ['shipping', 'delivered'], true))
+            ? ($sale->paid_at ?: $sale->confirmed_at)
+            : null;
+
+        $timelineSteps = [
+            [
+                'key'         => 'created',
+                'title'       => 'Pesanan Dibuat',
+                'description' => 'Pesanan tercatat di sistem Pabrik Tahu ADR.',
+                'time'        => $sale->created_at,
+                'reached'     => (bool) $sale->created_at,
+            ],
+            [
+                'key'         => 'confirmed',
+                'title'       => 'Dikonfirmasi',
+                'description' => $sale->confirmed_at
+                    ? 'Admin mengonfirmasi pesanan.'
+                    : 'Menunggu konfirmasi Admin Pabrik Tahu ADR.',
+                'time'        => $sale->confirmed_at,
+                'reached'     => (bool) ($sale->confirmed_at || in_array($shipping, ['confirmed', 'packing', 'shipping', 'delivered'], true)),
+            ],
+            [
+                'key'         => 'packing',
+                'title'       => $sale->is_pickup ? 'Disiapkan' : 'Dikemas',
+                'description' => $packedAt
+                    ? ($sale->is_pickup ? 'Produk disiapkan untuk diambil.' : 'Produk dikemas dan siap diantar.')
+                    : ($shipping === 'waiting'
+                        ? 'Menunggu konfirmasi Admin.'
+                        : ($isPaid ? 'Menunggu proses pengemasan.' : 'Menunggu pembayaran lunas sebelum dikemas.')),
+                'time'        => $packedAt,
+                'reached'     => $deliveryStage >= 1,
+            ],
+            [
+                'key'         => 'shipping',
+                'title'       => $sale->is_pickup ? 'Siap Diambil' : 'Dalam Perjalanan',
+                'description' => $deliveryStage >= 2
+                    ? ($sale->is_pickup
+                        ? 'Pesanan siap diambil di Pabrik Tahu ADR.'
+                        : ($sale->shipping_notes ?: 'Kurir menuju alamat pelanggan.'))
+                    : ($sale->is_pickup ? 'Menunggu pesanan siap diambil.' : 'Menunggu kurir berangkat mengantar.'),
+                'time'        => $deliveryStage >= 2 ? ($sale->shipped_at ?: $sale->packing_estimated_at) : null,
+                'reached'     => $deliveryStage >= 2,
+            ],
+            [
+                'key'         => 'delivered',
+                'title'       => 'Tiba / Selesai',
+                'description' => $deliveryStage >= 3
+                    ? ($sale->is_pickup ? 'Pesanan telah diambil oleh pelanggan.' : 'Pesanan telah tiba di alamat pelanggan.')
+                    : 'Pesanan belum sampai di tujuan.',
+                'time'        => $deliveryStage >= 3 ? ($sale->delivered_at ?: $sale->delivery_estimated_at) : null,
+                'reached'     => $deliveryStage >= 3,
+            ],
+        ];
+
+        $activeTimelineKey = 'created';
+        if ($isTerminalBad) {
+            $activeTimelineKey = $shipping;
+            $timelineSteps[] = [
+                'key'         => $shipping,
+                'title'       => $shipping === 'rejected' ? 'Pesanan Ditolak' : 'Pesanan Dibatalkan',
+                'description' => $shipping === 'rejected'
+                    ? ($sale->rejection_reason ?: 'Pesanan ditolak oleh Admin.')
+                    : 'Pesanan dibatalkan oleh pelanggan.',
+                'time'        => $shipping === 'rejected'
+                    ? ($sale->rejected_at ?: $sale->updated_at)
+                    : ($sale->cancelled_at ?: $sale->updated_at),
+                'reached'     => true,
+                'is_bad'      => true,
+            ];
+        } else {
+            foreach ($timelineSteps as $step) {
+                if ($step['reached']) {
+                    $activeTimelineKey = $step['key'];
+                }
+            }
+        }
+
+        $etaDisplay = 'Belum ditentukan';
+        $etaIso = null;
+
+        if ($shipping === 'delivered' && ($sale->delivered_at || $sale->delivery_estimated_at)) {
+            $etaTime = $sale->delivered_at ?: $sale->delivery_estimated_at;
+            $etaDisplay = 'Selesai (' . $etaTime->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB)';
+        } elseif ($sale->delivery_estimated_at) {
+            $etaDisplay = $sale->delivery_estimated_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB';
+            $etaIso = $sale->delivery_estimated_at->toIso8601String();
+        } elseif ($sale->packing_estimated_at && $isPaid) {
+            $etaDisplay = 'Est. kirim ' . $sale->packing_estimated_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB';
+            $etaIso = $sale->packing_estimated_at->toIso8601String();
+        } elseif ($sale->is_pickup) {
+            $etaDisplay = 'Ambil di Pabrik';
+        }
+
+        return [
+            'sale'                => $sale,
+            'delivery_stage'      => $deliveryStage,
+            'is_terminal_bad'     => $isTerminalBad,
+            'timeline_steps'      => $timelineSteps,
+            'active_timeline_key' => $activeTimelineKey,
+            'eta_display'         => $etaDisplay,
+            'eta_iso'             => $etaIso,
+        ];
+    }
+
+    /**
      * UC-15: Initiate Virtual Account payment transaction via Payment Gateway after order confirmation.
      */
     public function initiatePayment(Request $request, Sale $sale)

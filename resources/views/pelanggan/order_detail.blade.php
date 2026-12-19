@@ -244,7 +244,7 @@
                             </div>
                             <div>
                                 <div class="info-item-label">Estimasi Tiba</div>
-                                <div class="info-item-val">{{ $sale->delivery_estimated_at ? $sale->delivery_estimated_at->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}</div>
+                                <div class="info-item-val">{{ $sale->delivery_estimated_at ? $sale->delivery_estimated_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}</div>
                             </div>
                         @endif
                         @if($sale->notes)
@@ -296,6 +296,9 @@
             <div class="card">
                 <div class="card-head">
                     <h3>Pelacakan Status Pesanan</h3>
+                    <a href="{{ route('pelanggan.track', $sale->id) }}" style="font-size: 12px; font-weight: 700; color: #9e7b24; text-decoration: none;">
+                        Buka Lacak Pengiriman →
+                    </a>
                 </div>
                 <div class="card-body">
                     @if($sale->shipping_status === 'waiting')
@@ -338,7 +341,7 @@
                                 <div class="tl-title">{{ $step['title'] }}</div>
                                 <div class="tl-desc">{{ $step['description'] }}</div>
                                 @if(!empty($step['time']))
-                                    <div class="tl-time">{{ $step['time']->translatedFormat('d M Y, H:i') }} WIB</div>
+                                    <div class="tl-time">{{ $step['time']->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</div>
                                 @endif
                             </div>
                         @endforeach
@@ -358,7 +361,7 @@
                                 — Transfer Bank {{ $sale->bank_code }} VA
                             @endif
                             @if($sale->paid_at)
-                                <div style="font-size: 11.5px; margin-top: 2px;">Dibayar pada {{ $sale->paid_at->translatedFormat('d M Y, H:i') }} WIB</div>
+                                <div style="font-size: 11.5px; margin-top: 2px;">Dibayar pada {{ $sale->paid_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</div>
                             @endif
                         </div>
                     @elseif($sale->shipping_status === 'waiting')
@@ -391,6 +394,9 @@
                     @endif
 
                     <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+                        <a href="{{ route('pelanggan.track', $sale->id) }}" class="btn-block btn-dark">
+                            Lacak Pengiriman
+                        </a>
                         <a href="{{ route('pelanggan.invoicePdf', $sale->id) }}" class="btn-block btn-outline-block">
                             ⬇ Unduh Invoice PDF
                         </a>

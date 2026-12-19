@@ -183,11 +183,17 @@
             </div>
             <div class="tb-right">
                 @yield('topbar-actions')
+                @php
+                    $nowWib = \Carbon\Carbon::now('Asia/Jakarta');
+                @endphp
                 <div class="date-widget">
-                    <div class="date-cal">{{ \Carbon\Carbon::now()->format('d') }}</div>
+                    <div class="date-cal" id="pelangganClockDay">{{ $nowWib->format('d') }}</div>
                     <div class="date-text">
-                        <div class="date-day">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd') }}</div>
-                        <div class="date-full">{{ \Carbon\Carbon::now()->locale('id')->isoFormat('MMMM YYYY') }}</div>
+                        <div class="date-day" id="pelangganClockWeekday">{{ $nowWib->locale('id')->isoFormat('dddd') }}</div>
+                        <div class="date-full">
+                            <span id="pelangganClockDate">{{ $nowWib->locale('id')->isoFormat('MMMM YYYY') }}</span>
+                            • <span id="pelangganLiveTime">{{ $nowWib->format('H:i:s') }}</span> WIB
+                        </div>
                     </div>
                 </div>
                 @include('partials.profile_dropdown')
