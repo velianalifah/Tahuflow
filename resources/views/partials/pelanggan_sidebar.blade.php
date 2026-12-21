@@ -5,13 +5,14 @@
         ->count();
 @endphp
 
-<aside class="sidebar">
+<aside class="sidebar" id="customerSidebar">
     <div class="s-brand">
         <img src="{{ asset('images/tahu-logo.jpg') }}" alt="TahuFlow" class="s-logo">
         <div>
             <h1>Tahu<span>Flow</span></h1>
             <div style="font-size: 10px; color: rgba(255,255,255,0.45); margin-top: 1px;">Pabrik Tahu ADR</div>
         </div>
+        <button type="button" class="sidebar-close-btn" onclick="closeCustomerSidebar()" aria-label="Tutup Menu">&times;</button>
     </div>
 
     <nav class="s-nav">
@@ -39,11 +40,5 @@
         <a href="{{ route('profile.edit') }}" class="s-link {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
             <span>Profil &amp; Kata Sandi</span>
         </a>
-        <form method="POST" action="{{ route('logout') }}" style="margin-top: 4px;">
-            @csrf
-            <button type="submit" class="s-link s-link-logout" style="width: 100%; border: none; background: none; cursor: pointer; font-family: inherit; text-align: left;">
-                <span>Keluar</span>
-            </button>
-        </form>
     </nav>
 </aside>

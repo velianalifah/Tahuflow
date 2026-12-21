@@ -81,7 +81,53 @@
     .s-link.active .s-badge { background: rgba(0,0,0,0.12); color: #3b2718; }
 
     /* MAIN */
-    .main { margin-left: var(--sw); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    .main { margin-left: var(--sw); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; transition: margin-left .25s ease; }
+
+    .mobile-menu-btn {
+        display: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--white);
+        color: #3b2718;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background .15s, border-color .15s;
+    }
+    .mobile-menu-btn:hover { background: var(--yellow-bg); border-color: var(--yellow); }
+
+    .sidebar-close-btn {
+        display: none;
+        margin-left: auto;
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.08);
+        color: #ffffff;
+        font-size: 18px;
+        line-height: 1;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(24, 15, 9, 0.52);
+        backdrop-filter: blur(2px);
+        z-index: 45;
+        opacity: 0;
+        transition: opacity .22s ease;
+    }
+    .sidebar-backdrop.show {
+        display: block;
+        opacity: 1;
+    }
 
     .topbar {
         background: var(--white); border-bottom: 1px solid var(--border);
@@ -164,17 +210,48 @@
     .badge-status.rejected, .badge-status.cancelled, .badge-status.failed, .badge-status.expired { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
     .content { padding: 20px 24px 32px; flex: 1; min-width: 0; }
+
+    @media (max-width: 900px) {
+        .sidebar {
+            transform: translateX(-100%);
+            animation: none;
+            transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+            box-shadow: 8px 0 30px rgba(0, 0, 0, 0.25);
+        }
+        .sidebar.open { transform: translateX(0); }
+        .sidebar-close-btn { display: inline-flex; }
+        .main { margin-left: 0; }
+        .mobile-menu-btn { display: inline-flex; }
+        .topbar { padding: 10px 16px; min-height: 58px; }
+        .date-widget { display: none; }
+        .content { padding: 16px 14px 28px; }
+    }
+    @media (max-width: 520px) {
+        .tb-accent { display: none; }
+        .tb-left h2 { font-size: 15px; }
+        .p-name { display: none; }
+        .profile-btn { padding: 4px 7px 4px 4px; }
+        .btn-back, .btn-primary-pelanggan { padding: 6px 10px; font-size: 12px; }
+    }
 </style>
 @stack('pelanggan-styles')
 @endpush
 
 @section('content')
 <div class="wrap">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeCustomerSidebar()"></div>
     @include('partials.pelanggan_sidebar')
 
     <main class="main">
         <header class="topbar">
             <div class="tb-left">
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="openCustomerSidebar()" aria-label="Buka Menu Navigasi">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
                 <div class="tb-accent"></div>
                 <div class="tb-title-group">
                     <div class="tb-eyebrow">@yield('page-eyebrow', 'Portal Pelanggan')</div>
@@ -209,6 +286,22 @@
 
 @push('scripts')
 <script>
+function openCustomerSidebar() {
+    const sb = document.getElementById('customerSidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    if (sb) sb.classList.add('open');
+    if (bd) bd.classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeCustomerSidebar() {
+    const sb = document.getElementById('customerSidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    if (sb) sb.classList.remove('open');
+    if (bd) bd.classList.remove('show');
+    document.body.style.overflow = '';
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     const wrap = document.getElementById('profileWrap');
     const btn  = document.getElementById('profileBtn');
@@ -221,6 +314,12 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!wrap.contains(e.target)) wrap.classList.remove('open');
         });
     }
+
+    document.querySelectorAll('#customerSidebar .s-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (window.innerWidth <= 900) closeCustomerSidebar();
+        });
+    });
 });
 </script>
 @stack('pelanggan-scripts')

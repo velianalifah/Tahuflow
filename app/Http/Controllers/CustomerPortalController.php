@@ -69,6 +69,18 @@ class CustomerPortalController extends Controller
             ->orderBy('id', 'desc')
             ->first();
 
+        $recentOrders = Sale::where('user_id', $user->id)
+            ->with('items.product')
+            ->orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
+            ->limit(6)
+            ->get();
+
+        $isOrderOpen = Sale::isOrderOpen();
+        $openHour = str_pad((string) config('tahuflow.order_open_hour', 7), 2, '0', STR_PAD_LEFT);
+        $closeHour = str_pad((string) config('tahuflow.order_close_hour', 16), 2, '0', STR_PAD_LEFT);
+        $orderHoursLabel = "{$openHour}:00 – {$closeHour}:00 WIB";
+
         return view('pelanggan.dashboard', compact(
             'user',
             'totalOrdersCount',
@@ -78,7 +90,10 @@ class CustomerPortalController extends Controller
             'completedOrdersCount',
             'cancelledOrRejectedCount',
             'totalSpent',
-            'latestOrder'
+            'latestOrder',
+            'recentOrders',
+            'isOrderOpen',
+            'orderHoursLabel'
         ));
     }
 

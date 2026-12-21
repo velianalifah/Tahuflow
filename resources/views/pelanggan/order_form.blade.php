@@ -11,47 +11,218 @@
 @push('pelanggan-styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-    .grid-order { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
-    .card { background: var(--white); border: 1px solid var(--border); border-radius: 11px; padding: 22px; margin-bottom: 18px; }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: #3b2718; }
+    .order-banner {
+        margin-bottom: 18px;
+        padding: 12px 16px;
+        border-radius: 11px;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        animation: fadeUp 0.4s ease both;
+    }
+    .order-banner.open { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .order-banner.closed { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .banner-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 7px;
+        vertical-align: middle;
+    }
+    .order-banner.open .banner-dot { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+    .order-banner.closed .banner-dot { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2); }
+
+    .grid-order { display: grid; grid-template-columns: 1fr 350px; gap: 20px; align-items: start; }
+    .card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 10px rgba(59, 39, 24, 0.03);
+        animation: fadeUp 0.45s ease both;
+    }
+    .card-head-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f1e9dc;
+    }
+    .card-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .card-step-badge {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: #3b2718;
+        color: var(--yellow);
+        font-size: 12.5px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .card-title { font-size: 15px; font-weight: 800; margin-bottom: 0; color: #3b2718; }
+    .btn-add-item {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 7px 12px; border-radius: 8px;
+        border: 1px solid #d4b65e; background: var(--yellow-bg);
+        color: #3b2718; font-size: 12.5px; font-weight: 700;
+        cursor: pointer; font-family: inherit; transition: background .15s, transform .12s;
+    }
+    .btn-add-item:hover { background: var(--yellow); transform: translateY(-1px); }
 
     .f-group { margin-bottom: 15px; }
-    .f-group label { display: block; font-size: 12.5px; font-weight: 600; color: #4a3728; margin-bottom: 6px; }
-    .f-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; outline: none; font-family: inherit; background: #fff; }
-    .f-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(235,210,130,0.14); }
+    .f-group label { display: block; font-size: 12.5px; font-weight: 700; color: #4a3728; margin-bottom: 6px; }
+    .f-input {
+        width: 100%; padding: 9.5px 12px; border: 1px solid var(--border); border-radius: 8px;
+        font-size: 13px; outline: none; font-family: inherit; background: #fff;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .f-input:focus { border-color: var(--yellow-dark); box-shadow: 0 0 0 3px rgba(235,210,130,0.2); }
 
     .grid-2-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .pickup-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .pickup-opt {
-        display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px;
-        border: 1.5px solid var(--border); border-radius: 9px; cursor: pointer;
-        background: #fff; transition: border-color .15s, background .15s;
+        display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px;
+        border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer;
+        background: #fff; transition: border-color .18s, background .18s, transform .15s, box-shadow .18s;
     }
+    .pickup-opt:hover { border-color: var(--yellow); transform: translateY(-1px); }
     .pickup-opt input { margin-top: 3px; accent-color: #3b2718; }
-    .pickup-opt.active { border-color: #d4b65e; background: var(--yellow-bg); }
-    .pickup-opt-title { font-size: 13px; font-weight: 700; color: #3b2718; }
-    .pickup-opt-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pickup-opt.active {
+        border-color: #d4b65e;
+        background: var(--yellow-bg);
+        box-shadow: 0 4px 12px rgba(212, 182, 94, 0.16);
+    }
+    .pickup-opt-title { font-size: 13px; font-weight: 800; color: #3b2718; display: flex; align-items: center; gap: 6px; }
+    .pickup-opt-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .bank-code-pill {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: #3b2718;
+        color: var(--yellow);
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+    }
 
-    .item-row { display: grid; grid-template-columns: 2fr 1fr 1fr 40px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #efe8dc; }
-    .btn-remove { background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 6px; height: 34px; width: 34px; cursor: pointer; font-weight: bold; }
+    .item-row {
+        display: grid;
+        grid-template-columns: 1.9fr 138px 112px 36px;
+        gap: 10px;
+        align-items: center;
+        padding: 12px;
+        margin-bottom: 10px;
+        border: 1px solid #efe8dc;
+        border-radius: 10px;
+        background: #fcfaf6;
+        transition: border-color .15s, background .15s;
+    }
+    .item-row:last-child { margin-bottom: 0; }
+    .item-row:focus-within { border-color: var(--yellow); background: #fffdf7; }
+    .qty-stepper {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        overflow: hidden;
+    }
+    .qty-step-btn {
+        width: 34px;
+        height: 37px;
+        border: none;
+        background: #f8f4ec;
+        color: #3b2718;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .15s;
+        flex-shrink: 0;
+    }
+    .qty-step-btn:hover { background: var(--yellow); }
+    .qty-stepper .qty-input {
+        border: none;
+        border-radius: 0;
+        text-align: center;
+        padding: 8px 4px;
+        font-weight: 700;
+        box-shadow: none !important;
+        min-width: 0;
+    }
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .btn-remove {
+        background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c;
+        border-radius: 8px; height: 36px; width: 36px; cursor: pointer;
+        font-weight: bold; font-size: 16px; transition: background .15s;
+    }
+    .btn-remove:hover { background: #fecaca; }
 
-    .summary-card { background: #fefcf5; border: 2px solid var(--yellow); border-radius: 11px; padding: 22px; position: sticky; top: 80px; }
-    .sum-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; color: #4b5563; gap: 8px; }
-    .sum-row.total { font-size: 18px; font-weight: 800; color: #2b1e16; border-top: 1px dashed #d1d5db; padding-top: 14px; margin-top: 14px; }
-    .btn-submit { width: 100%; padding: 13px; background: var(--yellow); border: none; border-radius: 8px; font-size: 14px; font-weight: 800; color: #3b2718; cursor: pointer; margin-top: 18px; }
-    .btn-submit:hover { background: #d4b65e; color: #3b2718; }
+    .summary-card {
+        background: #fffdf7;
+        border: 1.5px solid #ebd282;
+        border-radius: 14px;
+        overflow: hidden;
+        position: sticky;
+        top: 80px;
+        box-shadow: 0 8px 24px rgba(59, 39, 24, 0.07);
+    }
+    .summary-head {
+        background: linear-gradient(135deg, #3b2718 0%, #523620 100%);
+        color: #ffffff;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .summary-head h3 { font-size: 15px; font-weight: 800; color: var(--yellow); margin: 0; }
+    .summary-body { padding: 18px 20px 20px; }
+    .sum-items-box {
+        background: #faf6eb;
+        border: 1px solid #efe4c8;
+        border-radius: 9px;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        font-size: 12px;
+        color: #4a3728;
+    }
+    .sum-items-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 3px 0;
+    }
+    .sum-row { display: flex; justify-content: space-between; margin-bottom: 9px; font-size: 12.5px; color: #4b5563; gap: 8px; }
+    .sum-row strong { color: #3b2718; text-align: right; }
+    .sum-row.total { font-size: 18px; font-weight: 800; color: #2b1e16; border-top: 1px dashed #d1d5db; padding-top: 14px; margin-top: 12px; }
+    .btn-submit {
+        width: 100%; padding: 13px; background: var(--yellow); border: none; border-radius: 9px;
+        font-size: 14px; font-weight: 800; color: #3b2718; cursor: pointer; margin-top: 14px;
+        transition: background .15s, transform .12s;
+    }
+    .btn-submit:hover { background: #d4b65e; color: #3b2718; transform: translateY(-1px); }
 
-    #deliveryMap { width: 100%; height: 280px; border-radius: 9px; border: 1px solid var(--border); z-index: 1; }
+    #deliveryMap { width: 100%; height: 280px; border-radius: 10px; border: 1px solid var(--border); z-index: 1; }
     .map-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
     .btn-locate {
         display: inline-flex; align-items: center; gap: 5px;
-        padding: 5px 11px; font-size: 12px; font-weight: 700;
-        border-radius: 6px; border: 1px solid #ebd282; background: #fdf9ec;
+        padding: 6px 11px; font-size: 12px; font-weight: 700;
+        border-radius: 7px; border: 1px solid #ebd282; background: #fdf9ec;
         color: #3b2718; cursor: pointer; transition: background .15s;
     }
     .btn-locate:hover { background: #ebd282; }
     .distance-info {
-        margin-top: 9px; padding: 9px 12px; border-radius: 8px;
+        margin-top: 9px; padding: 10px 12px; border-radius: 9px;
         font-size: 12.5px; font-weight: 600; display: flex;
         align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
         background: #f8f4ec; border: 1px solid var(--border); color: #4a3728;
@@ -60,27 +231,34 @@
     .distance-info.far  { background: #fffbeb; border-color: #fde68a; color: #92400e; }
     .map-hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
 
-    @media (max-width: 960px) { .grid-order { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) {
+        .grid-order { grid-template-columns: 1fr; }
+        .summary-card { position: static; }
+    }
     @media (max-width: 600px) {
+        .card { padding: 16px; border-radius: 12px; }
         .grid-2-fields, .pickup-options { grid-template-columns: 1fr; }
-        .item-row { grid-template-columns: 1fr 1fr 36px; gap: 8px; }
+        .item-row { grid-template-columns: 1fr 36px; gap: 8px; padding: 11px; }
         .item-row > div:first-child { grid-column: 1 / -1; }
-        .item-row .row-subtotal { text-align: left !important; }
-        #deliveryMap { height: 230px; }
+        .item-row .qty-cell { grid-column: 1 / 2; }
+        .item-row .subtotal-cell { grid-column: 1 / 2; text-align: left !important; }
+        .item-row .remove-cell { grid-column: 2 / 3; grid-row: 2 / 4; align-self: center; }
+        #deliveryMap { height: 220px; }
     }
 </style>
 @endpush
 
 @section('pelanggan-content')
-    <div style="margin-bottom: 16px; padding: 12px 16px; border-radius: 9px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; {{ $isOrderOpen ? 'background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;' : 'background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;' }}">
+    <div class="order-banner {{ $isOrderOpen ? 'open' : 'closed' }}">
         <div>
+            <span class="banner-dot"></span>
             <strong>{{ $isOrderOpen ? 'Open Order Sedang Dibuka' : 'Open Order Sedang Tutup' }}</strong>
             — Jam pemesanan daring: <strong>{{ $orderHoursLabel }}</strong>.
             @if(!$isOrderOpen)
                 Silakan pesan kembali besok mulai pukul 07:00 WIB.
             @endif
         </div>
-        <span style="font-size: 12px; font-weight: 600;">Pesanan baru berstatus Menunggu Konfirmasi Admin</span>
+        <span style="font-size: 12px; font-weight: 700;">Pesanan baru berstatus Menunggu Konfirmasi Admin</span>
     </div>
 
     @if($errors->any())
@@ -100,9 +278,12 @@
         <div class="grid-order">
             <div>
                 <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <div class="card-title" style="margin-bottom: 0;">1. Pilih Produk Tahu &amp; Jumlah</div>
-                        <button type="button" class="btn-back" onclick="addItemRow()">+ Tambah Produk</button>
+                    <div class="card-head-row">
+                        <div class="card-title-wrap">
+                            <span class="card-step-badge">1</span>
+                            <div class="card-title">Pilih Produk Tahu &amp; Jumlah</div>
+                        </div>
+                        <button type="button" class="btn-add-item" onclick="addItemRow()">+ Tambah Produk</button>
                     </div>
 
                     <div id="itemsContainer">
@@ -119,12 +300,16 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div>
-                                    <input type="number" min="1" step="1" name="items[{{ $idx }}][qty]" class="f-input qty-input" value="{{ $itemRow['qty'] ?? 1 }}" required oninput="calculateTotal()">
+                                <div class="qty-cell">
+                                    <div class="qty-stepper">
+                                        <button type="button" class="qty-step-btn" onclick="stepRowQty(this, -1)" aria-label="Kurangi jumlah">−</button>
+                                        <input type="number" min="1" step="1" name="items[{{ $idx }}][qty]" class="f-input qty-input" value="{{ $itemRow['qty'] ?? 1 }}" required oninput="calculateTotal()">
+                                        <button type="button" class="qty-step-btn" onclick="stepRowQty(this, 1)" aria-label="Tambah jumlah">+</button>
+                                    </div>
                                 </div>
-                                <div style="font-weight: 700; text-align: right; font-size: 13.5px;" class="row-subtotal">Rp 0</div>
-                                <div style="text-align: center;">
-                                    <button type="button" class="btn-remove" onclick="removeRow({{ $idx }})">&times;</button>
+                                <div style="font-weight: 800; text-align: right; font-size: 13.5px; color: #3b2718;" class="row-subtotal subtotal-cell">Rp 0</div>
+                                <div class="remove-cell" style="text-align: center;">
+                                    <button type="button" class="btn-remove" onclick="removeRow({{ $idx }})" title="Hapus produk">&times;</button>
                                 </div>
                             </div>
                         @endforeach
@@ -132,7 +317,12 @@
                 </div>
 
                 <div class="card">
-                    <div class="card-title">2. Tanggal Kebutuhan &amp; Metode Pengambilan</div>
+                    <div class="card-head-row">
+                        <div class="card-title-wrap">
+                            <span class="card-step-badge">2</span>
+                            <div class="card-title">Tanggal Kebutuhan &amp; Metode Pengambilan</div>
+                        </div>
+                    </div>
 
                     <div class="f-group">
                         <label for="needed_date">Tanggal Kebutuhan</label>
@@ -197,13 +387,18 @@
                 </div>
 
                 <div class="card">
-                    <div class="card-title">3. Bank Pembayaran Virtual Account</div>
+                    <div class="card-head-row">
+                        <div class="card-title-wrap">
+                            <span class="card-step-badge">3</span>
+                            <div class="card-title">Bank Pembayaran Virtual Account</div>
+                        </div>
+                    </div>
                     <div class="pickup-options">
                         @foreach($banks as $code => $label)
                             <label class="pickup-opt bank-opt {{ $oldBank === $code ? 'active' : '' }}" data-bank-card="{{ $code }}">
                                 <input type="radio" name="bank_code" value="{{ $code }}" data-bank-label="{{ $label }}" {{ $oldBank === $code ? 'checked' : '' }} onchange="syncBankSummary()">
                                 <div>
-                                    <div class="pickup-opt-title">{{ $code }} Virtual Account</div>
+                                    <div class="pickup-opt-title"><span class="bank-code-pill">{{ $code }}</span> Virtual Account</div>
                                     <div class="pickup-opt-desc">{{ $label }}</div>
                                 </div>
                             </label>
@@ -214,8 +409,15 @@
 
             <div>
                 <div class="summary-card">
-                    <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 16px; color: #3b2718;">Ringkasan Pesanan</h3>
-                    <div class="sum-row"><span>Pemesan:</span><strong>{{ $user->name }}</strong></div>
+                    <div class="summary-head">
+                        <h3>Ringkasan Pesanan</h3>
+                        <span style="font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 600;" id="sumItemCountBadge">0 item</span>
+                    </div>
+                    <div class="summary-body">
+                        <div class="sum-items-box" id="sumItemsBox">
+                            <div style="color: var(--muted);">Belum ada produk dipilih.</div>
+                        </div>
+                        <div class="sum-row"><span>Pemesan:</span><strong>{{ $user->name }}</strong></div>
                     <div class="sum-row"><span>Tanggal Kebutuhan:</span><strong id="sumNeededDate">{{ old('needed_date', $defaultNeededDate) }}</strong></div>
                     <div class="sum-row"><span>Metode Pengambilan:</span><strong id="sumPickupMethod">{{ $oldPickup === 'pickup' ? 'Ambil Sendiri' : 'Diantar' }}</strong></div>
                     <div class="sum-row"><span>Bank Pembayaran:</span><strong id="sumBank">{{ $banks[$oldBank] ?? ($oldBank . ' Virtual Account') }}</strong></div>
@@ -231,6 +433,7 @@
                     <p style="font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.45;">
                         Pesanan akan masuk dengan status <strong>Menunggu Konfirmasi Admin</strong>. Pembayaran Virtual Account dapat dilanjutkan setelah pesanan dikonfirmasi.
                     </p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -449,15 +652,30 @@ const productOptions = `
     @endforeach
 `;
 
+function stepRowQty(btn, delta) {
+    const stepper = btn.closest('.qty-stepper');
+    const input = stepper ? stepper.querySelector('.qty-input') : null;
+    if (!input) return;
+    const current = parseInt(input.value || '1', 10) || 1;
+    input.value = Math.max(1, current + delta);
+    calculateTotal();
+}
+
 function addItemRow(initialProductId = '', initialQty = 1) {
     const container = document.getElementById('itemsContainer');
     const rowId = rowCount++;
     container.insertAdjacentHTML('beforeend', `
         <div class="item-row" id="row-${rowId}">
             <div><select name="items[${rowId}][product_id]" class="f-input product-select" required onchange="calculateTotal()">${productOptions}</select></div>
-            <div><input type="number" min="1" step="1" name="items[${rowId}][qty]" class="f-input qty-input" value="${initialQty}" required oninput="calculateTotal()"></div>
-            <div style="font-weight: 700; text-align: right; font-size: 13.5px;" class="row-subtotal">Rp 0</div>
-            <div style="text-align: center;"><button type="button" class="btn-remove" onclick="removeRow(${rowId})">&times;</button></div>
+            <div class="qty-cell">
+                <div class="qty-stepper">
+                    <button type="button" class="qty-step-btn" onclick="stepRowQty(this, -1)" aria-label="Kurangi jumlah">−</button>
+                    <input type="number" min="1" step="1" name="items[${rowId}][qty]" class="f-input qty-input" value="${initialQty}" required oninput="calculateTotal()">
+                    <button type="button" class="qty-step-btn" onclick="stepRowQty(this, 1)" aria-label="Tambah jumlah">+</button>
+                </div>
+            </div>
+            <div style="font-weight: 800; text-align: right; font-size: 13.5px; color: #3b2718;" class="row-subtotal subtotal-cell">Rp 0</div>
+            <div class="remove-cell" style="text-align: center;"><button type="button" class="btn-remove" onclick="removeRow(${rowId})" title="Hapus produk">&times;</button></div>
         </div>
     `);
     if (initialProductId) {
@@ -524,16 +742,37 @@ function removeRow(id) {
 
 function calculateTotal() {
     let grandTotal = 0;
+    let totalQty = 0;
+    const summaryLines = [];
+
     document.querySelectorAll('.item-row').forEach(r => {
         const select = r.querySelector('.product-select');
         const qty = parseFloat(r.querySelector('.qty-input').value || 0);
         const opt = select.options[select.selectedIndex];
         const price = opt ? parseFloat(opt.getAttribute('data-price') || 0) : 0;
+        const unit = opt ? (opt.getAttribute('data-unit') || '') : '';
         const sub = price * qty;
         r.querySelector('.row-subtotal').innerText = 'Rp ' + sub.toLocaleString('id-ID');
-        if (price > 0 && qty > 0) grandTotal += sub;
+        if (price > 0 && qty > 0) {
+            grandTotal += sub;
+            totalQty += qty;
+            const rawName = (opt.textContent || '').split('(')[0].trim();
+            summaryLines.push(`<div class="sum-items-line"><span>${rawName} × ${qty} ${unit}</span><strong>Rp ${sub.toLocaleString('id-ID')}</strong></div>`);
+        }
     });
     document.getElementById('grandTotalText').innerText = 'Rp ' + grandTotal.toLocaleString('id-ID');
+
+    const sumBox = document.getElementById('sumItemsBox');
+    if (sumBox) {
+        sumBox.innerHTML = summaryLines.length > 0
+            ? summaryLines.join('')
+            : '<div style="color: var(--muted);">Belum ada produk dipilih.</div>';
+    }
+    const countBadge = document.getElementById('sumItemCountBadge');
+    if (countBadge) {
+        countBadge.innerText = summaryLines.length + ' produk • ' + totalQty + ' qty';
+    }
+
     syncOrderFormToCatalogCart();
 }
 
