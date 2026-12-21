@@ -254,13 +254,33 @@
         padding-top: 6px; border-top: 1px dashed #efe8dc;
     }
 
-    @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } .stat-row { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; } }
     @media (max-width: 600px) {
         .date-widget { display: none; }
         .tb-eyebrow { display: none; }
-        .stat { padding: 14px 16px; }
-        .stat-val { font-size: 21px; }
-        .card-head .btn-primary { width: 100%; justify-content: center; }
+        .stat-row {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            margin-bottom: 12px !important;
+        }
+        .stat { padding: 10px 10px 9px; border-radius: 9px; }
+        .stat-label { font-size: 9px; line-height: 1.25; margin-bottom: 3px; }
+        .stat-val { font-size: 18px; }
+        .stat-val .unit { font-size: 10px; }
+        .card-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 12px 14px;
+        }
+        .card-head h3 { font-size: 13.5px; line-height: 1.25; }
+        .card-head p { display: none; }
+        .card-head .btn-primary {
+            width: auto; padding: 7px 11px; font-size: 11.5px; flex-shrink: 0;
+        }
+        .mob-cust-list { padding: 10px; gap: 8px; }
+        .mob-cust-card { padding: 10px 12px; gap: 5px; }
+        .mob-cust-name { font-size: 13px; }
+        .mob-cust-meta { font-size: 11px; }
+        .mob-cust-addr { font-size: 11px; padding-top: 4px; -webkit-line-clamp: 1; }
         .tbl-wrap { display: none; }
         .mob-cust-list { display: flex; }
     }
@@ -329,11 +349,11 @@
                     <div class="card-title-wrap">
                         <div class="card-bar-icon"></div>
                         <div>
-                            <h3>Daftar Akun Pelanggan & Riwayat Pesanan</h3>
+                            <h3>Daftar Akun Pelanggan</h3>
                             <p>Kelola akses login pelanggan, perbarui profil atau kata sandi, dan pantau riwayat transaksi tiap akun.</p>
                         </div>
                     </div>
-                    <button type="button" class="btn-primary" onclick="openModal('customerModal')">+ Buat Akun Pelanggan</button>
+                    <button type="button" class="btn-primary" onclick="openModal('customerModal')">+ Buat Akun</button>
                 </div>
                 <div class="tbl-wrap">
                     <table class="tbl">

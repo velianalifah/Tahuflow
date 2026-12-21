@@ -1043,6 +1043,59 @@
         color: #4b5563;
     }
 
+    .mob-mut-list {
+        display: none;
+        padding: 12px;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .mob-mut-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        box-shadow: 0 1px 4px rgba(59, 39, 24, 0.04);
+    }
+
+    .mob-mut-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .mob-mut-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+
+    .mob-mut-meta {
+        font-size: 11px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .mob-mut-note {
+        font-size: 11.5px;
+        color: #5c4033;
+        line-height: 1.4;
+        background: #fcfaf6;
+        border: 1px solid #f0e8da;
+        border-radius: 7px;
+        padding: 6px 9px;
+    }
+
     @media (max-width: 860px) {
         .sidebar {
             display: none;
@@ -1054,6 +1107,16 @@
 
         .stat-row {
             grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .mut-tbl-wrap {
+            display: none;
+        }
+
+        .mob-mut-list {
+            display: flex;
         }
     }
 
@@ -1208,7 +1271,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="tbl-wrap">
+                <div class="tbl-wrap mut-tbl-wrap">
                     <table class="tbl">
                         <thead>
                             <tr>
@@ -1254,6 +1317,45 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                {{-- RIWAYAT MUTASI STOK MOBILE CARDS --}}
+                <div class="mob-mut-list">
+                    @forelse($movements as $mv)
+                    @php
+                    $mvKuning = $mv->product && stripos($mv->product->name, 'kuning') !== false;
+                    @endphp
+                    <div class="mob-mut-card">
+                        <div class="mob-mut-top">
+                            <div class="prod-cell" style="min-width: 0;">
+                                @if($mv->product)
+                                <span class="prod-swatch {{ $mvKuning ? 'kuning' : 'putih' }}"></span>
+                                @endif
+                                <strong style="font-size: 12.5px; color: var(--text);">{{ $mv->product ? $mv->product->name . ' (' . $mv->product->unit . ')' : 'Produk #' . $mv->item_id }}</strong>
+                            </div>
+                            <div class="mob-mut-right">
+                                <span class="move-txt {{ $mv->type }}">
+                                    {{ $mv->type === 'in' ? '+' : '-' }}{{ number_format($mv->qty, 0, ',', '.') }} {{ $mv->product ? $mv->product->unit : '' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="mob-mut-meta">
+                            <span class="move-txt {{ $mv->type }}" style="font-size: 11px;">
+                                {{ $mv->type === 'in' ? 'Stok Masuk' : 'Stok Keluar' }}
+                            </span>
+                            <span>•</span>
+                            <span>{{ \Carbon\Carbon::parse($mv->date)->format('d M Y') }}</span>
+                            @if($mv->created_at)
+                                <span>{{ $mv->created_at->timezone('Asia/Jakarta')->format('H:i:s') }} WIB</span>
+                            @endif
+                        </div>
+                        @if(!empty($mv->notes))
+                            <div class="mob-mut-note">{{ $mv->notes }}</div>
+                        @endif
+                    </div>
+                    @empty
+                    <div style="text-align: center; padding: 24px; color: var(--muted); font-size: 13px;">Belum ada riwayat mutasi stok tercatat.</div>
+                    @endforelse
                 </div>
             </div>
         </div>

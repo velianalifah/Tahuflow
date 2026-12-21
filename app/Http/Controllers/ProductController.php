@@ -26,7 +26,7 @@ class ProductController extends Controller
         $movements = StockMovement::with('product')
             ->where('item_type', 'product')
             ->orderBy('id', 'desc')
-            ->limit(15)
+            ->limit(10)
             ->get();
 
         $allowedNames = self::ALLOWED_NAMES;

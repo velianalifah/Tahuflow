@@ -89,13 +89,41 @@
         justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
         animation: fadeUp 0.4s ease both;
     }
-    .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn { padding: 6px 12px; font-size: 12.5px; font-weight: 600; border-radius: 7px; text-decoration: none; color: #4b5563; border: 1px solid transparent; transition: all .15s; }
-    .tab-btn:hover { background: #efe8dc; }
-    .tab-btn.active { background: var(--yellow-bg); border-color: var(--yellow); color: #6b4f1d; font-weight: 700; }
+    .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        padding: 7px 13px; font-size: 12.5px; font-weight: 600; border-radius: 999px;
+        text-decoration: none; color: #5c4033; background: #faf6ee; border: 1px solid #e8dfd3;
+        transition: all .16s ease;
+    }
+    .tab-btn:hover { background: #f3ece0; border-color: #d6c7b2; }
+    .tab-btn.active {
+        background: #3b2718; border-color: #3b2718; color: #ebd282; font-weight: 700;
+        box-shadow: 0 3px 10px rgba(59, 39, 24, 0.14);
+    }
+    .tab-cnt {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 20px; height: 18px; padding: 0 5px; border-radius: 999px;
+        font-size: 11px; font-weight: 700; background: rgba(59, 39, 24, 0.08); color: #5c4033;
+    }
+    .tab-btn.active .tab-cnt {
+        background: rgba(235, 210, 130, 0.22); color: #ebd282;
+    }
 
-    .search-input { padding: 6.5px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 12.5px; outline: none; font-family: inherit; width: 230px; }
-    .search-input:focus { border-color: var(--yellow); }
+    .search-form { display: flex; align-items: center; gap: 8px; }
+    .search-input {
+        height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px;
+        font-size: 12.5px; outline: none; font-family: inherit; width: 260px; background: #fffdf9;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .search-input:focus { border-color: #b45309; box-shadow: 0 0 0 3px rgba(235, 210, 130, 0.25); background: #fff; }
+    .btn-search-icon {
+        width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px;
+        border: 1px solid #d9b85b; background: var(--yellow); color: #3b2718;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: transform .12s, background .15s;
+    }
+    .btn-search-icon:hover { background: #e2c56e; transform: translateY(-1px); }
 
     .card { background: var(--white); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; animation: fadeUp 0.5s ease both; }
     .tbl-wrap { overflow-x: auto; }
@@ -166,11 +194,15 @@
     @media (max-width: 720px) {
         .filter-card { padding: 12px; gap: 10px; }
         .filter-tabs {
-            display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 6px;
+            display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 7px;
         }
-        .tab-btn { white-space: nowrap; text-align: center; font-size: 11.5px; padding: 7px 8px; }
-        .filter-card form { width: 100%; }
-        .search-input { width: 100% !important; flex: 1; min-width: 0; }
+        .tab-btn {
+            white-space: nowrap; justify-content: space-between; font-size: 11.5px;
+            padding: 8px 10px; border-radius: 9px; min-width: 0;
+        }
+        .search-form { width: 100%; }
+        .search-input { width: 100% !important; flex: 1; min-width: 0; height: 38px; }
+        .btn-search-icon { width: 38px; height: 38px; }
         .tbl-wrap { display: none; }
         .mob-sales-list { display: flex; }
         .select-status { width: 100%; padding: 7px 9px; font-size: 12px; }
@@ -200,22 +232,31 @@
             <div class="filter-card">
                 <div class="filter-tabs">
                     <a href="{{ route('sales.index') }}" class="tab-btn {{ empty($shippingStatus) && empty($paymentStatus) ? 'active' : '' }}">
-                        Semua ({{ $totalSalesCount }})
+                        <span>Semua</span>
+                        <span class="tab-cnt">{{ $totalSalesCount }}</span>
                     </a>
                     <a href="{{ route('sales.index', ['shipping_status' => 'waiting']) }}" class="tab-btn {{ $shippingStatus == 'waiting' ? 'active' : '' }}">
-                        Menunggu Konfirmasi ({{ $waitingConfirmCount }})
+                        <span>Menunggu</span>
+                        <span class="tab-cnt">{{ $waitingConfirmCount }}</span>
                     </a>
                     <a href="{{ route('sales.index', ['payment_status' => 'paid']) }}" class="tab-btn {{ $paymentStatus == 'paid' ? 'active' : '' }}">
-                        Sudah Dibayar ({{ $paidCount }})
+                        <span>Sudah Dibayar</span>
+                        <span class="tab-cnt">{{ $paidCount }}</span>
                     </a>
                     <a href="{{ route('sales.index', ['shipping_status' => 'shipping']) }}" class="tab-btn {{ $shippingStatus == 'shipping' ? 'active' : '' }}">
-                        Dalam Pengiriman ({{ $shippingCount }})
+                        <span>Dikirim</span>
+                        <span class="tab-cnt">{{ $shippingCount }}</span>
                     </a>
                 </div>
 
-                <form method="GET" action="{{ route('sales.index') }}" style="display: flex; gap: 8px;">
-                    <input type="text" name="search" class="search-input" placeholder="Cari invoice, ref gateway, pelanggan..." value="{{ $search }}">
-                    <button type="submit" class="btn-action-sm">Cari</button>
+                <form method="GET" action="{{ route('sales.index') }}" class="search-form">
+                    <input type="text" name="search" class="search-input" placeholder="Masukkan no. invoice atau nama pelanggan" value="{{ $search }}">
+                    <button type="submit" class="btn-search-icon" title="Cari Pesanan" aria-label="Cari">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
                 </form>
             </div>
 
