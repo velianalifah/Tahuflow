@@ -108,6 +108,16 @@
                     <a href="{{ route('pelanggan.invoicePdf', $sale->id) }}" class="btn-pay success">⬇ Unduh Invoice PDF</a>
                     <a href="{{ route('pelanggan.orderDetail', $sale->id) }}" class="btn-back" style="padding: 10px 16px;">Kembali ke Detail Pesanan →</a>
                 </div>
+            @elseif($isMidtransConfigured && $sale->payment_gateway_ref && !in_array($sale->shipping_status, ['cancelled', 'rejected'], true))
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                    <span style="font-size: 12px; color: var(--muted);" id="paymentAutoSyncHint">
+                        Status pembayaran diperiksa otomatis...
+                    </span>
+                    <form method="POST" action="{{ route('pelanggan.checkPaymentStatus', $sale->id) }}">
+                        @csrf
+                        <button type="submit" class="btn-pay success">Cek Status Pembayaran</button>
+                    </form>
+                </div>
             @elseif(!$isMidtransConfigured && $gatewayMode === 'sandbox' && $sale->payment_gateway_ref && !in_array($sale->shipping_status, ['cancelled', 'rejected'], true))
                 <div style="background: var(--yellow-bg); border: 1px solid rgba(235,210,130,0.65); border-radius: 10px; padding: 16px;">
                     <strong style="font-size: 13px; display: block; margin-bottom: 5px; color: #3b2718;">
@@ -141,6 +151,39 @@
 
 @push('pelanggan-scripts')
 <script>
+@if($isMidtransConfigured && $sale->payment_gateway_ref && $sale->payment_status !== 'paid' && !in_array($sale->shipping_status, ['cancelled', 'rejected'], true))
+(function () {
+    const statusUrl = @json(route('pelanggan.checkPaymentStatusJson', $sale->id));
+    let checking = false;
+
+    async function pollPaymentStatus() {
+        if (checking) return;
+        checking = true;
+        try {
+            const res = await fetch(statusUrl, {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.payment_status && data.payment_status !== @json($sale->payment_status ?: 'unpaid')) {
+                window.location.reload();
+            }
+        } catch (e) {
+            // Ignore transient network errors during background polling
+        } finally {
+            checking = false;
+        }
+    }
+
+    setInterval(pollPaymentStatus, 5000);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) pollPaymentStatus();
+    });
+    window.addEventListener('focus', pollPaymentStatus);
+})();
+@endif
+
 function copyVaNumber() {
     const vaEl = document.getElementById('vaNumberText');
     const btn = document.getElementById('copyVaBtn');

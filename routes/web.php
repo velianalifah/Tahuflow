@@ -82,6 +82,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/pesanan/{sale}/bayar', [CustomerPortalController::class, 'initiatePayment'])->name('pay');
         Route::get('/pembayaran/{sale}', [CustomerPortalController::class, 'paymentPage'])->name('payment');
         Route::post('/pembayaran/{sale}/cek-status', [CustomerPortalController::class, 'checkPaymentStatus'])->name('checkPaymentStatus');
+        Route::get('/pembayaran/{sale}/status-json', [CustomerPortalController::class, 'checkPaymentStatusJson'])->name('checkPaymentStatusJson');
         Route::post('/pembayaran/{sale}/simulasi', [CustomerPortalController::class, 'simulatePayment'])->name('simulatePayment');
         Route::post('/pesanan/{sale}/batal', [CustomerPortalController::class, 'cancelOrder'])->name('cancelOrder');
         Route::get('/pesanan/{sale}/invoice', [CustomerPortalController::class, 'invoice'])->name('invoice');

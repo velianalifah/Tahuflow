@@ -336,6 +336,7 @@ class CustomerPortalController extends Controller
 
         Sale::syncAutomaticStatuses();
         $sale->refresh();
+        $this->autoSyncMidtransIfPending($sale);
         $sale->load(['customer', 'items.product', 'payments']);
 
         $banks = PaymentGatewayService::SUPPORTED_BANKS;
@@ -620,12 +621,53 @@ class CustomerPortalController extends Controller
             abort(403, 'Akses pembayaran tidak diizinkan.');
         }
 
+        $this->autoSyncMidtransIfPending($sale);
         $sale->load(['items.product', 'payments']);
         $banks = PaymentGatewayService::SUPPORTED_BANKS;
         $gatewayMode = config('tahuflow.payment_gateway_mode', 'sandbox');
         $isMidtransConfigured = $this->gateway->isMidtransConfigured();
 
         return view('pelanggan.payment', compact('sale', 'banks', 'gatewayMode', 'isMidtransConfigured'));
+    }
+
+    /**
+     * UC-15: JSON endpoint for automatic payment status polling on the payment page.
+     */
+    public function checkPaymentStatusJson(Sale $sale)
+    {
+        if ($sale->user_id !== Auth::id()) {
+            abort(403, 'Akses pembayaran tidak diizinkan.');
+        }
+
+        $this->autoSyncMidtransIfPending($sale);
+
+        return response()->json([
+            'payment_status' => $sale->payment_status,
+            'payment_label'  => $sale->payment_label,
+            'paid_at'        => $sale->paid_at ? $sale->paid_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB' : null,
+        ]);
+    }
+
+    /**
+     * Sync Midtrans status silently when an unpaid VA transaction is still pending.
+     */
+    private function autoSyncMidtransIfPending(Sale $sale): void
+    {
+        if (
+            !$sale->payment_gateway_ref
+            || $sale->payment_status === 'paid'
+            || in_array($sale->shipping_status, ['cancelled', 'rejected'], true)
+            || !$this->gateway->isMidtransConfigured()
+        ) {
+            return;
+        }
+
+        try {
+            $this->gateway->syncMidtransStatus($sale);
+            $sale->refresh();
+        } catch (\Throwable $e) {
+            // Keep page rendering smoothly if Midtrans API is temporarily unreachable
+        }
     }
 
     /**
